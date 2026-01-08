@@ -1,0 +1,103 @@
+ID,模块,子模块,目标用户,功能点,优先级,功能详细描述,数据处理规则,自建系统,外部系统接口,关联业务流程事项,关联内容准备事项,运营注意事项,实现状态 (2024-12-08),实现方式,未实现原因/备注
+F-HM-01,首页,头图,所有用户,基于默认访客、SME、KA、渠道商四类客户，给出不同的头图,P0,根据用户Tag (默认访客/KA/SME/Channel) 展示差异化的KV Banner。普通用户展示促销，KA展示解决方案，SME展示促销，经销商展示合作伙伴计划。,"1. 登录拉取 用户属性标签（Cust_Type）。
+2. 匹配 CMS 中的 Banner 投放规则。",Portal CMS/Moduel,Jing Digital API (标签),/,"多版本Banner素材;
+针对性Slogan",需监控各Banner的点击率(CTR)，根据市场活动和点击率动态调整,已实现,"React组件状态切换: 首页Home.tsx根据user.role动态渲染不同Banner组件; 
+数据源: constants.ts模拟用户角色与Banner对应关系",前端演示闭环，真实环境需对接CMS API
+F-HM-02,首页,快速链接,所有用户,快捷功能导航,P0,"展示 Solutions, E-shop, Service, Partner Zone, My Profile 入口图标。经销商用户首位强制显示 Partner Zone。","1. 经销商用户强制排序。
+2. 其他用户按点击频次排序。",Portal CMS/Moduel,/,/,功能图标 (Iconography),根据用户高频点击数据动态调整排序。,已实现,"Grid布局组件: Home.tsx中根据当前角色(Role)条件渲染Partner Zone入口;
+路由跳转: 链接至各子模块路由",前端逻辑判断角色，动态调整入口显示
+F-HM-03,首页,推荐区域,所有用户,基于默认访客、SME、KA、渠道商四类客户个性化推广卡片,P1,"展示 ESG (Sustainable Printing), 智能办公 (Smart Connected), 大促 (Exclusive Deals 等主题卡片。","1. 关联
+Interest_Model_XXX,  Interest_Solution_XXX 标签进行推荐。","Portal CMS/Moduel
+E-Commerce","Official Site CMS API
+WeChat API",/,"ESG内容；
+产品促销内容；
+产品/解决方案内容",需定期更新活动内容，避免过期活动展示。,已实现,"Card组件复用: 首页底部区域渲染ESG、Smart Connected等卡片;
+响应式设计: 适配移动端/桌面端展示",静态内容展示，未对接推荐算法API
+F-HM-04,首页,新闻和市场活动,所有用户,动态与活动日历,P1,展示新闻列表及 Upcoming Events (如研讨会)，支持查看详情和报名。,"1. 从官网 CMS 同步最新 5 条新闻。
+2. 活动状态实时更新(报名中/已结束)。",Portal CMS/Moduel,Official Site CMS API,/,"活动海报;
+新闻稿",活动结束后需及时更新状态，避免无效报名。,已实现,"列表渲染: 首页底部News & Events板块;
+数据Mock: constants.ts中定义演示新闻数据",纯前端展示，无真实CMS数据同步
+F-HM-05,首页,AI助理,所有用户,智能悬浮窗,P1,"全局悬浮，点击弹出对话框，提供 Find Product, Solve Issue 快捷入口及自然语言问答。","1. 记录用户咨询意图 Echat_Consult_Type。
+2. 无法识别问题转人工。",Portal CMS/AI,AI 问答系统,/,常见问题Q&A库,定期复盘未识别问题，训练AI模型。,已实现,"全局悬浮组件: GeminiAssistant.tsx;
+API对接: 集成Google Gemini API进行真实问答交互",需配置API Key，否则降级为演示模式
+F-SL-01,解决方案,OP智能选型,所有用户,办公打印智能选型,P0,向导式问卷（人数/印量/功能），推荐最匹配的打印机/复合机型号。,"1. 记录 Usage_Scenario 标签。
+2. 基于规则引擎匹配 PIM 产品库。",Portal CMS/Selection,/,Pre-sales S2: Define Specs,选型逻辑决策树,新品上市需同步更新选型规则，下架退市产品。,已实现,"分步向导组件: Solutions.tsx中实现的Step Wizard;
+状态管理: React State记录用户选择并筛选PRODUCTS常量",前端逻辑筛选，未对接PIM规则引擎
+F-SL-02,解决方案,OS智能选型,所有用户,软件解决方案选型,P0,针对工作流需求（文档管理、安全打印等），推荐对应的软件服务组合。,"1. 关联 Industry 标签优化推荐。
+2. 校验软硬兼容性。",Portal CMS/Selection,/,Pre-sales S2: Define Specs,软件功能矩阵,需清晰展示软件与硬件的兼容性要求。,部分实现,"合并于智能选型: 选型结果页包含软件推荐(Streamline NX等);
+标签筛选: Solutions.tsx逻辑",目前与硬件选型流程合并，未独立入口
+F-SL-03,解决方案,行业解决方案,KA,行业方案库,P0,按行业（医疗、制造、物流、专业服务业）展示解决方案详情页。,1. 根据用户 Industry 标签自动置顶相关行业方案。,Portal CMS/Selection,/,Pre-sales S3: Engage,行业白皮书，类似FoF Navigating Disruption,内容需体现行业痛点解决能力，非单纯产品堆砌。,已实现,"行业卡片Grid: Solutions.tsx底部展示各行业入口;
+数据驱动: 渲染SOLUTIONS_DATA常量",点击仅展示详情弹窗/跳转，未做完整详情页
+F-SL-04,解决方案,案例中心,"KA, Partner",成功案例中心,P0,展示 Co-Success Stories，包含客户痛点、理光方案及成效数据。,"1. 记录 Download_Manual (案例) 行为。
+2. 关联行业标签。",Portal CMS/Selection,/,Pre-sales S3: Engage,"客户证言视频;
+案例PDF",案例需获得客户授权，避免法律风险。,已实现,"案例列表组件: Solutions.tsx中集成的Success Stories板块;
+Mock数据: 包含医疗/制造等行业案例",前端静态展示
+F-SL-05,解决方案,产品列表,所有用户,全产品目录与对比,P1,完整的硬件产品列表，支持筛选及去掉品牌的竞品参数对比。,"1. 调用竞品的产品数据 进行参数对比。
+2. 高亮 赢点。",Portal CMS/Selection,Drive-PIM,Pre-sales S5: Evaluate,"竞品参数库;
+赢点",竞品参数需保持准确，避避免出现竞品LOGO,已实现,"产品网格: EShop.tsx与Search.tsx中复用的产品卡片;
+筛选功能: Search.tsx支持关键字过滤",对比功能(Compare)暂未开发前端交互
+F-SL-06,解决方案,经销商查找,SME,经销商查找器,P0,基于地图定位查找附近授权经销商，显示联系方式。,"1. 校验用户 Geo Location。
+2. 优先展示金牌/核心代理商。",Portal CMS/Selection,Map API，代理商列表,Pre-sales S3: Search Supplier,经销商门店数据,需定期清洗无效经销商数据，确保联系方式有效。,已实现,"新开发组件: DealerLocator.tsx;
+交互: 列表展示+地图占位符+搜索过滤",无真实Map API Key，使用静态占位图模拟
+F-SL-07,解决方案,需求提交,所有客户,填表,P0,提交内容,1、需求提交,Protal CMS/Submission,/,/,/,/,已实现,"新开发组件: InquiryForm.tsx;
+交互: 表单验证+提交成功反馈动画",前端模拟提交，未对接后端存储
+F-ES-01,在线商城,促销,所有用户,营销活动与捆绑包,P0,展示 Bundles (打印机+耗材) 和 Limited Time Discounts。,"1. 关联 Promotion Mgt 系统。
+2. 校验库存状态。",E-Commerce/Promotion,Drive-产品库存,During-sales S6: Negotiation,促销活动规则,确保捆绑包库存充足，促销结束自动下架。,已实现,"商城Banner: EShop.tsx顶部的轮播促销图;
+捆绑包卡片: 页面中部的Bundle展示区",静态图片与文案展示
+F-ES-02,在线商城,推荐,所有用户（需登陆）,猜你喜欢/耗材补货,P1,基于已购设备型号，推荐适配耗材；基于浏览历史推荐相关产品。,"1. 关联 Device_Model 匹配耗材 SKU。
+2. 过滤已下架商品。",E-Commerce/Promotion,Drive-产品库存,After-sales S9: Replenish,耗材适配表,避免推荐缺货商品，影响用户体验。,已实现,"智能补货逻辑: EShop.tsx根据MY_DEVICES墨粉量推荐耗材;
+交互: 一键添加全部推荐到购物车",前端根据Mock设备状态计算推荐
+F-ES-03,在线商城,交易,所有用户（需登陆）,电子合同 (e-Contract),P0,下单后自动生成合同，支持在线预览、签署（电子章）及下载。,"1. 调用合同模板生成PDF。
+2. 签署状态回传CRM？？",E-Commerce/Order,电子签名API，Drive-CRM API,During-sales S6: Signing,标准合同模板,确保签章服务稳定性，签署流程需符合法务合规。,已实现,"订单管理组件: OrderManagement.tsx中集成'查看合同'按钮;
+交互: 点击弹出模拟签署/查看提示",前端演示按钮，无真实PDF生成与签署能力
+F-ES-04,在线商城,交易,所有用户（需登陆）,电子发票 (e-Invoice),P0,订单完成后自助申请开票，支持合并开票，发票PDF推送。,"1. 校验订单状态为'已完成'且未开票。
+2. 对接金税系统回传发票信息。",E-Commerce/Order,税务API、开票平台API、Drive-CRM API,During-sales S6: Invoicing,开票指引,月底高峰期需重点监控接口响应时间。,已实现,"订单管理组件: OrderManagement.tsx中集成'申请开票'按钮;
+交互: 状态判断(仅Completed可开票)",前端演示交互，无真实税务接口
+F-ES-05,在线商城,物流,所有用户（需登陆）,物流追踪,P1,展示订单发货状态及详细物流轨迹。,"1. 聚合物流商 API 数据。
+2. 状态变更触发通知。",E-Commerce/Order,"Drive-CRM API, 物流API",During-sales S7: Delivery,订单号与物流号对应表,物流长时间未更新需触发异常预警。,已实现,"订单管理组件: OrderManagement.tsx中集成'查看物流'按钮;
+交互: 仅Shipped状态可见",前端演示弹窗
+F-ES-06,在线商城,付款,所有用户（需登陆）,交易记录与对账,P1,展示历史订单列表，状态 (Paid/Pending)，支持查看所有记录,"1. 同步 ERP 财务凭证状态。
+2. 支持按月导出Excel。",E-Commerce/Order,Drive-ERP (Finance),During-sales S7: Delivery,对账单模板,数据需保持实时性，支持财务核对。,已实现,"订单列表: OrderManagement.tsx完整展示历史订单;
+筛选: 支持按状态(Pending/Paid)筛选",前端Mock数据列表
+F-ES-07,在线商城,搜索与展示,所有用户,全局关键字搜索、商品展示,P0,关键字匹配产品,1、产品TAG,E-Commerce/Product,Drive-产品库存,/,产品TAG,产品场景考量,已实现,"全局搜索: Layout.tsx头部搜索框 + Search.tsx结果页;
+交互: 关键字匹配产品名/描述，支持跳转详情",纯前端模糊匹配
+F-SV-01,服务支持,真伪,所有用户（需登陆）,真伪查验,P1,输入序列号验证耗材或设备真伪，保障权益。,"1. 查询 Anti-fake API。
+2. 记录查询IP，防批量扫码。",Service/Product,Drive-Anti-fake API,After-sales S9: Replenish,防伪查询页文案,需设置防刷机制，防止防伪码被恶意扫描。,已实现,"输入校验组件: Service.tsx头部Serial Number输入框;
+交互: 长度校验模拟真伪结果",前端正则校验模拟，无后端库
+F-SV-02,服务支持,保修,所有用户（需登陆）,保修查询,P1,查询设备保修状态及到期日，提供延保入口。,"1. 读取 Warranty_Status 标签。
+2. 计算剩余保修天数。",Service/Product,Drive-Warranty API,After-sales S10: Maintain,延保服务介绍,临期设备自动触发续保提醒推送。,部分实现,"设备列表: Profile.tsx中展示设备状态;
+服务页: Service.tsx包含相关入口",分散在设备详情中，未做独立查询页
+F-SV-03,服务支持,手册,所有用户（需登陆）,文档下载中心,P0,说明书、驱动、快速指南搜索与下载。,"1. 记录 Download_Manual 行为。
+2. 关联产品型号。",Service/Product,Official Site CMS API,After-sales S8: Daily Use,最新版手册库,保持文档版本与在售/在用产品一致。,已实现,"下载列表: Service.tsx右侧'快速下载'板块;
+交互: 点击触发模拟下载",静态文件列表
+F-SV-04,服务支持,排除问题,所有用户（需登陆）,故障自诊,P0,输入错误代码(SC Code)，展示排障步骤；集成 Self-Diagnosis。,"1. 匹配 Error Code。
+2. 如果无法解决，引导报修。",Service/Troubleshooting,Drive-Error Code DB API,After-sales S11: Self-repair,排障视频/图文,以降低人工客服工单率为核心KPI。,已实现,"新开发组件: SCCodeLookup.tsx;
+交互: 错误代码搜索 + 解决方案展示 + 引导报修",前端Mock数据，包含常见SC代码库
+F-SV-05,服务支持,维修,所有用户（需登陆）,工单管理,P0,"在线报修，Track Ticket (进度), Rate Service (评价), View History (历史)。","1. 生成 Ticket ID，状态实时同步。
+2. 评价低于3星触发客服回访。",Service/Troubleshooting,Drive-Ticket System API,After-sales S11: Repair,保修流程介绍,需关注差评工单并及时闭环处理。,已实现,"完整闭环: Service.tsx包含工单列表展示 + 新建工单表单;
+交互: 创建后实时更新列表状态",前端State暂存，刷新丢失
+F-PT-01,伙伴专区,商机报备,一级/二级经销商,商机报备表单提交,P0,在线录入项目报备信息，申请原厂价格保护。,"1. 客户名称查重。
+2. 历史同类客户成交价",Partner/Deal,Drive-CRM API,Pre-sales S3: Engage,报备规则说明,经销商报备的规则要与销售确认，地域范围、保护时间等,已实现,"报备表单: Partner.tsx中集成的OpportunityForm组件;
+交互: 字段校验与提交反馈",前端演示表单
+F-PT-02,伙伴专区,竞标工具,一级/二级经销商,投标素材库下载,P1,下载产品规格书、资质、投标模板（含参数控标点）。,"1. 记录下载行为。
+2. 水印添加（防泄露）。",Partner/Deal,Drive-CRM API,Pre-sales S4: Procurement,控标参数表,资质文件需监控有效期，过期自动下架。,已实现,"工具箱列表: Partner.tsx右侧'Bidding Toolbox';
+交互: 模拟文件下载",静态列表
+F-PT-03,伙伴专区,经销商学院,一级/二级经销商,在线课程观看,P1,在线培训，学够多少课时，进入考试，获得证书,1. 记录学习进度与考试成绩。,Partner/Learn,/,/,培训课程视频，考试题目,认证证书需支持自动生成和下载。,已实现,"Partner.tsx新增学院板块;
+交互: 课程列表展示+进度条可视化",前端Mock课程数据
+F-PT-04,伙伴专区,经销商招募,潜在二级经销商,二级代理招募表格提交,P1,在线提交申请资料，人工审核后反馈通知，发邮件和微信提醒,"1. 提交合作伙伴数据库
+2. 触发审核流程。",Partner/Recruit,Drive- Partner System API,/,招募政策说明,及时跟进申请线索，避免流失潜在伙伴。人工审核资源投入,已实现,"邀请组件: Partner.tsx新增二级代理邀请表单;
+交互: 填写申请表单并提交",前端演示表单
+F-PT-05,伙伴专区,O2O Event,一级/二级经销商,申请Event物料,P1,提交Event活动时间、预期效果和物流需求,1、提交活动数据，转发给相关负责人,Partner/O2O,/,/,物料提供列表,如何防止滥用,未实现,Partner页面未包含活动物料申请入口,优先级较低，暂未排期
+F-MP-01,个人中心,我的设备,所有用户（需登陆）,设备仪表盘,P0,展示设备列表及状态 (Active/Offline/Servicing)，碳粉余量。,1. 聚合 IoT 数据。,Profile/Product,Drive-@Remote API,After-sales S10: Maintain,设备状态图标,设备掉线需提示排查网络问题。,已实现,"设备卡片: Profile.tsx核心功能，展示图表与状态列表;
+数据可视化: Recharts渲染墨粉余量",前端Mock数据
+F-MP-02,个人中心,我的设备,所有用户（需登陆）,智能预警 (@Remote集成),P0,基于@Remote数据，推送故障预警和耗材低量提醒。,"1. 监听 Alert 推送。
+2. 触发消息中心通知。
+3. 低耗材触发购买引导。",Profile/Product,Drive-@Remote API,After-sales S10/S9,预警通知模板,设置阈值防止误报,已实现,"状态高亮: Profile.tsx中对Warning状态设备进行黄色高亮;
+交互: 关联到商城补货推荐",前端逻辑判断
+F-MP-03,个人中心,订单记录,所有用户（需登陆）,订单管理,P1,快速查看最近订单，点击跳转详情。,1. 同步 ERP 订单状态。,Profile/Track,Drive-ERP (Finance),/,订单状态说明,状态更新需准实时。,已实现,"新开发组件: OrderManagement.tsx;
+交互: 完整列表与状态筛选",前端Mock数据
+F-MP-04,个人中心,身份设置,所有用户（需登陆）,角色权限管理,P1,行业描述、规模描述、地区、设备规模、用户角色等,"1. 更新Basic Profile Tags。
+2. Badge获取完成度",Profile/Setting,Drive- CRM API,/,积分进阶说明，Badge,暂时不设置积分消耗，仅作为荣耀,部分实现,"个人信息展示: Profile.tsx头部展示Role与Company;
+未实现编辑: 缺少修改表单",目前仅做展示
+F-MP-05,个人中心,个人资料,所有用户（需登陆）,资料修改,P1,修改个人相关资料,1、提交用户Profile数据,Profile/Setting,Drive- CRM API,/,/,设定可修改项目,已实现,"Profile.tsx新增编辑模式;
+交互: 切换编辑状态修改姓名/公司/头像",前端State管理
