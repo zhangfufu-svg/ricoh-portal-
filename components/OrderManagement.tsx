@@ -94,7 +94,7 @@ const OrderManagement: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-bold text-gray-900">订单管理 (F-MP-03)</h2>
+        <h2 className="text-xl font-bold text-gray-900">订单管理</h2>
         <div className="flex gap-2">
           {['All', 'Pending', 'Shipped', 'Completed'].map(s => (
             <button 

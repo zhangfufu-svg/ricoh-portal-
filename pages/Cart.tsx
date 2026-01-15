@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Product } from '../types';
-import { PRODUCTS } from '../constants';
+import { IMG_FALLBACK, PRODUCTS } from '../constants';
 import { 
   Trash2, 
   ChevronLeft, 
@@ -77,7 +77,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
       {/* 顶部导航 */}
       <div className="flex items-center justify-between mb-10">
         <button 
-          onClick={() => navigate('/eshop')}
+          onClick={() => navigate('/eshop#products-grid')}
           className="flex items-center gap-2 text-gray-500 hover:text-ricoh-red transition-colors group"
         >
           <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-ricoh-red group-hover:text-white transition-all">
@@ -98,7 +98,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
             <h2 className="text-2xl font-black text-gray-900 mb-4">购物车空空如也</h2>
             <p className="text-gray-400 font-medium mb-10">去商城挑选一些理光精选产品吧</p>
             <Link 
-              to="/eshop" 
+              to="/eshop#products-grid" 
               className="inline-flex items-center gap-2 px-10 py-4 bg-ricoh-red text-white rounded-2xl text-sm font-black hover:bg-red-700 transition-all shadow-xl shadow-red-200"
             >
               去商城逛逛
@@ -110,7 +110,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
           <div>
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-black text-gray-900 tracking-tight">为您推荐</h2>
-              <button onClick={() => navigate('/eshop')} className="text-sm font-black text-ricoh-red hover:underline">查看更多产品 →</button>
+              <button onClick={() => navigate('/eshop#products-grid')} className="text-sm font-black text-ricoh-red hover:underline">查看更多产品 →</button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {recommendations.map(product => (
@@ -245,7 +245,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
                 <div className="space-y-3">
                   {[
                     { id: 'C1', name: '新春采购特惠券', amount: 2000, condition: '满20000可用' },
-                    { id: 'C2', name: '大客户专属折减', amount: 500, condition: '无门槛' },
+                    { id: 'C2', name: '已签约客户专属折减', amount: 500, condition: '无门槛' },
                   ].map(coupon => (
                     <button 
                       key={coupon.id}
@@ -319,7 +319,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
               <div className="mt-10 p-6 bg-gray-50 rounded-2xl flex gap-4">
                 <Info size={20} className="text-gray-400 shrink-0" />
                 <p className="text-xs text-gray-500 leading-relaxed">
-                  大客户专享：如需批量采购或定制化方案，请联系您的专属客户经理，或拨打 400-888-XXXX。
+                  已签约客户专享：如需批量采购或定制化方案，请联系您的专属客户经理，或拨打 400-888-XXXX。
                 </p>
               </div>
             </div>

@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FDASH 后台仪表盘（中小企 / 管理者）</title>
+    <style>
+      :root{
+        --bg:#0b0e14;
+        --panel:#0f1420;
+        --panel2:#0c111a;
+        --card:#101827;
+        --card2:#0f172a;
+        --line:#1f2a3d;
+        --text:#e6eefc;
+        --muted:#9fb0cf;
+        --muted2:#7f93b9;
+        --danger:#ff4d4f;
+        --warn:#ffb020;
+        --ok:#22c55e;
+        --blue:#3b82f6;
+        --cyan:#22d3ee;
+        --brand:#e60012;
+        --shadow: 0 18px 60px rgba(0,0,0,.45);
+        --radius:20px;
+      }
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background:
+          radial-gradient(1200px 600px at 15% 10%, rgba(230,0,18,.20), transparent 55%),
+          radial-gradient(900px 500px at 85% 20%, rgba(59,130,246,.18), transparent 55%),
+          radial-gradient(900px 500px at 70% 85%, rgba(34,211,238,.12), transparent 55%),
+          var(--bg);
+        color:var(--text);
+      }
+      a{color:inherit;text-decoration:none}
+      .wrap{max-width:1240px;margin:0 auto;padding:28px 18px 54px}
+      .topbar{
+        display:flex;
+        gap:16px;
+        align-items:center;
+        justify-content:space-between;
+        padding:16px 18px;
+        border:1px solid rgba(255,255,255,.08);
+        background:linear-gradient(180deg, rgba(16,24,39,.70), rgba(16,24,39,.40));
+        border-radius:24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+      .brand{
+        display:flex;align-items:center;gap:12px;min-width:260px;
+      }
+      .logo{
+        width:44px;height:44px;border-radius:14px;
+        background:
+          radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), transparent 55%),
+          linear-gradient(135deg, rgba(230,0,18,.95), rgba(230,0,18,.55));
+        border:1px solid rgba(255,255,255,.10);
+        box-shadow: 0 10px 30px rgba(230,0,18,.24);
+      }
+      .brand h1{margin:0;font-size:16px;letter-spacing:.08em}
+      .brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+      .controls{
+        display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+      }
+      .pill{
+        display:flex;gap:6px;align-items:center;
+        padding:8px 10px;
+        border-radius:999px;
+        border:1px solid rgba(255,255,255,.10);
+        background:rgba(12,17,26,.55);
+      }
+      .pill label{font-size:12px;color:var(--muted);font-weight:650}
+      .pill select{
+        background:transparent;
+        border:0;
+        color:var(--text);
+        font-size:12px;
+        font-weight:750;
+        outline:none;
+        padding:2px 6px;
+      }
+      .seg{
+        display:flex;
+        border:1px solid rgba(255,255,255,.10);
+        background:rgba(12,17,26,.55);
+        border-radius:999px;
+        padding:4px;
+        gap:4px;
+      }
+      .seg button{
+        cursor:pointer;
+        border:0;
+        background:transparent;
+        color:var(--muted);
+        font-size:12px;
+        font-weight:850;
+        padding:8px 12px;
+        border-radius:999px;
+        letter-spacing:.06em;
+      }
+      .seg button.active{
+        background:rgba(255,255,255,.10);
+        color:var(--text);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+      }
+      .seg button.active.sme{box-shadow: inset 0 0 0 1px rgba(34,197,94,.20), 0 10px 25px rgba(34,197,94,.10)}
+      .seg button.active.partner{box-shadow: inset 0 0 0 1px rgba(230,0,18,.22), 0 10px 25px rgba(230,0,18,.12)}
+      .seg button.active.admin{box-shadow: inset 0 0 0 1px rgba(59,130,246,.20), 0 10px 25px rgba(59,130,246,.10)}
+      .grid{
+        display:grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap:14px;
+        margin-top:16px;
+      }
+      .card{
+        border:1px solid rgba(255,255,255,.08);
+        background:linear-gradient(180deg, rgba(16,24,39,.82), rgba(12,17,26,.62));
+        border-radius: var(--radius);
+        padding:16px;
+        box-shadow: 0 20px 70px rgba(0,0,0,.35);
+      }
+      .card.hi{
+        background:
+          radial-gradient(900px 450px at 10% 0%, rgba(230,0,18,.18), transparent 60%),
+          linear-gradient(180deg, rgba(16,24,39,.86), rgba(12,17,26,.62));
+      }
+      .card .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+      .card .head h2{margin:0;font-size:14px;letter-spacing:.06em}
+      .card .head .tag{
+        font-size:10px;
+        padding:6px 10px;
+        border-radius:999px;
+        border:1px solid rgba(255,255,255,.10);
+        color:var(--muted);
+        background:rgba(0,0,0,.18);
+        font-weight:850;
+        letter-spacing:.10em;
+        text-transform:uppercase;
+      }
+      .kpiRow{display:grid;grid-template-columns: repeat(4, 1fr);gap:12px}
+      @media (max-width: 980px){.kpiRow{grid-template-columns: repeat(2,1fr)}}
+      .kpi{
+        border:1px solid rgba(255,255,255,.08);
+        background:rgba(15,23,42,.55);
+        border-radius: 18px;
+        padding:14px;
+        min-height:88px;
+      }
+      .kpi .label{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.06em}
+      .kpi .value{margin-top:10px;font-size:22px;font-weight:950;letter-spacing:.02em}
+      .kpi .delta{margin-top:6px;font-size:11px;font-weight:850;color:var(--muted2)}
+      .kpi .delta.up{color:rgba(34,197,94,.95)}
+      .kpi .delta.down{color:rgba(255,77,79,.95)}
+      .split{display:grid;grid-template-columns: 1.4fr 1fr;gap:12px}
+      @media (max-width: 980px){.split{grid-template-columns:1fr}}
+      .mini{
+        border:1px solid rgba(255,255,255,.08);
+        background:rgba(15,23,42,.45);
+        border-radius:18px;
+        padding:14px;
+      }
+      .mini h3{margin:0 0 10px;font-size:12px;letter-spacing:.06em}
+      .muted{color:var(--muted);font-size:12px;line-height:1.6}
+      .list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+      .row{
+        display:flex;justify-content:space-between;gap:10px;align-items:center;
+        padding:10px 12px;
+        border-radius:14px;
+        border:1px solid rgba(255,255,255,.08);
+        background:rgba(12,17,26,.42);
+      }
+      .row .left{display:flex;gap:10px;align-items:center;min-width:0}
+      .dot{width:10px;height:10px;border-radius:999px;flex:0 0 auto}
+      .dot.ok{background:rgba(34,197,94,.95)}
+      .dot.warn{background:rgba(255,176,32,.95)}
+      .dot.bad{background:rgba(255,77,79,.95)}
+      .row .title{font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .row .sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .row .right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+      .badge{
+        font-size:10px;font-weight:950;letter-spacing:.10em;text-transform:uppercase;
+        padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.10);
+        color:var(--muted);
+        background:rgba(0,0,0,.18);
+      }
+      .badge.ok{color:rgba(34,197,94,.95);border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.08)}
+      .badge.warn{color:rgba(255,176,32,.98);border-color:rgba(255,176,32,.28);background:rgba(255,176,32,.08)}
+      .badge.bad{color:rgba(255,77,79,.98);border-color:rgba(255,77,79,.28);background:rgba(255,77,79,.08)}
+      .chart{
+        width:100%;
+        height:160px;
+        border-radius:18px;
+        background:
+          radial-gradient(450px 220px at 20% 0%, rgba(59,130,246,.16), transparent 60%),
+          rgba(12,17,26,.38);
+        border:1px solid rgba(255,255,255,.08);
+        overflow:hidden;
+      }
+      .chart svg{width:100%;height:100%}
+      .table{
+        width:100%;
+        border-collapse:separate;
+        border-spacing:0;
+        overflow:hidden;
+        border-radius: 18px;
+        border:1px solid rgba(255,255,255,.08);
+      }
+      .table th,.table td{
+        text-align:left;
+        padding:10px 12px;
+        font-size:12px;
+      }
+      .table th{
+        color:var(--muted);
+        font-weight:900;
+        background:rgba(12,17,26,.55);
+        border-bottom:1px solid rgba(255,255,255,.08);
+      }
+      .table td{
+        border-bottom:1px solid rgba(255,255,255,.06);
+        color:rgba(230,238,252,.92);
+        background:rgba(15,23,42,.28);
+      }
+      .table tr:last-child td{border-bottom:0}
+      .cols-12{grid-column: span 12}
+      .cols-8{grid-column: span 8}
+      .cols-7{grid-column: span 7}
+      .cols-6{grid-column: span 6}
+      .cols-5{grid-column: span 5}
+      .cols-4{grid-column: span 4}
+      .cols-3{grid-column: span 3}
+      @media (max-width: 980px){
+        .cols-8,.cols-7,.cols-6,.cols-5,.cols-4,.cols-3{grid-column: span 12}
+      }
+      .foot{
+        margin-top:14px;
+        color:rgba(159,176,207,.85);
+        font-size:11px;
+        line-height:1.6;
+      }
+      .hint{
+        display:inline-flex;align-items:center;gap:8px;
+        padding:8px 10px;border-radius:14px;
+        border:1px solid rgba(255,255,255,.08);
+        background:rgba(12,17,26,.40);
+        color:rgba(159,176,207,.95);
+        font-size:11px;font-weight:800;
+        letter-spacing:.06em;
+      }
+      .hint b{color:rgba(230,238,252,.95)}
+      .hide{display:none}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>FDASH 后台 · 数据仪表看板</h1>
+            <p>单页原型：中小企业管理员 / 经销商 / 全站管理者</p>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" role="tablist" aria-label="视角切换">
+            <button id="tab-sme" class="active sme" role="tab" aria-selected="true">中小企业视角</button>
+            <button id="tab-partner" role="tab" aria-selected="false">经销商视角</button>
+            <button id="tab-admin" role="tab" aria-selected="false">管理者视角</button>
+          </div>
+          <div class="pill">
+            <label for="sel-range">时间</label>
+            <select id="sel-range">
+              <option value="7">近 7 天</option>
+              <option value="30">近 30 天</option>
+              <option value="90">近 90 天</option>
+            </select>
+          </div>
+          <div class="pill">
+            <label for="sel-region">区域</label>
+            <select id="sel-region">
+              <option value="ALL">全国</option>
+              <option value="EAST">华东</option>
+              <option value="SOUTH">华南</option>
+              <option value="NORTH">华北</option>
+              <option value="WEST">西部</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" id="panel-sme" role="tabpanel" aria-labelledby="tab-sme">
+        <div class="card hi cols-12">
+          <div class="head">
+            <div>
+              <h2>SME · 企业运营总览</h2>
+              <div class="muted">聚焦本企业：设备健康、工单与服务质量、耗材补给、活动触达与满意度。</div>
+            </div>
+            <div class="tag">FDASH-SME</div>
+          </div>
+          <div class="kpiRow">
+            <div class="kpi">
+              <div class="label">在线设备</div>
+              <div class="value" id="sme-kpi-dev-online">18</div>
+              <div class="delta up" id="sme-kpi-dev-online-d">+2（较上期）</div>
+            </div>
+            <div class="kpi">
+              <div class="label">预警设备</div>
+              <div class="value" id="sme-kpi-dev-alert">3</div>
+              <div class="delta down" id="sme-kpi-dev-alert-d">+1（需关注）</div>
+            </div>
+            <div class="kpi">
+              <div class="label">工单 SLA 达成</div>
+              <div class="value" id="sme-kpi-sla">96.4%</div>
+              <div class="delta up" id="sme-kpi-sla-d">+0.8pp</div>
+            </div>
+            <div class="kpi">
+              <div class="label">本月耗材预计</div>
+              <div class="value" id="sme-kpi-consume">¥ 26,500</div>
+              <div class="delta" id="sme-kpi-consume-d">与上月持平</div>
+            </div>
+          </div>
+          <div class="foot">
+            <span class="hint">提示：<b>预警设备</b>与<b>工单趋势</b>变化可用于安排巡检与补货。</span>
+          </div>
+        </div>
+
+        <div class="card cols-7">
+          <div class="head">
+            <h2>工单与服务质量趋势</h2>
+            <div class="tag">SLA / 工单</div>
+          </div>
+          <div class="split">
+            <div class="chart" aria-label="工单趋势图">
+              <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gLineSme" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="rgba(59,130,246,.35)" />
+                    <stop offset="1" stop-color="rgba(59,130,246,0)" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 170 L80 160 L160 165 L240 150 L320 140 L400 132 L480 120 L560 130 L640 118 L640 220 L0 220 Z" fill="url(#gLineSme)"></path>
+                <path d="M0 170 L80 160 L160 165 L240 150 L320 140 L400 132 L480 120 L560 130 L640 118" fill="none" stroke="rgba(59,130,246,.95)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M0 190 L80 184 L160 176 L240 170 L320 160 L400 155 L480 148 L560 152 L640 140" fill="none" stroke="rgba(34,197,94,.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"></path>
+              </svg>
+            </div>
+            <div class="mini">
+              <h3>本期要点</h3>
+              <div class="list" id="sme-insights">
+                <div class="row">
+                  <div class="left">
+                    <span class="dot warn"></span>
+                    <div>
+                      <div class="title">A3 复合机走纸预警</div>
+                      <div class="sub">2 台设备出现卡纸频发</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge warn">待排期</span>
+                    <span class="muted" style="font-size:11px">24h 内</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="left">
+                    <span class="dot ok"></span>
+                    <div>
+                      <div class="title">远程处理占比提升</div>
+                      <div class="sub">减少上门成本与停机时间</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge ok">优化</span>
+                    <span class="muted" style="font-size:11px">+6%</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="left">
+                    <span class="dot warn"></span>
+                    <div>
+                      <div class="title">黑色墨粉低量</div>
+                      <div class="sub">建议提前 7 天补货</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge warn">补货</span>
+                    <span class="muted" style="font-size:11px">3 SKU</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cols-5">
+          <div class="head">
+            <h2>设备健康与风险分布</h2>
+            <div class="tag">设备</div>
+          </div>
+          <div class="chart" aria-label="设备健康分布图">
+            <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+              <rect x="0" y="0" width="640" height="220" fill="rgba(12,17,26,.20)"></rect>
+              <g transform="translate(60,30)">
+                <circle cx="90" cy="80" r="64" fill="rgba(34,197,94,.14)" stroke="rgba(34,197,94,.55)" stroke-width="2"></circle>
+                <circle cx="260" cy="120" r="52" fill="rgba(255,176,32,.14)" stroke="rgba(255,176,32,.55)" stroke-width="2"></circle>
+                <circle cx="420" cy="70" r="44" fill="rgba(255,77,79,.14)" stroke="rgba(255,77,79,.55)" stroke-width="2"></circle>
+                <text x="90" y="86" text-anchor="middle" fill="rgba(230,238,252,.92)" font-size="18" font-weight="900">正常 15</text>
+                <text x="260" y="126" text-anchor="middle" fill="rgba(230,238,252,.92)" font-size="18" font-weight="900">预警 3</text>
+                <text x="420" y="76" text-anchor="middle" fill="rgba(230,238,252,.92)" font-size="18" font-weight="900">停机 0</text>
+                <text x="90" y="110" text-anchor="middle" fill="rgba(159,176,207,.95)" font-size="11" font-weight="800">建议：保持巡检节奏</text>
+                <text x="260" y="150" text-anchor="middle" fill="rgba(159,176,207,.95)" font-size="11" font-weight="800">建议：排查耗材与走纸</text>
+                <text x="420" y="100" text-anchor="middle" fill="rgba(159,176,207,.95)" font-size="11" font-weight="800">建议：无需处理</text>
+              </g>
+            </svg>
+          </div>
+          <div class="foot">
+            <span class="hint">重点：<b>预警</b>优先处理“墨粉低量 / 走纸异常 / 网络掉线”。</span>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>耗材补给与到货预测</h2>
+            <div class="tag">供应</div>
+          </div>
+          <table class="table" aria-label="耗材补给表">
+            <thead>
+              <tr>
+                <th>物料</th>
+                <th>当前库存</th>
+                <th>阈值</th>
+                <th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody id="sme-consumables">
+              <tr><td>IM C2000 碳粉（黑）</td><td>12</td><td>10</td><td><span class="badge ok">可用</span></td></tr>
+              <tr><td>IM C2000 碳粉（青）</td><td>6</td><td>10</td><td><span class="badge warn">建议补货</span></td></tr>
+              <tr><td>A4 打印纸（80g）</td><td>80</td><td>50</td><td><span class="badge ok">可用</span></td></tr>
+              <tr><td>定影组件</td><td>1</td><td>2</td><td><span class="badge bad">需下单</span></td></tr>
+            </tbody>
+          </table>
+          <div class="foot">
+            <span class="hint">预测逻辑：按近 30 天平均消耗量推算到货窗口（示意）。</span>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>活动触达与参与</h2>
+            <div class="tag">市场</div>
+          </div>
+          <div class="split">
+            <div class="mini">
+              <h3>本期活动漏斗</h3>
+              <div class="list" id="sme-funnel">
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">触达用户</div><div class="sub">通知/邮件/站内消息</div></div></div><div class="right"><span class="badge ok">12,480</span><span class="muted" style="font-size:11px">100%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">查看详情</div><div class="sub">进入活动页或卡片</div></div></div><div class="right"><span class="badge warn">2,160</span><span class="muted" style="font-size:11px">17.3%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">报名/预约</div><div class="sub">提交报名信息</div></div></div><div class="right"><span class="badge warn">420</span><span class="muted" style="font-size:11px">3.4%</span></div></div>
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">到场/参与</div><div class="sub">签到或观看完成</div></div></div><div class="right"><span class="badge ok">288</span><span class="muted" style="font-size:11px">68.6%</span></div></div>
+              </div>
+            </div>
+            <div class="mini">
+              <h3>建议动作</h3>
+              <div class="muted">
+                1）对“查看详情未报名”人群推送二次触达（含议程、收益点）<br/>
+                2）对“已报名未到场”人群在活动前 24h 发送提醒与导航<br/>
+                3）将高频问题沉淀进知识库，减少重复咨询
+              </div>
+              <div class="foot">
+                <span class="hint">关注指标：<b>详情页转化</b>与<b>到场率</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid hide" id="panel-partner" role="tabpanel" aria-labelledby="tab-partner">
+        <div class="card hi cols-12">
+          <div class="head">
+            <div>
+              <h2>PARTNER · 经销商经营总览</h2>
+              <div class="muted">聚焦本经销商：报备线索、跟进推进、活动触达、学习进度与履约交付。</div>
+            </div>
+            <div class="tag">FDASH-PARTNER</div>
+          </div>
+          <div class="kpiRow">
+            <div class="kpi">
+              <div class="label">本期新增报备</div>
+              <div class="value" id="ptn-kpi-new">86</div>
+              <div class="delta up" id="ptn-kpi-new-d">+12（较上期）</div>
+            </div>
+            <div class="kpi">
+              <div class="label">跟进中线索</div>
+              <div class="value" id="ptn-kpi-pipe">142</div>
+              <div class="delta" id="ptn-kpi-pipe-d">含查重/补资料</div>
+            </div>
+            <div class="kpi">
+              <div class="label">已成交订单</div>
+              <div class="value" id="ptn-kpi-orders">28</div>
+              <div class="delta up" id="ptn-kpi-orders-d">+4（本期）</div>
+            </div>
+            <div class="kpi">
+              <div class="label">学习完成率</div>
+              <div class="value" id="ptn-kpi-learn">78%</div>
+              <div class="delta" id="ptn-kpi-learn-d">产品视频/政策</div>
+            </div>
+          </div>
+          <div class="foot">
+            <span class="hint">建议：优先处理<b>待补资料</b>与<b>临近失效价格保护</b>的线索。</span>
+          </div>
+        </div>
+
+        <div class="card cols-7">
+          <div class="head">
+            <h2>线索推进与报备质量</h2>
+            <div class="tag">报备 / 推进</div>
+          </div>
+          <div class="split">
+            <div class="chart" aria-label="线索推进趋势图">
+              <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gLinePartner" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="rgba(230,0,18,.30)" />
+                    <stop offset="1" stop-color="rgba(230,0,18,0)" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 168 L80 160 L160 150 L240 156 L320 142 L400 136 L480 124 L560 128 L640 116 L640 220 L0 220 Z" fill="url(#gLinePartner)"></path>
+                <path d="M0 168 L80 160 L160 150 L240 156 L320 142 L400 136 L480 124 L560 128 L640 116" fill="none" stroke="rgba(230,0,18,.92)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M0 190 L80 186 L160 178 L240 182 L320 170 L400 166 L480 160 L560 164 L640 154" fill="none" stroke="rgba(34,211,238,.80)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"></path>
+              </svg>
+            </div>
+            <div class="mini">
+              <h3>本期待办</h3>
+              <div class="list" id="ptn-todos">
+                <div class="row">
+                  <div class="left">
+                    <span class="dot warn"></span>
+                    <div>
+                      <div class="title">待补充资料</div>
+                      <div class="sub">缺少负责人与团队信息</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge warn" id="ptn-todo-missing">18</span>
+                    <span class="muted" style="font-size:11px">24h 内</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="left">
+                    <span class="dot warn"></span>
+                    <div>
+                      <div class="title">查重待通过</div>
+                      <div class="sub">价格保护确认中</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge warn" id="ptn-todo-review">26</span>
+                    <span class="muted" style="font-size:11px">48h 内</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="left">
+                    <span class="dot ok"></span>
+                    <div>
+                      <div class="title">待参加活动</div>
+                      <div class="sub">区域路演/产品发布</div>
+                    </div>
+                  </div>
+                  <div class="right">
+                    <span class="badge ok" id="ptn-todo-events">3</span>
+                    <span class="muted" style="font-size:11px">本周</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cols-5">
+          <div class="head">
+            <h2>学习与赋能</h2>
+            <div class="tag">学习</div>
+          </div>
+          <table class="table" aria-label="学习进度表">
+            <thead>
+              <tr>
+                <th>模块</th>
+                <th>覆盖人次</th>
+                <th>完成率</th>
+                <th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody id="ptn-learning">
+              <tr><td>产品视频（主推机型）</td><td>128</td><td>74%</td><td><span class="badge warn">补齐尾部</span></td></tr>
+              <tr><td>报备制度与查重</td><td>96</td><td>82%</td><td><span class="badge ok">良好</span></td></tr>
+              <tr><td>活动销售话术</td><td>64</td><td>61%</td><td><span class="badge warn">加强</span></td></tr>
+              <tr><td>交付与验收流程</td><td>52</td><td>58%</td><td><span class="badge bad">优先</span></td></tr>
+            </tbody>
+          </table>
+          <div class="foot">
+            <span class="hint">经验：以<b>成交关键节点</b>倒推学习路径（制度→话术→交付）。</span>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>活动与线索触达</h2>
+            <div class="tag">市场</div>
+          </div>
+          <div class="split">
+            <div class="mini">
+              <h3>本期触达漏斗</h3>
+              <div class="list" id="ptn-funnel">
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">活动触达</div><div class="sub">卡片/消息/邮件</div></div></div><div class="right"><span class="badge ok" id="ptn-f-reach">5,420</span><span class="muted" style="font-size:11px">100%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">查看详情</div><div class="sub">点击进入活动页</div></div></div><div class="right"><span class="badge warn" id="ptn-f-view">1,020</span><span class="muted" style="font-size:11px">18.8%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">报名/预约</div><div class="sub">提交报名信息</div></div></div><div class="right"><span class="badge warn" id="ptn-f-sign">210</span><span class="muted" style="font-size:11px">3.9%</span></div></div>
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">线索新增</div><div class="sub">报备/商机创建</div></div></div><div class="right"><span class="badge ok" id="ptn-f-lead">86</span><span class="muted" style="font-size:11px">41.0%</span></div></div>
+              </div>
+            </div>
+            <div class="mini">
+              <h3>策略建议</h3>
+              <div class="muted">
+                1）给“查看未报名”人群补充收益点与案例（短视频/海报）<br/>
+                2）活动后 24h 内将意向客户统一转入报备池<br/>
+                3）将高频问题同步给销售话术与产品视频学习
+              </div>
+              <div class="foot">
+                <span class="hint">关注：<b>报名→线索</b>转化与<b>线索补资料</b>比例。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>交付与履约概览</h2>
+            <div class="tag">交付</div>
+          </div>
+          <table class="table" aria-label="交付履约表">
+            <thead>
+              <tr>
+                <th>状态</th>
+                <th>单量</th>
+                <th>占比</th>
+                <th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody id="ptn-delivery">
+              <tr><td>待备货</td><td id="ptn-d-wait-stock">12</td><td>22%</td><td><span class="badge warn">确认到货</span></td></tr>
+              <tr><td>待安装</td><td id="ptn-d-wait-install">9</td><td>16%</td><td><span class="badge warn">排期</span></td></tr>
+              <tr><td>待验收</td><td id="ptn-d-wait-accept">6</td><td>11%</td><td><span class="badge ok">跟进</span></td></tr>
+              <tr><td>已完成</td><td id="ptn-d-done">28</td><td>51%</td><td><span class="badge ok">稳定</span></td></tr>
+            </tbody>
+          </table>
+          <div class="foot">
+            <span class="hint">目标：减少<b>待备货</b>停留时间，避免影响签约体验。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid hide" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
+        <div class="card hi cols-12">
+          <div class="head">
+            <div>
+              <h2>ADMIN · 全站经营总览</h2>
+              <div class="muted">聚焦全站：注册与活跃、设备联机、服务承载、活动与线索、经销商生态表现。</div>
+            </div>
+            <div class="tag">FDASH-ADMIN</div>
+          </div>
+          <div class="kpiRow">
+            <div class="kpi">
+              <div class="label">日活（DAU）</div>
+              <div class="value" id="adm-kpi-dau">42,180</div>
+              <div class="delta up" id="adm-kpi-dau-d">+6.2%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">设备在线率</div>
+              <div class="value" id="adm-kpi-online">93.1%</div>
+              <div class="delta up" id="adm-kpi-online-d">+0.4pp</div>
+            </div>
+            <div class="kpi">
+              <div class="label">本周工单量</div>
+              <div class="value" id="adm-kpi-wo">8,420</div>
+              <div class="delta down" id="adm-kpi-wo-d">+3.1%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">渠道 GMV</div>
+              <div class="value" id="adm-kpi-gmv">¥ 18.6M</div>
+              <div class="delta up" id="adm-kpi-gmv-d">+9.8%</div>
+            </div>
+          </div>
+          <div class="foot">
+            <span class="hint">策略：用<b>区域</b>与<b>角色</b>拆解问题，先定位瓶颈再做资源调度。</span>
+          </div>
+        </div>
+
+        <div class="card cols-8">
+          <div class="head">
+            <h2>全站关键趋势（活跃 / 工单 / 活动）</h2>
+            <div class="tag">趋势</div>
+          </div>
+          <div class="chart" aria-label="全站趋势图">
+            <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gLineAdm" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(34,211,238,.28)" />
+                  <stop offset="1" stop-color="rgba(34,211,238,0)" />
+                </linearGradient>
+              </defs>
+              <path d="M0 150 L80 145 L160 140 L240 142 L320 135 L400 125 L480 120 L560 112 L640 110 L640 220 L0 220 Z" fill="url(#gLineAdm)"></path>
+              <path d="M0 150 L80 145 L160 140 L240 142 L320 135 L400 125 L480 120 L560 112 L640 110" fill="none" stroke="rgba(34,211,238,.95)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M0 182 L80 175 L160 170 L240 168 L320 165 L400 155 L480 150 L560 146 L640 140" fill="none" stroke="rgba(59,130,246,.92)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"></path>
+              <path d="M0 196 L80 190 L160 186 L240 188 L320 182 L400 178 L480 175 L560 171 L640 168" fill="none" stroke="rgba(255,176,32,.92)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 7"></path>
+            </svg>
+          </div>
+          <div class="foot">
+            <span class="hint">图例：<b>青</b>活跃、<b>蓝</b>活动、<b>橙</b>工单（示意）。</span>
+          </div>
+        </div>
+
+        <div class="card cols-4">
+          <div class="head">
+            <h2>角色贡献拆解</h2>
+            <div class="tag">角色</div>
+          </div>
+          <div class="chart" aria-label="角色占比图">
+            <svg viewBox="0 0 640 220" preserveAspectRatio="none">
+              <g transform="translate(180,20)">
+                <circle cx="140" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="20"></circle>
+                <circle cx="140" cy="90" r="70" fill="none" stroke="rgba(59,130,246,.90)" stroke-width="20" stroke-dasharray="180 440" stroke-linecap="round" transform="rotate(-90 140 90)"></circle>
+                <circle cx="140" cy="90" r="70" fill="none" stroke="rgba(34,197,94,.90)" stroke-width="20" stroke-dasharray="120 500" stroke-linecap="round" transform="rotate(-20 140 90)"></circle>
+                <circle cx="140" cy="90" r="70" fill="none" stroke="rgba(230,0,18,.92)" stroke-width="20" stroke-dasharray="80 540" stroke-linecap="round" transform="rotate(60 140 90)"></circle>
+                <text x="140" y="96" text-anchor="middle" fill="rgba(230,238,252,.92)" font-size="18" font-weight="950">DAU</text>
+                <text x="140" y="120" text-anchor="middle" fill="rgba(159,176,207,.95)" font-size="11" font-weight="850">角色构成</text>
+              </g>
+              <g transform="translate(24,20)" fill="rgba(230,238,252,.92)" font-size="12" font-weight="900">
+                <text x="0" y="26">KA 44%</text>
+                <text x="0" y="56" fill="rgba(159,176,207,.95)" font-weight="800">大客户 / 政企</text>
+                <text x="0" y="98">SME 28%</text>
+                <text x="0" y="128" fill="rgba(159,176,207,.95)" font-weight="800">中小企业</text>
+                <text x="0" y="170">Partner 18%</text>
+                <text x="0" y="200" fill="rgba(159,176,207,.95)" font-weight="800">经销商 / 伙伴</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>区域服务承载与风险</h2>
+            <div class="tag">运维</div>
+          </div>
+          <table class="table" aria-label="区域服务承载表">
+            <thead>
+              <tr>
+                <th>区域</th>
+                <th>工单/日</th>
+                <th>SLA</th>
+                <th>风险</th>
+              </tr>
+            </thead>
+            <tbody id="adm-regions">
+              <tr><td>华东</td><td>1,420</td><td>96.9%</td><td><span class="badge ok">稳定</span></td></tr>
+              <tr><td>华南</td><td>1,110</td><td>95.2%</td><td><span class="badge warn">关注</span></td></tr>
+              <tr><td>华北</td><td>980</td><td>94.4%</td><td><span class="badge warn">关注</span></td></tr>
+              <tr><td>西部</td><td>620</td><td>92.8%</td><td><span class="badge bad">告警</span></td></tr>
+            </tbody>
+          </table>
+          <div class="foot">
+            <span class="hint">动作：对<b>告警</b>区域加派远程支持/备件，减少上门等待。</span>
+          </div>
+        </div>
+
+        <div class="card cols-6">
+          <div class="head">
+            <h2>伙伴生态与线索转化</h2>
+            <div class="tag">渠道</div>
+          </div>
+          <div class="split">
+            <div class="mini">
+              <h3>本期线索漏斗</h3>
+              <div class="list" id="adm-leads">
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">新建报备</div><div class="sub">伙伴提交项目/招募线索</div></div></div><div class="right"><span class="badge ok">1,280</span><span class="muted" style="font-size:11px">100%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">查重通过</div><div class="sub">进入价格保护/推进</div></div></div><div class="right"><span class="badge warn">860</span><span class="muted" style="font-size:11px">67%</span></div></div>
+                <div class="row"><div class="left"><span class="dot warn"></span><div><div class="title">报价输出</div><div class="sub">生成方案与折扣区间</div></div></div><div class="right"><span class="badge warn">540</span><span class="muted" style="font-size:11px">42%</span></div></div>
+                <div class="row"><div class="left"><span class="dot ok"></span><div><div class="title">签约成交</div><div class="sub">进入履约与交付</div></div></div><div class="right"><span class="badge ok">188</span><span class="muted" style="font-size:11px">14.7%</span></div></div>
+              </div>
+            </div>
+            <div class="mini">
+              <h3>策略建议</h3>
+              <div class="muted">
+                1）查重通过后 48h 内必须触达，避免线索流失<br/>
+                2）为高潜伙伴开放“竞标物料/价格保护”优先级<br/>
+                3）活动报名与产品视频学习挂钩，提升成单能力
+              </div>
+              <div class="foot">
+                <span class="hint">关注：<b>查重通过→报价</b>的流失率。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tabSme = document.getElementById('tab-sme');
+      const tabPartner = document.getElementById('tab-partner');
+      const tabAdmin = document.getElementById('tab-admin');
+      const panelSme = document.getElementById('panel-sme');
+      const panelPartner = document.getElementById('panel-partner');
+      const panelAdmin = document.getElementById('panel-admin');
+      const selRange = document.getElementById('sel-range');
+      const selRegion = document.getElementById('sel-region');
+
+      const fmtInt = (n) => n.toLocaleString('zh-CN');
+      const fmtMoney = (n) => '¥ ' + fmtInt(n);
+      const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+      const data = {
+        sme: {
+          ALL: {
+            7: { devOnline: 18, devAlert: 3, sla: 96.4, consume: 26500 },
+            30: { devOnline: 18, devAlert: 5, sla: 95.7, consume: 112000 },
+            90: { devOnline: 19, devAlert: 6, sla: 95.1, consume: 325000 }
+          },
+          EAST: {
+            7: { devOnline: 8, devAlert: 1, sla: 97.2, consume: 12500 },
+            30: { devOnline: 8, devAlert: 2, sla: 96.4, consume: 52000 },
+            90: { devOnline: 9, devAlert: 3, sla: 95.8, consume: 160000 }
+          },
+          SOUTH: {
+            7: { devOnline: 5, devAlert: 1, sla: 95.9, consume: 7600 },
+            30: { devOnline: 5, devAlert: 2, sla: 95.1, consume: 33000 },
+            90: { devOnline: 5, devAlert: 2, sla: 94.8, consume: 98000 }
+          },
+          NORTH: {
+            7: { devOnline: 4, devAlert: 1, sla: 95.2, consume: 5100 },
+            30: { devOnline: 4, devAlert: 1, sla: 94.7, consume: 21000 },
+            90: { devOnline: 4, devAlert: 1, sla: 94.2, consume: 61000 }
+          },
+          WEST: {
+            7: { devOnline: 1, devAlert: 0, sla: 96.8, consume: 1300 },
+            30: { devOnline: 1, devAlert: 0, sla: 96.1, consume: 6000 },
+            90: { devOnline: 1, devAlert: 0, sla: 95.4, consume: 16000 }
+          }
+        },
+        admin: {
+          ALL: {
+            7: { dau: 42180, online: 93.1, wo: 8420, gmv: 18600000 },
+            30: { dau: 398000, online: 92.7, wo: 35410, gmv: 76200000 },
+            90: { dau: 1168000, online: 92.4, wo: 101600, gmv: 221000000 }
+          },
+          EAST: {
+            7: { dau: 16280, online: 94.0, wo: 3420, gmv: 7200000 },
+            30: { dau: 154600, online: 93.6, wo: 14380, gmv: 30800000 },
+            90: { dau: 456000, online: 93.1, wo: 41500, gmv: 91000000 }
+          },
+          SOUTH: {
+            7: { dau: 10800, online: 92.8, wo: 2260, gmv: 5100000 },
+            30: { dau: 102100, online: 92.4, wo: 9560, gmv: 20700000 },
+            90: { dau: 301000, online: 92.0, wo: 27300, gmv: 58600000 }
+          },
+          NORTH: {
+            7: { dau: 9600, online: 92.0, wo: 1860, gmv: 3800000 },
+            30: { dau: 90500, online: 91.7, wo: 7820, gmv: 15500000 },
+            90: { dau: 268000, online: 91.4, wo: 22200, gmv: 44000000 }
+          },
+          WEST: {
+            7: { dau: 5500, online: 90.8, wo: 880, gmv: 1500000 },
+            30: { dau: 51000, online: 90.5, wo: 3650, gmv: 6800000 },
+            90: { dau: 150000, online: 90.1, wo: 10600, gmv: 19000000 }
+          }
+        },
+        partner: {
+          ALL: {
+            7: { newLead: 86, pipeline: 142, orders: 28, learn: 78, todoMissing: 18, todoReview: 26, todoEvents: 3, reach: 5420, view: 1020, sign: 210, leadFromEvent: 86, dWaitStock: 12, dWaitInstall: 9, dWaitAccept: 6, dDone: 28 },
+            30: { newLead: 320, pipeline: 510, orders: 112, learn: 74, todoMissing: 58, todoReview: 84, todoEvents: 9, reach: 21000, view: 3820, sign: 740, leadFromEvent: 320, dWaitStock: 44, dWaitInstall: 28, dWaitAccept: 18, dDone: 112 },
+            90: { newLead: 910, pipeline: 1380, orders: 306, learn: 71, todoMissing: 160, todoReview: 240, todoEvents: 22, reach: 59800, view: 10420, sign: 2100, leadFromEvent: 910, dWaitStock: 118, dWaitInstall: 74, dWaitAccept: 46, dDone: 306 }
+          },
+          EAST: {
+            7: { newLead: 36, pipeline: 58, orders: 12, learn: 81, todoMissing: 7, todoReview: 10, todoEvents: 1, reach: 2100, view: 430, sign: 92, leadFromEvent: 36, dWaitStock: 5, dWaitInstall: 4, dWaitAccept: 2, dDone: 12 },
+            30: { newLead: 140, pipeline: 220, orders: 42, learn: 79, todoMissing: 20, todoReview: 32, todoEvents: 3, reach: 8200, view: 1550, sign: 300, leadFromEvent: 140, dWaitStock: 16, dWaitInstall: 10, dWaitAccept: 6, dDone: 42 },
+            90: { newLead: 400, pipeline: 620, orders: 118, learn: 76, todoMissing: 58, todoReview: 86, todoEvents: 8, reach: 23500, view: 4200, sign: 860, leadFromEvent: 400, dWaitStock: 44, dWaitInstall: 28, dWaitAccept: 18, dDone: 118 }
+          },
+          SOUTH: {
+            7: { newLead: 24, pipeline: 42, orders: 8, learn: 75, todoMissing: 6, todoReview: 8, todoEvents: 1, reach: 1500, view: 300, sign: 62, leadFromEvent: 24, dWaitStock: 4, dWaitInstall: 2, dWaitAccept: 2, dDone: 8 },
+            30: { newLead: 96, pipeline: 168, orders: 32, learn: 72, todoMissing: 18, todoReview: 26, todoEvents: 3, reach: 6000, view: 1120, sign: 220, leadFromEvent: 96, dWaitStock: 14, dWaitInstall: 8, dWaitAccept: 6, dDone: 32 },
+            90: { newLead: 270, pipeline: 500, orders: 92, learn: 69, todoMissing: 50, todoReview: 76, todoEvents: 7, reach: 17200, view: 3200, sign: 650, leadFromEvent: 270, dWaitStock: 34, dWaitInstall: 22, dWaitAccept: 14, dDone: 92 }
+          },
+          NORTH: {
+            7: { newLead: 18, pipeline: 30, orders: 6, learn: 77, todoMissing: 4, todoReview: 6, todoEvents: 1, reach: 1100, view: 210, sign: 44, leadFromEvent: 18, dWaitStock: 2, dWaitInstall: 2, dWaitAccept: 1, dDone: 6 },
+            30: { newLead: 70, pipeline: 118, orders: 24, learn: 75, todoMissing: 14, todoReview: 22, todoEvents: 2, reach: 4200, view: 780, sign: 162, leadFromEvent: 70, dWaitStock: 10, dWaitInstall: 6, dWaitAccept: 4, dDone: 24 },
+            90: { newLead: 190, pipeline: 360, orders: 66, learn: 72, todoMissing: 40, todoReview: 60, todoEvents: 5, reach: 12000, view: 2200, sign: 460, leadFromEvent: 190, dWaitStock: 22, dWaitInstall: 16, dWaitAccept: 10, dDone: 66 }
+          },
+          WEST: {
+            7: { newLead: 8, pipeline: 12, orders: 2, learn: 70, todoMissing: 1, todoReview: 2, todoEvents: 0, reach: 720, view: 80, sign: 12, leadFromEvent: 8, dWaitStock: 1, dWaitInstall: 1, dWaitAccept: 0, dDone: 2 },
+            30: { newLead: 24, pipeline: 40, orders: 6, learn: 68, todoMissing: 6, todoReview: 4, todoEvents: 1, reach: 2600, view: 370, sign: 36, leadFromEvent: 24, dWaitStock: 4, dWaitInstall: 4, dWaitAccept: 2, dDone: 6 },
+            90: { newLead: 50, pipeline: 90, orders: 18, learn: 66, todoMissing: 12, todoReview: 18, todoEvents: 2, reach: 5100, view: 820, sign: 130, leadFromEvent: 50, dWaitStock: 10, dWaitInstall: 8, dWaitAccept: 4, dDone: 18 }
+          }
+        }
+      };
+
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+
+      const updateSme = (region, range) => {
+        const d = data.sme[region][range];
+        setText('sme-kpi-dev-online', fmtInt(d.devOnline));
+        setText('sme-kpi-dev-alert', fmtInt(d.devAlert));
+        setText('sme-kpi-sla', clamp(d.sla, 0, 100).toFixed(1) + '%');
+        setText('sme-kpi-consume', fmtMoney(d.consume));
+        const alertDelta = d.devAlert >= 4 ? '偏高（建议巡检）' : d.devAlert >= 2 ? '需关注' : '稳定';
+        setText('sme-kpi-dev-alert-d', alertDelta);
+      };
+
+      const updateAdmin = (region, range) => {
+        const d = data.admin[region][range];
+        setText('adm-kpi-dau', fmtInt(d.dau));
+        setText('adm-kpi-online', clamp(d.online, 0, 100).toFixed(1) + '%');
+        setText('adm-kpi-wo', fmtInt(d.wo));
+        const gmvM = (d.gmv / 1000000);
+        setText('adm-kpi-gmv', '¥ ' + gmvM.toFixed(gmvM >= 100 ? 0 : 1) + 'M');
+      };
+
+      const updatePartner = (region, range) => {
+        const d = data.partner[region][range];
+        setText('ptn-kpi-new', fmtInt(d.newLead));
+        setText('ptn-kpi-pipe', fmtInt(d.pipeline));
+        setText('ptn-kpi-orders', fmtInt(d.orders));
+        setText('ptn-kpi-learn', clamp(d.learn, 0, 100).toFixed(0) + '%');
+        setText('ptn-todo-missing', fmtInt(d.todoMissing));
+        setText('ptn-todo-review', fmtInt(d.todoReview));
+        setText('ptn-todo-events', fmtInt(d.todoEvents));
+        setText('ptn-f-reach', fmtInt(d.reach));
+        setText('ptn-f-view', fmtInt(d.view));
+        setText('ptn-f-sign', fmtInt(d.sign));
+        setText('ptn-f-lead', fmtInt(d.leadFromEvent));
+        setText('ptn-d-wait-stock', fmtInt(d.dWaitStock));
+        setText('ptn-d-wait-install', fmtInt(d.dWaitInstall));
+        setText('ptn-d-wait-accept', fmtInt(d.dWaitAccept));
+        setText('ptn-d-done', fmtInt(d.dDone));
+        const learnDelta = d.learn >= 80 ? '优秀' : d.learn >= 70 ? '良好' : '需提升';
+        setText('ptn-kpi-learn-d', '产品视频/政策 · ' + learnDelta);
+        const pipeDelta = d.todoMissing >= 30 ? '补资料偏多' : d.todoReview >= 40 ? '查重拥堵' : '节奏正常';
+        setText('ptn-kpi-pipe-d', pipeDelta);
+      };
+
+      const refresh = () => {
+        const range = Number(selRange.value);
+        const region = selRegion.value;
+        updateSme(region, range);
+        updatePartner(region, range);
+        updateAdmin(region, range);
+      };
+
+      const setMode = (mode) => {
+        const tabs = [
+          { mode: 'sme', tab: tabSme, panel: panelSme, cls: 'sme' },
+          { mode: 'partner', tab: tabPartner, panel: panelPartner, cls: 'partner' },
+          { mode: 'admin', tab: tabAdmin, panel: panelAdmin, cls: 'admin' }
+        ];
+
+        tabs.forEach((t) => {
+          t.tab.classList.remove('active', 'sme', 'partner', 'admin');
+          t.tab.setAttribute('aria-selected', t.mode === mode ? 'true' : 'false');
+          t.panel.classList.toggle('hide', t.mode !== mode);
+          if (t.mode === mode) t.tab.classList.add('active', t.cls);
+        });
+      };
+
+      tabSme.addEventListener('click', () => setMode('sme'));
+      tabPartner.addEventListener('click', () => setMode('partner'));
+      tabAdmin.addEventListener('click', () => setMode('admin'));
+      selRange.addEventListener('change', refresh);
+      selRegion.addEventListener('change', refresh);
+
+      refresh();
+      setMode('sme');
+    </script>
+  </body>
+</html>

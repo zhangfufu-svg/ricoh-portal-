@@ -1,9 +1,27 @@
 import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Briefcase, FileText, Download, Award, Search, Plus, Filter, ChevronRight, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { PARTNER_LEADS } from '../constants';
+import { UserRole } from '../types';
 
-const PartnerZone: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'leads' | 'materials' | 'tools' | 'training' | 'inventory' | 'incentives'>('leads');
+interface PartnerZoneProps {
+  userRole: UserRole;
+}
+
+const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const zoneName = userRole === UserRole.PARTNER_SI ? '合作伙伴专区' : '经销商专区';
+  const zoneBadgeLabel = userRole === UserRole.PARTNER_SI ? '合作伙伴标识' : '经销商标识';
+  const zoneBadgeValue = userRole === UserRole.PARTNER_SI ? '金牌合作伙伴' : '金牌经销商';
+  const [activeTab, setActiveTab] = useState<'leads' | 'materials' | 'tools' | 'training' | 'support'>(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if (tab === 'leads' || tab === 'materials' || tab === 'tools' || tab === 'training' || tab === 'support') {
+      return tab;
+    }
+    return 'leads';
+  });
   const [leads, setLeads] = useState(PARTNER_LEADS);
   const [showLeadForm, setShowLeadForm] = useState(false);
   const [newLeadProject, setNewLeadProject] = useState('');
@@ -39,7 +57,7 @@ const PartnerZone: React.FC = () => {
       setLeads(prev => [
         ...prev,
         {
-          id: `FPT01_demo_${prev.length + 1}`,
+          id: `LEAD_demo_${prev.length + 1}`,
           projectName: newLeadProject.trim(),
           clientName: newLeadClient.trim(),
           status: '待审核',
@@ -70,7 +88,7 @@ const PartnerZone: React.FC = () => {
       setRecruitRegion('');
       setRecruitBusiness('');
       setRecruitVolume('');
-      alert('演示：您的二级代理申请已提交，后续将由渠道团队联系您。');
+      alert('演示：您的合作伙伴申请已提交，后续将由渠道团队联系您。');
     }, 600);
   };
 
@@ -91,47 +109,47 @@ const PartnerZone: React.FC = () => {
     }, 600);
   };
 
-  const inventoryData = [
-    { name: 'IM C2000 碳粉 (黑)', stock: 45, threshold: 10, status: '充足' },
-    { name: 'IM C2000 碳粉 (青)', stock: 8, threshold: 10, status: '低库存' },
-    { name: 'A4 打印纸 (80g)', stock: 120, threshold: 50, status: '充足' },
-    { name: 'IM C2500 定影组件', stock: 2, threshold: 5, status: '低库存' },
-  ];
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if (tab === 'leads' || tab === 'materials' || tab === 'tools' || tab === 'training' || tab === 'support') {
+      setActiveTab(tab);
+    }
+  }, [location.search]);
 
-  const partnerOrders = [
-    { id: 'ORD-20260105-01', type: '耗材采购', amount: '¥ 12,500', status: '运输中', date: '2026-01-05' },
-    { id: 'ORD-20251228-04', type: '整机采购', amount: '¥ 145,000', status: '已交付', date: '2025-12-28' },
-    { id: 'ORD-20251220-02', type: '配件采购', amount: '¥ 3,200', status: '已交付', date: '2025-12-20' },
-  ];
+  React.useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [location.hash]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
       {/* Header */}
-      <div className="bg-gradient-to-r from-red-600 to-red-700 p-8 rounded-2xl shadow-lg text-white relative overflow-hidden">
+      <div
+        id="partner-zone"
+        className="bg-gradient-to-r from-red-600 to-red-700 p-8 rounded-2xl shadow-lg text-white relative overflow-hidden"
+        style={{ scrollMarginTop: '72px' }}
+      >
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-bold mb-2">合作伙伴专区</h1>
+            <h1 className="text-3xl font-bold mb-2">{zoneName}</h1>
             <p className="text-red-100 max-w-2xl">
-              欢迎回来！在这里您可以管理项目商机、查看库存订单、获取竞标物料并参加认证培训。
+              欢迎回来！在这里您可以管理项目商机、获取竞标物料、使用销售工具并参加认证培训。
             </p>
             <div className="mt-4 inline-flex flex-wrap gap-2 text-[10px] font-bold text-red-100/80">
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT01 商机报备</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT02 竞标物料</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT03 销售工具</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT04 认证培训</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT05 订单库存</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT06 激励政策</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">FPT07 生态合作伙伴计划</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">商机报备</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">竞标物料</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">销售工具</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">认证培训</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">合作伙伴支持</span>
             </div>
           </div>
           <div className="flex gap-4">
             <div className="bg-white/10 backdrop-blur-md px-6 py-4 rounded-xl border border-white/20">
-              <p className="text-xs text-red-100 mb-1 opacity-70">本月返利 (FPT06)</p>
-              <p className="text-2xl font-bold">¥ 24,500</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-md px-6 py-4 rounded-xl border border-white/20">
-              <p className="text-xs text-red-100 mb-1 opacity-70">当前等级 (FPT02)</p>
-              <p className="text-2xl font-bold">白金级</p>
+              <p className="text-xs text-red-100 mb-1 opacity-70">{zoneBadgeLabel}</p>
+              <p className="text-2xl font-bold">{zoneBadgeValue}</p>
             </div>
           </div>
         </div>
@@ -141,12 +159,11 @@ const PartnerZone: React.FC = () => {
       {/* Tabs */}
       <div className="flex border-b border-gray-200 overflow-x-auto scrollbar-hide">
         {[
-          { id: 'leads', name: '商机报备 (FPT01)', icon: <Plus size={18} /> },
-          { id: 'materials', name: '竞标物料 (FPT02)', icon: <Download size={18} /> },
-          { id: 'tools', name: '销售工具 (FPT03)', icon: <Filter size={18} /> },
-          { id: 'training', name: '认证培训 (FPT04)', icon: <Award size={18} /> },
-          { id: 'inventory', name: '订单库存 (FPT05)', icon: <Briefcase size={18} /> },
-          { id: 'incentives', name: '激励政策 (FPT06)', icon: <CheckCircle size={18} /> },
+          { id: 'leads', name: '商机报备', icon: <Plus size={18} /> },
+          { id: 'materials', name: '竞标物料', icon: <Download size={18} /> },
+          { id: 'tools', name: '销售工具', icon: <Filter size={18} /> },
+          { id: 'training', name: '认证培训', icon: <Award size={18} /> },
+          ...(userRole === UserRole.DISTRIBUTOR ? [] : [{ id: 'support', name: '合作伙伴支持', icon: <CheckCircle size={18} /> }]),
         ].map((tab) => (
           <button
             key={tab.id}
@@ -166,10 +183,14 @@ const PartnerZone: React.FC = () => {
       {/* Content */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         {activeTab === 'leads' && (
-          <div className="p-6 space-y-6">
+          <div
+            id="partner-leads"
+            className="p-6 space-y-6"
+            style={{ scrollMarginTop: '72px' }}
+          >
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="text-xs text-amber-800 font-bold">
-                <div className="mb-1">FPT01 · 商机报备演示</div>
+                <div className="mb-1">商机报备演示</div>
                 <div className="text-[11px] text-amber-700/80 font-medium">
                   在线录入项目后，前端模拟“查重与规则校验”，对应总部销售后台的自动入库和价格保护流程。
                 </div>
@@ -212,7 +233,6 @@ const PartnerZone: React.FC = () => {
                     <tr key={lead.id} className="hover:bg-gray-50/50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="font-bold text-gray-900">{lead.projectName}</div>
-                        <div className="text-[10px] text-gray-400 font-mono mt-0.5">ID: {lead.id}</div>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">{lead.clientName}</td>
                       <td className="px-6 py-4 text-sm text-gray-600">{lead.date}</td>
@@ -238,10 +258,10 @@ const PartnerZone: React.FC = () => {
               <div className="p-5 rounded-2xl bg-gray-50 border border-gray-100">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-xs font-bold text-gray-500 tracking-wider">报备规则说明（示意）</p>
-                  <span className="text-[10px] font-bold text-gray-400">对应功能表 FPT01</span>
+                  <span className="text-[10px] font-bold text-gray-400">流程说明</span>
                 </div>
                 <ul className="space-y-2 text-xs text-gray-600">
-                  <li>· 报备范围：政务、大客户、重点行业项目。</li>
+                  <li>· 报备范围：政务、已签约客户、重点行业项目。</li>
                   <li>· 保护周期：提交后 90 天内享受价格保护。</li>
                   <li>· 冲突处理：若同一客户已存在在途项目，由上级销售统一协调。</li>
                   <li>· 此处仅展示前端流程，后台规则由总部系统负责校验。</li>
@@ -252,28 +272,28 @@ const PartnerZone: React.FC = () => {
                 <p className="text-xs font-bold text-white/60 tracking-wider mb-3">上级报备流程演示</p>
                 <div className="space-y-4 relative z-10">
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-ricoh-red text-xs flex items-center justify-center font-black">1</div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-ricoh-red mt-1.5 shrink-0" />
                     <div>
                       <p className="text-xs font-bold">渠道商在线提交项目</p>
                       <p className="text-[11px] text-white/70">在本页面点击“新增报备项目”，录入客户与金额等信息。</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-white/10 text-xs flex items-center justify-center font-black">2</div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-white/25 mt-1.5 shrink-0" />
                     <div>
                       <p className="text-xs font-bold">系统自动查重与规则校验</p>
                       <p className="text-[11px] text-white/70">演示环境以提示方式模拟后台查重，不依赖真实接口。</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-white/10 text-xs flex items-center justify-center font-black">3</div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-white/25 mt-1.5 shrink-0" />
                     <div>
                       <p className="text-xs font-bold">上级审核与价格确认</p>
                       <p className="text-[11px] text-white/70">总部销售在内部系统确认是否给予价格保护与支持折扣。</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-white/10 text-xs flex items-center justify-center font-black">4</div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-white/25 mt-1.5 shrink-0" />
                     <div>
                       <p className="text-xs font-bold">结果回传本页面</p>
                       <p className="text-[11px] text-white/70">报备状态更新为“待审核 / 已报备 / 冲突”等标签，方便渠道随时查看。</p>
@@ -291,7 +311,7 @@ const PartnerZone: React.FC = () => {
         {activeTab === 'materials' && (
           <div className="p-8 text-center py-20">
             <Download className="mx-auto text-gray-300 mb-4" size={48} />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">竞标物料库 (FPT02)</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">竞标物料库</h3>
             <p className="text-gray-500 max-w-md mx-auto mb-8">
               我们为您准备了理光全系列产品的标书参数、资质证书及行业案例 PPT。
             </p>
@@ -307,7 +327,7 @@ const PartnerZone: React.FC = () => {
             <div className="mt-10 max-w-3xl mx-auto text-xs text-gray-500">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 mb-3">
                 <AlertCircle size={14} className="text-gray-400" />
-                <span className="font-bold">FPT02 · 竞标物料与模板下载演示</span>
+                <span className="font-bold">物料与模板下载演示</span>
               </div>
               <p>
                 本区域模拟从总部素材库获取标书、资质与案例文件，点击卡片即可触发“下载”交互。演示环境不真实暴露内部文档，仅突出入口位置和操作流程。
@@ -319,7 +339,7 @@ const PartnerZone: React.FC = () => {
         {activeTab === 'tools' && (
           <div className="p-8">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold">竞标小工具与销售助手 (FPT03)</h3>
+              <h3 className="text-xl font-bold">竞标小工具与销售助手</h3>
               <span className="text-[11px] text-gray-400 font-bold">包含竞标报价、ROI 估算与竞品对比等工具入口</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -378,146 +398,66 @@ const PartnerZone: React.FC = () => {
           </div>
         )}
 
-        {activeTab === 'inventory' && (
-          <div className="p-8 space-y-8">
-            <div>
-              <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Clock className="text-gray-400" size={20} /> 近期订单跟踪 (FPT05.1)
-              </h3>
-              <div className="space-y-4">
-                {partnerOrders.map(order => (
-                  <div key={order.id} className="p-5 border border-gray-100 rounded-2xl flex items-center justify-between hover:bg-gray-50 transition-all">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-gray-100 rounded-xl text-gray-600">
-                        <Briefcase size={20} />
-                      </div>
-                      <div>
-                        <div className="font-bold text-gray-900">{order.type}</div>
-                        <div className="text-xs text-gray-500">{order.id} · {order.date}</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bold text-gray-900">{order.amount}</div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${order.status === '已交付' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                        {order.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Award className="text-gray-400" size={20} /> 库存预警管理 (FPT05.2)
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {inventoryData.map(item => (
-                  <div key={item.name} className="p-5 border border-gray-100 rounded-2xl">
-                    <p className="text-xs text-gray-500 mb-1">{item.name}</p>
-                    <div className="flex items-end justify-between">
-                      <p className="text-2xl font-bold text-gray-900">{item.stock}</p>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${item.status === '充足' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {item.status}
-                      </span>
-                    </div>
-                    <div className="mt-4 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                      <div 
-                        className={`h-full ${item.status === '充足' ? 'bg-green-500' : 'bg-red-500'}`} 
-                        style={{ width: `${Math.min(100, (item.stock / item.threshold) * 50)}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="p-5 rounded-2xl bg-gray-50 border border-dashed border-gray-200 text-xs text-gray-500">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle size={14} className="text-gray-400" />
-                <span className="font-bold">FPT05 · 订单中心与库存演示说明</span>
-              </div>
-              <p>
-                上方列表模拟的是渠道伙伴最近的采购订单和关键耗材库存阈值。当真实接入后台后，这里可以联动 OMS 与仓储系统，自动提醒补货并支持点击进入 EShop 的物流详情页面。
-              </p>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'incentives' && (
+        {activeTab === 'support' && (
           <div className="p-8">
-            <h3 className="text-xl font-bold mb-6">季度激励与返利计划 (FPT06)</h3>
-            <div className="space-y-6">
-              <div className="bg-red-50 p-6 rounded-2xl border border-red-100">
-                <div className="flex justify-between items-end mb-4">
-                  <div>
-                    <p className="text-xs text-red-600 font-bold mb-1">2026 Q1 销售目标进度</p>
-                    <h4 className="text-2xl font-bold text-gray-900">¥ 850,000 / ¥ 1,200,000</h4>
-                  </div>
-                  <span className="text-sm font-bold text-red-600">71%</span>
-                </div>
-                <div className="h-3 w-full bg-red-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-red-600" style={{ width: '71%' }}></div>
-                </div>
-                <p className="text-xs text-gray-500 mt-4">达成 100% 目标后，可额外获得 2% 季度奖金返利。</p>
+            <div className="flex items-center justify-between gap-6 mb-6">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 mb-1">合作伙伴支持</h3>
+                <p className="text-xs text-gray-500">
+                  提供市场共建、技术共创、方案资源与专属服务窗口等支持内容，并可在线提交合作伙伴申请。
+                </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { label: '累计积分', value: '12,400', color: 'text-blue-600' },
-                  { label: '待结算返利', value: '¥ 4,500', color: 'text-green-600' },
-                  { label: '已结算返利', value: '¥ 32,000', color: 'text-gray-600' },
-                ].map(stat => (
-                  <div key={stat.label} className="p-4 bg-white border border-gray-100 rounded-xl">
-                    <p className="text-xs text-gray-400 mb-1">{stat.label}</p>
-                    <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
-                  </div>
-                ))}
+              <div className="hidden md:flex items-center gap-2">
+                <button
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black"
+                  onClick={() => setShowRecruitForm(true)}
+                >
+                  在线提交合作伙伴申请 <ChevronRight size={14} />
+                </button>
+                <button
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                  onClick={() => setShowInquiryForm(true)}
+                >
+                  意向合作方快速问询
+                </button>
               </div>
-              <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-5 rounded-2xl bg-gray-50 border border-gray-100">
-                  <p className="text-xs font-bold text-gray-500 mb-2">FPT06 · 激励政策展示</p>
-                  <p className="text-xs text-gray-600 leading-relaxed">
-                    当前进度条模拟的是单一季度的销售任务达成情况，右侧积分与返利数据用于帮助伙伴快速了解可获得的激励额度。真实环境可按品类、区域或项目维度拆分展示。
-                  </p>
+            </div>
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+              <p className="text-sm font-bold mb-2">合作伙伴支持内容</p>
+              <p className="text-xs text-white/80 mb-5">
+                通过统一的支持与赋能入口，帮助合作伙伴快速获取资源、对接专家与推进交付。
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="font-bold mb-1">市场共建支持</p>
+                  <p className="text-white/70">联合展会、行业沙龙、市场物料与内容共创。</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-                  <p className="text-xs font-bold text-white/70 mb-2">FPT07 · 生态合作伙伴支持计划</p>
-                  <p className="text-xs text-white/80 mb-3">
-                    除了单纯的返利，本计划在生态合作区域可以集中展示联合市场活动、技术共创、联合解决方案以及联合品牌宣传等多种合作权益，帮助伙伴清晰理解不同合作等级可获得的支持内容。
-                  </p>
-                  <div className="grid grid-cols-2 gap-3 text-[11px] mb-4">
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                      <p className="font-bold mb-1">市场共建支持</p>
-                      <p className="text-white/70">联合展会、联合行业沙龙、数字营销物料共创。</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                      <p className="font-bold mb-1">技术与方案共创</p>
-                      <p className="text-white/70">联合 PoC、联合方案打包，以及技术共创项目。</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                      <p className="font-bold mb-1">生态品牌权益</p>
-                      <p className="text-white/70">联合新闻稿、案例共建、官网与线下物料联合露出。</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                      <p className="font-bold mb-1">专属生态服务窗口</p>
-                      <p className="text-white/70">设立专属对接人和支持邮箱/热线，快速响应。</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-[11px] font-bold hover:bg-white/15"
-                      onClick={() => setShowRecruitForm(true)}
-                    >
-                      在线提交二级代理申请 <ChevronRight size={14} />
-                    </button>
-                    <button
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-white/25 text-[11px] font-bold hover:bg-white/5"
-                      onClick={() => setShowInquiryForm(true)}
-                    >
-                      意向合作方快速问询
-                    </button>
-                  </div>
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="font-bold mb-1">技术与方案共创</p>
+                  <p className="text-white/70">联合 PoC、方案打包、关键项目技术协同。</p>
                 </div>
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="font-bold mb-1">资源与品牌权益</p>
+                  <p className="text-white/70">案例共建、官网/物料联合露出与资源推荐。</p>
+                </div>
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="font-bold mb-1">专属服务窗口</p>
+                  <p className="text-white/70">专属对接人与支持邮箱/热线，快速响应。</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-6 md:hidden">
+                <button
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-[11px] font-bold hover:bg-white/15"
+                  onClick={() => setShowRecruitForm(true)}
+                >
+                  在线提交合作伙伴申请 <ChevronRight size={14} />
+                </button>
+                <button
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-white/25 text-[11px] font-bold hover:bg-white/5"
+                  onClick={() => setShowInquiryForm(true)}
+                >
+                  意向合作方快速问询
+                </button>
               </div>
             </div>
           </div>
@@ -526,7 +466,7 @@ const PartnerZone: React.FC = () => {
         {activeTab === 'training' && (
           <div className="p-8 space-y-8">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold">技术认证与在线课程 (FPT04)</h3>
+              <h3 className="text-xl font-bold">认证培训与在线课程</h3>
               <div className="text-sm font-bold text-gray-500">已获得证书: <span className="text-red-600">2</span></div>
             </div>
             <div className="space-y-4">
@@ -549,7 +489,7 @@ const PartnerZone: React.FC = () => {
                     <span className={`text-sm font-bold ${course.status === '已获得' ? 'text-green-600' : 'text-blue-600'}`}>{course.status}</span>
                     <button
                       className="px-4 py-2 bg-gray-900 text-white rounded-lg text-xs font-bold hover:bg-black transition-all"
-                      onClick={() => alert('此处为在线课程/考试入口，演示环境不接真实培训平台，仅以弹窗说明逻辑。')}
+                      onClick={() => navigate('/partner/learning')}
                     >
                       {course.status === '已获得' ? '查看证书' : '进入在线课程'}
                     </button>
@@ -590,7 +530,7 @@ const PartnerZone: React.FC = () => {
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">FPT01 Demo</p>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">演示</p>
                 <h3 className="text-lg font-bold text-gray-900 mt-1">新增商机报备</h3>
               </div>
               <button
@@ -655,8 +595,8 @@ const PartnerZone: React.FC = () => {
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">FPT07 Demo</p>
-                <h3 className="text-lg font-bold text-gray-900 mt-1">在线提交二级代理申请</h3>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">演示</p>
+                <h3 className="text-lg font-bold text-gray-900 mt-1">在线提交合作伙伴申请</h3>
               </div>
               <button
                 className="text-xs font-bold text-gray-400 hover:text-gray-600"
@@ -727,7 +667,7 @@ const PartnerZone: React.FC = () => {
                 />
               </div>
               <p className="text-[11px] text-gray-400">
-                本表单对应“在线提交二级代理申请资料”功能，用于演示总部渠道团队接收并初审资料的入口逻辑，不会真实写入任何后台系统。
+                本表单用于演示“在线提交合作伙伴申请资料”的入口逻辑，不会真实写入任何后台系统。
               </p>
             </div>
             <button
@@ -751,7 +691,7 @@ const PartnerZone: React.FC = () => {
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">FPT07 Demo</p>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">演示</p>
                 <h3 className="text-lg font-bold text-gray-900 mt-1">意向合作方问询</h3>
               </div>
               <button

@@ -2,7 +2,6 @@ import { Product, NewsItem, Activity, Course, Dealer, UserRole, DeviceAlert, Par
 
 export const IMG_FALLBACK = 'https://www.ricoh.com.cn/images/common/logo.png';
 
-// F-SV-05: 服务工单数据
 export const SERVICE_TICKETS: ServiceTicket[] = [
   {
     id: 'T-8821',
@@ -20,7 +19,6 @@ export const SERVICE_TICKETS: ServiceTicket[] = [
   }
 ];
 
-// FHM05: 新闻与活动数据
 export const NEWS_DATA: NewsItem[] = [
   {
     id: 'FHM05_1',
@@ -28,7 +26,7 @@ export const NEWS_DATA: NewsItem[] = [
     date: '2026-01-02',
     category: '产品通知',
     summary: '新一代 IM C2000/C3000 系列集成了更强大的 AI 处理能力与可持续发展特性。',
-    role: [UserRole.GUEST, UserRole.SME, UserRole.KA]
+    role: [UserRole.VISITOR, UserRole.NB, UserRole.CUSTOMER]
   },
   {
     id: 'FHM05_2',
@@ -36,7 +34,7 @@ export const NEWS_DATA: NewsItem[] = [
     date: '2025-12-20',
     category: '总部活动',
     summary: '超过 200 家合作伙伴共议数字化转型新机遇。',
-    role: [UserRole.PARTNER]
+    role: [UserRole.DISTRIBUTOR, UserRole.PARTNER_SI]
   }
 ];
 
@@ -68,6 +66,26 @@ export const ACTIVITIES_DATA: Activity[] = [
     location: '上海静安区授权中心',
     scope: 'REGIONAL',
     city: '上海'
+  },
+  {
+    id: 'ACT_REG_02',
+    title: '【深圳】理光核心经销商 - 智能办公体验日',
+    status: '报名中',
+    type: '区域经销商活动',
+    date: '2026-02-05',
+    location: '深圳南山区授权中心',
+    scope: 'REGIONAL',
+    city: '深圳'
+  },
+  {
+    id: 'ACT_REG_03',
+    title: '【北京】理光核心经销商 - 数字化办公沙龙',
+    status: '报名中',
+    type: '区域经销商活动',
+    date: '2026-03-10',
+    location: '北京朝阳区授权中心',
+    scope: 'REGIONAL',
+    city: '北京'
   }
 ];
 
@@ -132,7 +150,6 @@ export const COURSES_DATA: Course[] = [
   }
 ];
 
-// FHM02: 产品上市与停产通知
 export const PRODUCT_NOTIFICATIONS = [
   {
     id: 'NOTIF_1',
@@ -152,97 +169,122 @@ export const PRODUCT_NOTIFICATIONS = [
   }
 ];
 
-// FHM02: 差异化头图配置 (支持 OP/OS 双模式)
 export const HERO_BANNERS = {
-  [UserRole.GUEST]: {
+  [UserRole.VISITOR]: {
     OP: {
-      id: 'FHM02_GUEST_OP',
+      id: 'FHM02_VISITOR_OP',
       title: '专注办公 智启未来',
       subtitle: '探索理光 IM C 系列智能彩色复合机，重塑您的文印体验',
       image: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=1200&auto=format&fit=crop',
       tag: '品牌/促销'
     },
     OS: {
-      id: 'FHM02_GUEST_OS',
+      id: 'FHM02_VISITOR_OS',
       title: '数字化变革 领跑时代',
       subtitle: '理光数字化工作场所方案，助力企业实现无缝云端协同',
       image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?q=80&w=1200&auto=format&fit=crop',
       tag: '品牌/促销'
     }
   },
-  [UserRole.KA]: {
+  [UserRole.CUSTOMER]: {
     OP: {
-      id: 'FHM02_KA_OP',
-      title: '行业领先 深度定制',
-      subtitle: '为大型企业提供高产能、高可靠的文印硬件部署方案',
+      id: 'FHM02_CUSTOMER_OP',
+      title: '方案驱动 服务升级',
+      subtitle: '查看行业解决方案，快速发起产品服务报修与支持请求',
       image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1200&auto=format&fit=crop',
       tag: '行业解决方案'
     },
     OS: {
-      id: 'FHM02_KA_OS',
-      title: '全量数字化 智能转型',
-      subtitle: '构建企业级文档全生命周期管理，实现合规与效率双飞跃',
+      id: 'FHM02_CUSTOMER_OS',
+      title: '持续运营 合规可控',
+      subtitle: '面向已签约客户的一站式服务与知识库入口',
       image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop',
       tag: '数字化咨询'
     }
   },
-  [UserRole.SME]: {
+  [UserRole.NB]: {
     OP: {
-      id: 'FHM02_SME_OP',
+      id: 'FHM02_NB_OP',
       title: '高效灵活 轻松办公',
-      subtitle: '理光精选租赁套餐，助力中小企业低成本拥有高端硬件',
+      subtitle: '理光精选租赁套餐，助力新客户低成本拥有高端硬件',
       image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop',
       tag: '促销/租赁'
     },
     OS: {
-      id: 'FHM02_SME_OS',
+      id: 'FHM02_NB_OS',
       title: '轻量云办公 极简协作',
-      subtitle: '专为中小企业设计的理光云打印方案，即开即用',
+      subtitle: '专为新客户设计的理光云打印方案，即开即用',
       image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop',
       tag: '云端方案'
     }
   },
-  [UserRole.PARTNER]: {
+  [UserRole.DISTRIBUTOR]: {
+    OP: {
+      id: 'FHM02_DISTRIBUTOR_OP',
+      title: '渠道协同 赢在交付',
+      subtitle: '项目报备、订单履约与服务协同，一站式经销商工作台',
+      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop',
+      tag: '经销商/协同'
+    },
+    OS: {
+      id: 'FHM02_DISTRIBUTOR_OS',
+      title: '赋能升级 伙伴共赢',
+      subtitle: '获取培训、认证与工具箱资源，提升渠道服务与方案能力',
+      image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop',
+      tag: '经销商/赋能'
+    }
+  },
+  [UserRole.PARTNER_SI]: {
     OP: {
       id: 'FHM02_PARTNER_OP',
-      title: '渠道共生 赢在终端',
-      subtitle: '获取理光最新产品样机支持与渠道大促政策',
-      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1200&auto=format&fit=crop',
-      tag: '伙伴/硬件'
+      title: '渠道协同 赢在交付',
+      subtitle: '项目报备、订单履约与服务协同，一站式合作伙伴工作台',
+      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop',
+      tag: '合作伙伴/协同'
     },
     OS: {
       id: 'FHM02_PARTNER_OS',
-      title: '方案营销 价值倍增',
-      subtitle: '下载理光软件方案包，提升您的增值服务竞争力',
-      image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop',
-      tag: '伙伴/转型'
+      title: '赋能升级 伙伴共赢',
+      subtitle: '获取培训、认证与工具箱资源，提升渠道服务与方案能力',
+      image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop',
+      tag: '合作伙伴/赋能'
     }
   }
 };
 
-// FHM03: 快捷功能导航 (基于角色动态排序，首位为核心入口)
 export const QUICK_LINKS = {
   DEFAULT: [
     { id: 'FSL01', name: '智能选型', icon: 'Search', path: '/solutions', isPriority: true },
     { id: 'FES01', name: '产品商城', icon: 'ShoppingCart', path: '/eshop' },
-    { id: 'FHM05', name: '市场活动', icon: 'Calendar', path: '/home/news' },
+    { id: 'FHM05', name: '市场活动', icon: 'Calendar', path: '/home/news#market-activities' },
     { id: 'FSL05', name: '查找经销商', icon: 'MapPin', path: '/solutions/dealers' }
   ],
-  [UserRole.PARTNER]: [
-    { id: 'FPT00', name: '合作伙伴专区', icon: 'Briefcase', path: '/partner', isPriority: true },
-    { id: 'FPT01', name: '商机报备', icon: 'Briefcase', path: '/partner' },
-    { id: 'FPT04', name: '经销商学院', icon: 'GraduationCap', path: '/partner/learning' },
+  [UserRole.DISTRIBUTOR]: [
+    { id: 'FDT00', name: '经销商工作台', icon: 'Briefcase', path: '/partner#partner-zone', isPriority: true },
+    { id: 'FPT01', name: '商机报备', icon: 'Briefcase', path: '/partner?tab=leads#partner-leads' },
+    { id: 'FPT04', name: '认证培训', icon: 'GraduationCap', path: '/partner/learning' },
     { id: 'FES01', name: '产品商城', icon: 'ShoppingCart', path: '/eshop' }
   ],
-  [UserRole.KA]: [
-    { id: 'FKA01', name: '大客户专享服务', icon: 'Briefcase', path: '/solutions', isPriority: true },
-    { id: 'FSL01', name: '方案查找', icon: 'Search', path: '/solutions' },
-    { id: 'FMP01', name: '设备管理', icon: 'Settings', path: '/profile' },
-    { id: 'FES01', name: '企业采购', icon: 'ShoppingCart', path: '/eshop' }
+  [UserRole.PARTNER_SI]: [
+    { id: 'FDT00', name: '合作伙伴专区', icon: 'Briefcase', path: '/partner#partner-zone', isPriority: true },
+    { id: 'FPT01', name: '商机报备', icon: 'Briefcase', path: '/partner?tab=leads#partner-leads' },
+    { id: 'FPT04', name: '认证培训', icon: 'GraduationCap', path: '/partner/learning' },
+    { id: 'FES01', name: '产品商城', icon: 'ShoppingCart', path: '/eshop' }
+  ],
+  [UserRole.CUSTOMER]: [
+    { id: 'FCS01', name: '行业解决方案', icon: 'Briefcase', path: '/solutions#industry-solutions', isPriority: true },
+    { id: 'FSL01', name: '在线下单', icon: 'ShoppingCart', path: '/eshop' },
+    { id: 'FSV01', name: '产品服务报修', icon: 'Wrench', path: '/service/repair' },
+    { id: 'FMP01', name: '个人中心', icon: 'Settings', path: '/profile' }
+  ],
+  [UserRole.NB]: [
+    { id: 'FES01', name: '在线下单', icon: 'ShoppingCart', path: '/eshop', isPriority: true },
+    { id: 'FSV01', name: '自助报修', icon: 'Wrench', path: '/service/repair' },
+    { id: 'FMP01', name: '我的设备', icon: 'Settings', path: '/profile' },
+    { id: 'FSL05', name: '查找经销商', icon: 'MapPin', path: '/solutions/dealers' }
   ]
 };
 
-// FES01: 产品陈列 (包含购买/租赁)
 export const PRODUCTS: Product[] = [
   {
     id: 'FES01_2',
@@ -297,7 +339,6 @@ export const PRODUCTS: Product[] = [
   }
 ];
 
-// FMP05: 我的设备与预警 (@Remote)
 export const MY_DEVICES = [
   {
     id: 'RICOH-IM-C2000-8892',
@@ -344,63 +385,72 @@ export const DEVICE_ALERTS: DeviceAlert[] = [
   }
 ];
 
-// FHM06: AI 助手角色化配置
 export const AI_QUICK_QUESTIONS = {
-  [UserRole.GUEST]: [
+  [UserRole.VISITOR]: [
     '如何选择适合我的理光打印机？',
     '查看最近的优惠促销活动',
     '附近哪里可以体验理光产品？'
   ],
-  [UserRole.SME]: [
-    '中小企业租赁套餐有哪些优势？',
-    '如何设置云打印以节省成本？',
-    '理光有哪些适合初创公司的全能机型？'
+  [UserRole.NB]: [
+    '新客户适合选择直购还是租赁？',
+    '如何在线下单购买机器/耗材？',
+    '如何自助报修并查看进度？'
   ],
-  [UserRole.KA]: [
-    '理光如何保障大型企业的文档信息安全？',
-    '理光 ESG 绿色办公方案详情',
-    '如何集成理光设备到现有的 ERP 系统？'
+  [UserRole.CUSTOMER]: [
+    '有哪些行业解决方案可以参考？',
+    '如何提交产品服务报修？',
+    '如何查询合同与发票相关服务？'
   ],
-  [UserRole.PARTNER]: [
+  [UserRole.DISTRIBUTOR]: [
     '如何快速完成项目报备？',
-    '下载最新的产品销售话术与 PPT',
-    '查看本季度的经销商返利政策'
+    '如何进入学院学习/考证？',
+    '哪里可以下载市场物料？'
+  ],
+  [UserRole.PARTNER_SI]: [
+    '如何快速完成项目报备？',
+    '如何进入学院学习/考证？',
+    '哪里可以下载市场物料？'
   ]
 };
 
-// FHM04: 角色专属业务推荐
 export const ROLE_RECOMMENDATIONS = {
-  [UserRole.GUEST]: {
+  [UserRole.VISITOR]: {
     title: '为您推荐',
     items: [
       { title: '智能选型助手', desc: '30秒找到最匹配机型', icon: 'Zap' },
       { title: '热销榜单', desc: '看大家都在用什么', icon: 'TrendingUp' }
     ]
   },
-  [UserRole.SME]: {
-    title: '高效办公成长包',
+  [UserRole.NB]: {
+    title: '新客户上手包',
     items: [
       { title: '轻量化租赁', desc: '首月 0 元体验', icon: 'Package' },
-      { title: '远程协作插件', desc: '打破空间限制', icon: 'Cloud' }
+      { title: '自助报修', desc: '在线提交与进度查询', icon: 'Wrench' }
     ]
   },
-  [UserRole.KA]: {
-    title: '企业数字化专区',
+  [UserRole.CUSTOMER]: {
+    title: '已签约客户专区',
     items: [
-      { title: '合规影像管理', desc: '满足金融级安全需求', icon: 'ShieldCheck' },
-      { title: '全生命周期管理', desc: '降低 20% 运营成本', icon: 'BarChart3' }
+      { title: '行业解决方案', desc: '快速定位可落地方案', icon: 'Briefcase' },
+      { title: '服务与支持', desc: '报修、知识库与支持入口', icon: 'ShieldCheck' }
     ]
   },
-  [UserRole.PARTNER]: {
-    title: '伙伴赋能工具',
+  [UserRole.DISTRIBUTOR]: {
+    title: '经销商工作台',
     items: [
       { title: '报备加速通道', desc: '专人审核，极速反馈', icon: 'Rocket' },
-      { title: '技术专家支持', desc: '远程/现场技术支援', icon: 'Users' }
+      { title: '竞标物料', desc: '下载规格书、资质与投标模板', icon: 'Download' }
+    ]
+  },
+  [UserRole.PARTNER_SI]: {
+    title: '合作伙伴工作台',
+    items: [
+      { title: '报备加速通道', desc: '专人审核，极速反馈', icon: 'Rocket' },
+      { title: '竞标物料', desc: '下载规格书、资质与投标模板', icon: 'Download' }
     ]
   }
 };
 
-// FSL03: 行业解决方案
 export const SOLUTIONS_DATA = [
   {
     title: '智慧制造数字化转型',
@@ -428,7 +478,6 @@ export const SOLUTIONS_DATA = [
   }
 ];
 
-// FPT01: 商机报备数据
 export const PARTNER_LEADS: PartnerLead[] = [
   {
     id: 'FPT01_1',

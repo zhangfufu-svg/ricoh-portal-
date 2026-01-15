@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import GeminiAssistant from './components/GeminiAssistant';
 import RoleSwitcher from './components/RoleSwitcher';
@@ -21,39 +21,78 @@ import Sitemap from './pages/Sitemap';
 import NewsActivities from './pages/NewsActivities';
 import DealerLocator from './pages/DealerLocator';
 import LearningCenter from './pages/LearningCenter';
+import Login from './components/Login';
 
-const MOCK_USERS: Record<string, User> = {
-  SME: {
+interface RequireLoginProps {
+  message: string;
+}
+
+const RequireLogin: React.FC<RequireLoginProps> = ({ message }) => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    alert(message);
+  }, [message]);
+
+  return (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
+      <h1 className="text-2xl font-bold text-gray-900 mb-4">请先登录</h1>
+      <p className="text-sm text-gray-500 mb-6">{message}</p>
+      <button
+        onClick={() => navigate('/')}
+        className="px-6 py-2 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors"
+      >
+        去登录 / 注册
+      </button>
+    </div>
+  );
+};
+
+const MOCK_USERS: Record<UserRole, User> = {
+  [UserRole.NB]: {
     id: 'u1',
     name: '陈大卫',
     company: '速长科技初创企业',
-    role: UserRole.SME,
+    role: UserRole.NB,
     city: '上海',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200'
+    email: 'david.chen@startup-speed.com',
+    avatar: 'https://ui-avatars.com/api/?name=David+Chen&background=0D8ABC&color=fff&size=200'
   },
-  KA: {
+  [UserRole.CUSTOMER]: {
     id: 'u2',
     name: '吴莎拉',
     company: '环球科技集团',
-    role: UserRole.KA,
+    role: UserRole.CUSTOMER,
     city: '北京',
-    avatar: 'https://images.unsplash.com/photo-1573496359-7047d23aa486?auto=format&fit=crop&q=80&w=200'
+    email: 'sarah.wu@global-tech.com',
+    avatar: 'https://ui-avatars.com/api/?name=Sarah+Wu&background=E91E63&color=fff&size=200'
   },
-  PARTNER: {
+  [UserRole.DISTRIBUTOR]: {
     id: 'u3',
     name: '张迈克',
     company: '上海办公解决方案有限公司',
-    role: UserRole.PARTNER,
+    role: UserRole.DISTRIBUTOR,
     city: '深圳',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200'
+    email: 'mike.zhang@sh-office-sol.com',
+    avatar: 'https://ui-avatars.com/api/?name=Mike+Zhang&background=FF9800&color=fff&size=200'
   },
-  GUEST: {
+  [UserRole.PARTNER_SI]: {
+    id: 'u4',
+    name: '黄艾琳',
+    company: '星云生态合作伙伴',
+    role: UserRole.PARTNER_SI,
+    city: '上海',
+    email: 'eileen.huang@nebula-si.com',
+    avatar: 'https://ui-avatars.com/api/?name=Eileen+Huang&background=9C27B0&color=fff&size=200'
+  },
+  [UserRole.VISITOR]: {
     id: 'u0',
     name: '访客',
     company: '未登录企业',
-    role: UserRole.GUEST,
+    role: UserRole.VISITOR,
     city: '上海',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200'
+    email: '',
+    avatar: 'https://ui-avatars.com/api/?name=Visitor&background=9E9E9E&color=fff&size=200'
   }
 };
 
@@ -84,7 +123,7 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
     contactName: '',
     contactPhone: '',
     contactEmail: '',
-    role: UserRole.SME,
+    role: UserRole.NB,
     agreePrivacy: false,
     agreeDataShare: false
   });
@@ -135,22 +174,12 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
       <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-gray-100 p-8 md:p-10 space-y-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold text-gray-400 tracking-[0.2em] uppercase mb-1">
-              SYS01 / SYS02
-            </div>
             <div className="text-2xl md:text-3xl font-bold text-gray-900">
               企业安全注册与隐私合规启用
             </div>
             <div className="mt-2 text-xs md:text-sm text-gray-500">
               先完成企业实名认证与隐私条款确认，再进入理光中国客户门户首页
             </div>
-          </div>
-          <div className="hidden md:flex flex-col items-end text-right text-[11px] text-gray-500">
-            <div className="px-2 py-1 rounded-full bg-red-50 text-red-600 font-semibold mb-1">
-              P0 必须完成
-            </div>
-            <div>模块：系统 / 登录 · 启用</div>
-            <div>子模块：注册&认证 · 合规</div>
           </div>
         </div>
 
@@ -160,10 +189,10 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
               1
             </div>
             <div>
-              <div className="font-semibold">SYS01 企业安全注册</div>
-              <div className="text-[11px] text-gray-500">
-                对接工商数据，上传证照，区分 KA / SME 身份
-              </div>
+              <div className="font-semibold">企业安全注册</div>
+                <div className="text-[11px] text-gray-500">
+                对接工商数据，上传证照，区分新客户 / 已签约客户身份
+                </div>
             </div>
           </div>
           <div className="h-px w-10 bg-gray-200" />
@@ -172,7 +201,7 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
               2
             </div>
             <div>
-              <div className="font-semibold">SYS02 隐私条款与账号启用</div>
+              <div className="font-semibold">隐私条款与账号启用</div>
               <div className="text-[11px] text-gray-500">
                 告知隐私条款，记录勾选与启用时间，进入门户
               </div>
@@ -266,59 +295,51 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
               </div>
               <div>
                 <div className="text-xs font-semibold text-gray-600 mb-2">
-                  客户类型（用于区分 KA / SME / 合作伙伴） 
+                  客户类型（用于区分 新客户 / 已签约客户 / 经销商 / 合作伙伴）
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <button
                     type="button"
                     className={`rounded-xl border px-3 py-2 text-left transition ${
-                      form.role === UserRole.KA
+                      form.role === UserRole.NB
                         ? 'border-red-500 bg-red-50 text-red-700'
                         : 'border-gray-200 bg-gray-50 hover:border-red-300 hover:text-red-700'
                     }`}
-                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.KA }))}
+                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.NB }))}
                   >
-                    <div className="font-semibold">大客户 KA</div>
+                    <div className="font-semibold">注册客户</div>
                     <div className="text-[11px] text-gray-500">
-                      多分支机构 · 集团化文印管理
+                      浏览促销与租赁套餐 · 在线下单
                     </div>
                   </button>
                   <button
                     type="button"
                     className={`rounded-xl border px-3 py-2 text-left transition ${
-                      form.role === UserRole.SME
+                      form.role === UserRole.DISTRIBUTOR
                         ? 'border-red-500 bg-red-50 text-red-700'
                         : 'border-gray-200 bg-gray-50 hover:border-red-300 hover:text-red-700'
                     }`}
-                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.SME }))}
+                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.DISTRIBUTOR }))}
                   >
-                    <div className="font-semibold">中小企业 SME</div>
+                    <div className="font-semibold">经销商/代理商</div>
                     <div className="text-[11px] text-gray-500">
-                      关注云办公与简单易用
+                      商机报备 · 学院 · 物料下载
                     </div>
                   </button>
                   <button
                     type="button"
                     className={`rounded-xl border px-3 py-2 text-left transition ${
-                      form.role === UserRole.PARTNER
+                      form.role === UserRole.PARTNER_SI
                         ? 'border-red-500 bg-red-50 text-red-700'
                         : 'border-gray-200 bg-gray-50 hover:border-red-300 hover:text-red-700'
                     }`}
-                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.PARTNER }))}
+                    onClick={() => setForm(prev => ({ ...prev, role: UserRole.PARTNER_SI }))}
                   >
-                    <div className="font-semibold">渠道合作伙伴</div>
+                    <div className="font-semibold">合作伙伴</div>
                     <div className="text-[11px] text-gray-500">
-                      代理理光设备与服务
+                      系统集成商 · 报名成为理光集成商
                     </div>
                   </button>
-                </div>
-              </div>
-              <div className="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-3 text-[11px] text-gray-500 space-y-1">
-                <div className="font-semibold text-gray-700">
-                  Dashboard 示意
-                </div>
-                <div>
-                  后台记录企业基础信息、认证状态与 KA/SME 标签，为后续首页、资料中心与活动页的差异化展示提供依据。
                 </div>
               </div>
             </div>
@@ -344,16 +365,6 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                 </a>
                 ，下方勾选将被视为贵司已阅读并同意该政策。
               </p>
-              <div className="mt-2 rounded-xl bg-white border border-dashed border-gray-200 p-3">
-                <div className="text-[11px] font-semibold text-gray-700 mb-1">
-                  Dashboard 示意
-                </div>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>配置当前生效的隐私条款版本与发布日期</li>
-                  <li>记录每个企业账号首次勾选时间与 IP 信息</li>
-                  <li>支持导出合规审计报表</li>
-                </ul>
-              </div>
             </div>
 
             <div className="space-y-4">
@@ -454,15 +465,13 @@ const App: React.FC = () => {
       if (savedRole && !Object.values(UserRole).includes(savedRole)) {
         console.warn('Detected invalid role in storage, clearing...', savedRole);
         localStorage.removeItem('user_identity');
-        return MOCK_USERS.GUEST;
-      }
-      if (savedRole && MOCK_USERS[savedRole]) {
-        return MOCK_USERS[savedRole];
+        return MOCK_USERS[UserRole.CUSTOMER];
       }
     } catch (e) {
       console.error('Identity restoration failed:', e);
     }
-    return MOCK_USERS.GUEST;
+    const savedRole = localStorage.getItem('user_identity') as UserRole;
+    return (savedRole && MOCK_USERS[savedRole]) ? MOCK_USERS[savedRole] : MOCK_USERS[UserRole.CUSTOMER];
   });
   const [isRegistered, setIsRegistered] = useState<boolean>(() => {
     try {
@@ -472,6 +481,11 @@ const App: React.FC = () => {
     }
   });
   const [cartItems, setCartItems] = useState<{ product: Product; qty: number }[]>([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [forceShowRegister, setForceShowRegister] = useState(false);
+
+  // Only require registration for non-CUSTOMER roles
+  const shouldShowOnboarding = !isRegistered && currentUser.role !== UserRole.CUSTOMER;
 
   useEffect(() => {
     initGemini();
@@ -502,25 +516,17 @@ const App: React.FC = () => {
 
   const handleRoleChange = (role: UserRole, companyNameOverride?: string) => {
     localStorage.setItem('user_identity', role);
-    switch (role) {
-      case UserRole.KA:
-        setCurrentUser(companyNameOverride ? { ...MOCK_USERS.KA, company: companyNameOverride } : MOCK_USERS.KA);
-        break;
-      case UserRole.PARTNER:
-        setCurrentUser(companyNameOverride ? { ...MOCK_USERS.PARTNER, company: companyNameOverride } : MOCK_USERS.PARTNER);
-        break;
-      case UserRole.SME:
-        setCurrentUser(companyNameOverride ? { ...MOCK_USERS.SME, company: companyNameOverride } : MOCK_USERS.SME);
-        break;
-      case UserRole.GUEST:
-      default:
-        setCurrentUser(MOCK_USERS.GUEST);
-        break;
-    }
+    const baseUser = MOCK_USERS[role] || MOCK_USERS[UserRole.VISITOR];
+    setCurrentUser(
+      companyNameOverride && role !== UserRole.VISITOR
+        ? { ...baseUser, company: companyNameOverride }
+        : baseUser
+    );
   };
 
   const handleLogout = () => {
-    alert("Logout simulation");
+    setIsLoggedIn(false);
+    setForceShowRegister(false);
   };
 
   useEffect(() => {
@@ -557,42 +563,124 @@ const App: React.FC = () => {
 
   return (
     <Router>
-      {isRegistered ? (
+      {!isLoggedIn ? (
+        (forceShowRegister || shouldShowOnboarding) ? (
+          <Onboarding onComplete={(data) => {
+            try {
+              localStorage.setItem('rc_onboarded', '1');
+              localStorage.setItem('rc_registration', JSON.stringify(data));
+              localStorage.setItem('rc_privacy_accepted_at', new Date().toISOString());
+              localStorage.setItem('rc_privacy_agree_share', data.agreeDataShare ? '1' : '0');
+            } catch {}
+            setIsRegistered(true);
+            handleRoleChange(data.role, data.companyName);
+            setIsLoggedIn(true);
+            setForceShowRegister(false);
+          }} />
+        ) : (
+          <Login 
+            onLogin={() => setIsLoggedIn(true)} 
+            onSwitchToRegister={() => setForceShowRegister(true)}
+          />
+        )
+      ) : (
         <>
           <Layout user={currentUser} onLogout={handleLogout} cartCount={cartItems.reduce((s, it) => s + it.qty, 0)}>
             <Routes>
               <Route path="/" element={<Home user={currentUser} />} />
-              <Route path="/home/news" element={<NewsActivities userRole={currentUser.role} />} />
+              <Route
+                path="/home/news"
+                element={<NewsActivities user={currentUser} />}
+              />
               
-              <Route path="/solutions" element={<Solutions />} />
+              <Route path="/solutions" element={<Solutions userRole={currentUser.role} />} />
               <Route path="/solutions/dealers" element={<DealerLocator />} />
               
               <Route path="/eshop" element={<EShop user={currentUser} onAddToCart={handleAddToCart} />} />
               <Route path="/eshop/cart" element={<Cart items={cartItems} onRemove={handleRemoveFromCart} onClear={handleClearCart} onUpdateQty={handleUpdateQty} onAddToCart={handleAddToCart} />} />
               
-              <Route path="/service" element={<Service userRole={currentUser.role} />} />
-              <Route path="/service/repair" element={<Service userRole={currentUser.role} />} />
-              <Route path="/service/contract" element={<Service userRole={currentUser.role} />} />
-              <Route path="/service/knowledge" element={<Service userRole={currentUser.role} />} />
+              <Route
+                path="/service"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可访问服务中心，查看报修记录与合同等内容。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/repair"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可提交报修并查看处理进度。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/contract"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可查看合同与发票等服务信息。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/knowledge"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可访问服务知识库与操作指引。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/partner"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可查看服务协同与合作支持内容。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/videos"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可观看产品与服务视频教程。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
+              <Route
+                path="/service/videos/:id"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可观看产品与服务视频教程。" />
+                    : <Service userRole={currentUser.role} />
+                }
+              />
               
               <Route
                 path="/partner"
                 element={
-                  currentUser.role === UserRole.PARTNER
-                    ? <PartnerZone />
+                  currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.DISTRIBUTOR
+                    ? <PartnerZone userRole={currentUser.role} />
                     : <Navigate to="/" replace />
                 }
               />
               <Route
                 path="/partner/learning"
                 element={
-                  currentUser.role === UserRole.PARTNER
+                  currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.DISTRIBUTOR
                     ? <LearningCenter />
                     : <Navigate to="/" replace />
                 }
               />
               
-              <Route path="/profile" element={<Profile user={currentUser} />} />
+              <Route
+                path="/profile"
+                element={
+                  currentUser.role === UserRole.VISITOR
+                    ? <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
+                    : <Profile user={currentUser} />
+                }
+              />
               
               <Route path="/search" element={<Search />} />
               <Route path="/privacy" element={<Privacy />} />
@@ -604,19 +692,6 @@ const App: React.FC = () => {
           <GeminiAssistant userRole={currentUser.role} />
           <RoleSwitcher currentRole={currentUser.role} onChange={role => handleRoleChange(role)} />
         </>
-      ) : (
-        <Onboarding
-          onComplete={data => {
-            try {
-              localStorage.setItem('rc_onboarded', '1');
-              localStorage.setItem('rc_registration', JSON.stringify(data));
-              localStorage.setItem('rc_privacy_accepted_at', new Date().toISOString());
-              localStorage.setItem('rc_privacy_agree_share', data.agreeDataShare ? '1' : '0');
-            } catch {}
-            handleRoleChange(data.role, data.companyName);
-            setIsRegistered(true);
-          }}
-        />
       )}
     </Router>
   );

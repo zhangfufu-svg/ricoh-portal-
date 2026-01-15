@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { SERVICE_TICKETS } from '../constants';
-import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, Clock, MapPin, CheckCircle2, User, Wrench, HelpCircle, Star, Settings } from 'lucide-react';
+import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, Clock, MapPin, CheckCircle2, User, Users, Wrench, HelpCircle, Star, Settings, PlayCircle } from 'lucide-react';
 import SCCodeLookup from '../components/SCCodeLookup';
 import { UserRole } from '../types';
 
@@ -19,6 +19,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
   const [repairStep, setRepairStep] = useState(1);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [rating, setRating] = useState<Record<string, number>>({});
+  const [installOrderStatusFilter, setInstallOrderStatusFilter] = useState<'ALL' | '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用'>('ALL');
   const [form, setForm] = useState({ 
     issue: '', 
     device: '', 
@@ -41,6 +42,188 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     contractName: string;
     status: string;
   } | null>(null);
+  const partnerManagers: Array<{ id: string; name: string; region: string; leader: string }> = [
+    { id: 'MGR_EAST_001', name: '王磊', region: '华东', leader: '赵强 (渠道大区总监)' },
+    { id: 'MGR_SOUTH_002', name: '陈静', region: '华南', leader: '李楠 (渠道大区总监)' },
+    { id: 'MGR_NORTH_003', name: '周航', region: '华北', leader: '孙杰 (渠道大区总监)' },
+  ];
+
+  type PartnerRecruitType = '经销商招募' | '生态合作伙伴';
+  type PartnerRecruitStatus = '待审核' | '已分配' | '跟进中' | '已签约' | '已驳回';
+
+  const formatYmd = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  };
+
+  const createRecruitId = () => {
+    const date = formatYmd(new Date());
+    const suffix = Math.floor(100 + Math.random() * 900).toString();
+    return `RC-${date}-${suffix}`;
+  };
+
+  const isRecruitIdValid = (id: string) => /^RC-\d{8}-\d{3}$/.test(id);
+
+  const [recruitDraftId, setRecruitDraftId] = useState<string>(() => createRecruitId());
+  const [recruitSubmitting, setRecruitSubmitting] = useState(false);
+  const [recruitStatusFilter, setRecruitStatusFilter] = useState<'ALL' | PartnerRecruitStatus>('ALL');
+  const [recruitForm, setRecruitForm] = useState<{
+    type: PartnerRecruitType;
+    companyName: string;
+    creditCode: string;
+    contactName: string;
+    contactPhone: string;
+    city: string;
+    managerId: string;
+    parentPartnerCode: string;
+    parentPartnerName: string;
+    ownerTeam: string;
+    ownerPerson: string;
+    expectedVolume: string;
+    focusDirection: string;
+    focusProducts: string;
+    remark: string;
+  }>({
+    type: '经销商招募',
+    companyName: '',
+    creditCode: '',
+    contactName: '',
+    contactPhone: '',
+    city: '',
+    managerId: '',
+    parentPartnerCode: '',
+    parentPartnerName: '',
+    ownerTeam: '',
+    ownerPerson: '',
+    expectedVolume: '',
+    focusDirection: '办公设备经销',
+    focusProducts: '',
+    remark: '',
+  });
+  const [recruitRecords, setRecruitRecords] = useState<
+    Array<{
+      id: string;
+      type: PartnerRecruitType;
+      companyName: string;
+      city: string;
+      managerId: string;
+      parentPartnerCode: string;
+      parentPartnerName: string;
+      ownerTeam: string;
+      ownerPerson: string;
+      status: PartnerRecruitStatus;
+      createdAt: string;
+    }>
+  >([
+    {
+      id: 'RC-20260106-218',
+      type: '经销商招募',
+      companyName: '上海某某办公设备有限公司',
+      city: '上海',
+      managerId: 'MGR_EAST_001',
+      parentPartnerCode: 'P-001-EAST',
+      parentPartnerName: '上海理光核心授权中心',
+      ownerTeam: '华东渠道一组',
+      ownerPerson: '王磊',
+      status: '跟进中',
+      createdAt: '2026-01-06',
+    },
+    {
+      id: 'RC-20251228-904',
+      type: '生态合作伙伴',
+      companyName: '深圳某某系统集成有限公司',
+      city: '深圳',
+      managerId: 'MGR_SOUTH_002',
+      parentPartnerCode: 'P-021-SOUTH',
+      parentPartnerName: '深圳理光授权中心',
+      ownerTeam: '华南生态合作组',
+      ownerPerson: '陈静',
+      status: '已分配',
+      createdAt: '2025-12-28',
+    },
+  ]);
+
+  const recruitStatusBadge: Record<PartnerRecruitStatus, string> = {
+    待审核: 'bg-gray-100 text-gray-700',
+    已分配: 'bg-blue-100 text-blue-700',
+    跟进中: 'bg-amber-100 text-amber-700',
+    已签约: 'bg-green-100 text-green-700',
+    已驳回: 'bg-red-100 text-red-700',
+  };
+
+  const recruitStatusOptions: PartnerRecruitStatus[] = ['待审核', '已分配', '跟进中', '已签约', '已驳回'];
+
+  const visibleRecruitRecords = recruitStatusFilter === 'ALL'
+    ? recruitRecords
+    : recruitRecords.filter((r) => r.status === recruitStatusFilter);
+
+  const handleRecruitSubmit = () => {
+    if (!recruitDraftId.trim()) {
+      alert('请填写报备编号。');
+      return;
+    }
+    if (!isRecruitIdValid(recruitDraftId.trim())) {
+      alert('报备编号格式错误（示例：RC-20260112-123）。');
+      return;
+    }
+    if (recruitRecords.some((r) => r.id === recruitDraftId.trim())) {
+      alert('报备编号已存在，请更换编号后再提交。');
+      return;
+    }
+    if (
+      !recruitForm.companyName.trim() ||
+      !recruitForm.contactName.trim() ||
+      !recruitForm.contactPhone.trim() ||
+      !recruitForm.managerId ||
+      !recruitForm.parentPartnerCode.trim() ||
+      !recruitForm.parentPartnerName.trim()
+    ) {
+      alert('请补全：报备编号、合作方公司名称、联系人、电话、负责人、归属上级编号与名称。');
+      return;
+    }
+    if (recruitSubmitting) return;
+    setRecruitSubmitting(true);
+    const manager = partnerManagers.find((m) => m.id === recruitForm.managerId);
+    const createdAt = new Date().toISOString().slice(0, 10);
+    const nextRecord = {
+      id: recruitDraftId.trim(),
+      type: recruitForm.type,
+      companyName: recruitForm.companyName.trim(),
+      city: recruitForm.city.trim() || (manager?.region || ''),
+      managerId: recruitForm.managerId,
+      parentPartnerCode: recruitForm.parentPartnerCode.trim(),
+      parentPartnerName: recruitForm.parentPartnerName.trim(),
+      ownerTeam: recruitForm.ownerTeam.trim() || `${manager?.region || '区域'}渠道组`,
+      ownerPerson: recruitForm.ownerPerson.trim() || (manager?.name || ''),
+      status: '待审核' as const,
+      createdAt,
+    };
+    window.setTimeout(() => {
+      setRecruitRecords((prev) => [nextRecord, ...prev]);
+      setRecruitSubmitting(false);
+      setRecruitDraftId(createRecruitId());
+      setRecruitForm({
+        type: '经销商招募',
+        companyName: '',
+        creditCode: '',
+        contactName: '',
+        contactPhone: '',
+        city: '',
+        managerId: '',
+        parentPartnerCode: '',
+        parentPartnerName: '',
+        ownerTeam: '',
+        ownerPerson: '',
+        expectedVolume: '',
+        focusDirection: '办公设备经销',
+        focusProducts: '',
+        remark: '',
+      });
+      alert('已提交报备（演示）：进入“待审核”，等待上级分配与查重。');
+    }, 650);
+  };
 
   // F-SV-01: Anti-fake check simulation
   const handleCheck = () => {
@@ -60,9 +243,47 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     }
   };
 
+  const installOrders: Array<{ name: string; sn: string; date: string; expiry: string; status: '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用' }> = [
+    { name: 'IM C2000', sn: 'SN-123456', date: '2025-11-15', expiry: '2026-11-14', status: '正常' },
+    { name: 'MP 2555', sn: 'SN-789012', date: '2024-05-20', expiry: '2026-02-01', status: '维保临期' },
+    { name: 'IM 6000', sn: 'SN-560021', date: '2023-02-10', expiry: '2025-12-30', status: '维保到期' },
+    { name: 'P 502', sn: 'SN-900112', date: '2025-07-01', expiry: '2026-07-01', status: '待维修' },
+    { name: 'IM C3000', sn: 'SN-333444', date: '2025-10-02', expiry: '2026-10-01', status: '维修中' },
+    { name: 'MP 3555', sn: 'SN-110233', date: '2025-06-18', expiry: '2026-06-17', status: '待巡检' },
+    { name: 'IM C4500', sn: 'SN-445566', date: '2022-09-09', expiry: '2025-09-08', status: '停用' },
+  ];
+
+  const installOrderStatusMeta: Record<
+    '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用',
+    { badge: string }
+  > = {
+    正常: { badge: 'bg-green-100 text-green-700' },
+    待维修: { badge: 'bg-amber-100 text-amber-700' },
+    维修中: { badge: 'bg-blue-100 text-blue-700' },
+    待巡检: { badge: 'bg-purple-100 text-purple-700' },
+    维保临期: { badge: 'bg-orange-100 text-orange-700' },
+    维保到期: { badge: 'bg-red-100 text-red-700' },
+    停用: { badge: 'bg-gray-200 text-gray-700' },
+  };
+
+  const installOrderStatusOptions: Array<{ key: 'ALL' | '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用'; label: string }> = [
+    { key: 'ALL', label: '全部' },
+    { key: '正常', label: '正常' },
+    { key: '待维修', label: '待维修' },
+    { key: '维修中', label: '维修中' },
+    { key: '待巡检', label: '待巡检' },
+    { key: '维保临期', label: '维保临期' },
+    { key: '维保到期', label: '维保到期' },
+    { key: '停用', label: '停用' },
+  ];
+
+  const visibleInstallOrders = installOrderStatusFilter === 'ALL'
+    ? installOrders
+    : installOrders.filter(d => d.status === installOrderStatusFilter);
+
   const handleRate = (ticketId: string, value: number) => {
     setRating((prev: Record<string, number>) => ({ ...prev, [ticketId]: value }));
-    alert('感谢您的评价！我们将继续为您提供优质服务。 (FSV15)');
+    alert('感谢您的评价！我们将继续为您提供优质服务。');
   };
 
   const handleCreateTicket = () => {
@@ -75,7 +296,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
       status: 'OPEN', 
       date, 
       device: form.device.trim(),
-      progress: 25, // FSV14: Initial progress
+      progress: 25,
       steps: [
         { label: '提交成功', date: '2026-01-07 10:00', completed: true },
         { label: '服务商接单', date: '-', completed: false },
@@ -89,14 +310,62 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
   };
 
   const pathname = location.pathname;
-  let section: 'device' | 'repair' | 'contract' | 'knowledge' = 'device';
+  let section: 'device' | 'repair' | 'contract' | 'knowledge' | 'partner' | 'videos' = (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'device';
   if (pathname.startsWith('/service/repair')) {
-    section = 'repair';
+    section = (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'repair';
   } else if (pathname.startsWith('/service/contract')) {
     section = 'contract';
   } else if (pathname.startsWith('/service/knowledge')) {
     section = 'knowledge';
+  } else if (pathname.startsWith('/service/partner')) {
+    section = 'partner';
+  } else if (pathname.startsWith('/service/videos')) {
+    section = 'videos';
   }
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }, [location.hash]);
+
+  const productVideos = [
+    {
+      id: 'imc-series-overview',
+      title: 'IM C 系列产品概览：选型与关键卖点',
+      duration: '04:10',
+      category: '产品概览',
+      audience: '新客户/已签约客户/合作伙伴',
+      summary: '覆盖 IM C 系列核心参数差异、典型场景与选型建议，帮助快速理解定位与卖点。',
+      highlights: ['核心参数差异与场景建议', '常见配置组合与扩展选项', '部署要点与运维建议'],
+    },
+    {
+      id: 'smart-workflow-demo',
+      title: '智能工作流演示：扫描到云端与权限控制',
+      duration: '03:35',
+      category: '解决方案演示',
+      audience: '已签约客户/合作伙伴',
+      summary: '模拟演示从扫描、OCR、权限管控到归档的完整链路，适配政企与大型组织流程。',
+      highlights: ['扫描到云端与归档', '权限与审计追踪', '端到端流程示例'],
+    },
+    {
+      id: 'maintenance-basics',
+      title: '基础维护：耗材更换与日常保养要点',
+      duration: '05:05',
+      category: '维护要点',
+      audience: '新客户/合作伙伴',
+      summary: '聚焦耗材更换、常规清洁与常见故障预防，降低停机与重复报修概率。',
+      highlights: ['耗材更换关键步骤', '日常清洁与预防', '常见故障快速排查'],
+    },
+  ];
+
+  const videoId = pathname.startsWith('/service/videos/')
+    ? decodeURIComponent(pathname.replace('/service/videos/', '').split('/')[0] || '')
+    : '';
+  const activeProductVideo = videoId ? productVideos.find((v) => v.id === videoId) : null;
 
   const faqs = [
     { q: '设备显示 SC 代码如何处理？', a: '请先尝试关闭主电源开关，等待 10 秒后重新开启。若报错依旧，请通过“SC代码查询”确认故障含义或直接报修。' },
@@ -105,8 +374,10 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     { q: '如何连接手机打印？', a: '下载“RICOH Smart Device Connector”APP，通过 NFC 或扫描屏幕上的二维码即可连接。' }
   ];
 
-  const isKA = userRole === UserRole.KA;
-  const isSME = userRole === UserRole.SME;
+  const isCustomer = userRole === UserRole.CUSTOMER;
+  const isNB = userRole === UserRole.NB;
+  const isDealer = userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI;
+  const isPartner = userRole === UserRole.PARTNER_SI;
 
   return (
     <div className="space-y-10 animate-fade-in pb-20">
@@ -115,29 +386,33 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             <p className="text-xs tracking-[0.3em] uppercase text-gray-400 mb-3">RICOH SERVICE CENTER</p>
             <h1 className="text-3xl md:text-4xl font-bold mb-4">理光企业服务与支持中心</h1>
             <p className="text-sm md:text-base text-gray-300 mb-6">
-              覆盖设备保修查询、在线报修、合同与发票、知识库与远程支持的一站式服务入口，对应 FSV01–FSV16 全链路能力。
+              覆盖设备保修查询、在线报修、合同与发票、知识库与远程支持的一站式服务入口。
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className={`grid grid-cols-2 ${isDealer ? 'md:grid-cols-4' : 'md:grid-cols-5'} gap-3`}>
+              {!isDealer && (
+                <Link
+                  to="/service#device-warranty"
+                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
+                    section === 'device' ? 'bg-white text-gray-900' : 'bg-white/10 hover:bg-white'
+                  }`}
+                >
+                  <ShieldCheck size={16} className="text-ricoh-red" />
+                  <span>设备与保修</span>
+                </Link>
+              )}
+              {!isDealer && (
+                <Link
+                  to="/service/repair#repair-center"
+                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
+                    section === 'repair' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  <Wrench size={16} />
+                  <span>在线报修</span>
+                </Link>
+              )}
               <Link
-                to="/service"
-                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'device' ? 'bg-white text-gray-900' : 'bg-white/10 hover:bg-white'
-                }`}
-              >
-                <ShieldCheck size={16} className="text-ricoh-red" />
-                <span>设备与保修</span>
-              </Link>
-              <Link
-                to="/service/repair"
-                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'repair' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
-                }`}
-              >
-                <Wrench size={16} />
-                <span>在线报修</span>
-              </Link>
-              <Link
-                to="/service/contract"
+                to="/service/contract#contract-billing"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
                   section === 'contract' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
                 }`}
@@ -146,7 +421,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <span>合同与发票</span>
               </Link>
               <Link
-                to="/service/knowledge"
+                to="/service/knowledge#knowledge-center"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
                   section === 'knowledge' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
                 }`}
@@ -154,32 +429,26 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <HelpCircle size={16} />
                 <span>知识库与远程</span>
               </Link>
-            </div>
-          </div>
-          <div className="w-full md:w-[360px]">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-tr from-ricoh-red via-gray-900 to-gray-800">
-              <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top,_#ffffff40,_transparent_60%),radial-gradient(circle_at_bottom,_#ffffff26,_transparent_60%)]" />
-              <div className="relative h-full w-full flex flex-col justify-between p-6">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.25em] text-gray-300 mb-2">LIVE DASHBOARD</p>
-                  <p className="text-lg font-semibold">全国服务工单实时概览</p>
-                  <p className="text-xs text-gray-300 mt-2">今日已完成 128 单 · 平均响应 1.2 小时</p>
-                </div>
-                <div className="grid grid-cols-3 gap-3 text-[10px]">
-                  <div className="bg-black/30 rounded-xl p-3">
-                    <p className="text-gray-400 mb-1">在保设备</p>
-                    <p className="text-sm font-bold">1,286</p>
-                  </div>
-                  <div className="bg-black/30 rounded-xl p-3">
-                    <p className="text-gray-400 mb-1">处理中工单</p>
-                    <p className="text-sm font-bold text-yellow-300">23</p>
-                  </div>
-                  <div className="bg-black/30 rounded-xl p-3">
-                    <p className="text-gray-400 mb-1">远程解决率</p>
-                    <p className="text-sm font-bold text-emerald-300">82%</p>
-                  </div>
-                </div>
-              </div>
+              <Link
+                to="/service/videos#product-videos"
+                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
+                  section === 'videos' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
+                }`}
+              >
+                <PlayCircle size={16} />
+                <span>产品视频</span>
+              </Link>
+              {isDealer && (
+                <Link
+                  to="/service/partner#partner-recruitment"
+                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
+                    section === 'partner' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  <Users size={16} />
+                  <span>招募与生态</span>
+                </Link>
+              )}
             </div>
           </div>
         </section>
@@ -190,7 +459,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                     <ShieldCheck className="text-ricoh-red" /> 
-                    正品查验与保修 (FSV01)
+                    正品查验与保修
                 </h2>
                 <p className="text-gray-500 mb-6">输入您的设备或耗材序列号，验证真伪并查询保修状态。</p>
                 <div className="flex gap-2">
@@ -244,20 +513,20 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             </div>
              <div className="hidden md:block w-px bg-gray-200"></div>
              <div className="flex-1">
-                <h3 className="font-bold text-gray-900 mb-1">快速下载与驱动 (FSV05/06)</h3>
+                <h3 className="font-bold text-gray-900 mb-1">快速下载与驱动</h3>
                 <p className="text-xs text-gray-500 mb-4">
-                  {isKA && '为 IT 管理员与大客户提供驱动、部署指南和合规文档示意'}
-                  {isSME && '面向中小企业的日常驱动、APP 与入门文档示意'}
-                  {!isKA && !isSME && '常用驱动与工具下载示意'}
+                  {isCustomer && '为已签约客户提供驱动、部署指南和合规文档示意'}
+                  {isNB && '面向新客户的日常驱动、APP 与入门文档示意'}
+                  {!isCustomer && !isNB && '常用驱动与工具下载示意'}
                 </p>
                 <ul className="space-y-3">
-                    {(isKA
+                    {(isCustomer
                       ? [
                           { name: 'IM C 系列 通用 PCL 驱动包 (企业部署)', type: '驱动·打包分发' },
                           { name: '集中打印策略与成本管控白皮书', type: '方案文档' },
                           { name: '信息安全与合规使用指南（2026）', type: '合规指引' }
                         ]
-                      : isSME
+                      : isNB
                       ? [
                           { name: 'IM C2000 驱动程序 (Win11)', type: '驱动' },
                           { name: '智能操作面板快速上手指南', type: '手册' },
@@ -289,11 +558,26 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
         <div className="mt-6 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
                 <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                    <User className="text-ricoh-red" size={20} /> 装机单管理 (FSV08)
+                    <User className="text-ricoh-red" size={20} /> 装机单管理
                 </h3>
                 <button className="text-xs text-ricoh-red font-bold hover:underline">导出全部装机单</button>
             </div>
             <div className="p-6">
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {installOrderStatusOptions.map(opt => (
+                        <button
+                            key={opt.key}
+                            onClick={() => setInstallOrderStatusFilter(opt.key)}
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
+                                installOrderStatusFilter === opt.key
+                                    ? 'bg-gray-900 text-white'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                            }`}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
                         <thead className="bg-gray-50 text-gray-500">
@@ -306,17 +590,16 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {[
-                                { name: 'IM C2000', sn: 'SN-123456', date: '2023-11-15', expiry: '2025-11-14', status: '正常' },
-                                { name: 'MP 2555', sn: 'SN-789012', date: '2022-05-20', expiry: '2024-05-19', status: '正常' }
-                            ].map((device, i) => (
+                            {visibleInstallOrders.map((device, i) => (
                                 <tr key={i} className="hover:bg-gray-50">
                                     <td className="px-4 py-4 font-bold text-gray-900">{device.name}</td>
                                     <td className="px-4 py-4 text-gray-500">{device.sn}</td>
                                     <td className="px-4 py-4 text-gray-500">{device.date}</td>
                                     <td className="px-4 py-4 text-gray-500">{device.expiry}</td>
                                     <td className="px-4 py-4">
-                                        <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded text-[10px] font-bold">{device.status}</span>
+                                        <span className={`${installOrderStatusMeta[device.status].badge} px-2 py-0.5 rounded text-[10px] font-bold`}>
+                                            {device.status}
+                                        </span>
                                     </td>
                                 </tr>
                             ))}
@@ -329,7 +612,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
         )}
         
         {section === 'knowledge' && (
-        <section id="knowledge-remote">
+        <section id="knowledge-center">
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
@@ -354,7 +637,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                     <HelpCircle size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900">故障自助排查 (FSV04)</h3>
+                                    <h3 className="font-bold text-gray-900">故障自助排查</h3>
                                     <p className="text-xs text-gray-500">通过错误代码和常见问题，快速判断是自己能解决还是需要报修。</p>
                                 </div>
                             </div>
@@ -365,7 +648,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                             <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
                                 <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
                                     <span className="text-xs font-bold text-gray-700 flex items-center gap-2">
-                                        常见问题汇总 (FSV09)
+                                        常见问题汇总
                                     </span>
                                     <button className="text-[11px] text-blue-600 font-bold hover:underline">
                                         查看全部 FAQ
@@ -399,12 +682,12 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                         <div className="bg-white/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
                             <ShieldCheck size={24} />
                         </div>
-                        <h3 className="font-bold text-lg mb-2">自助保养 (FSV02)</h3>
+                        <h3 className="font-bold text-lg mb-2">自助保养</h3>
                         <p className="text-xs text-gray-300 mb-3">
                             适合纸张卡纸、打印偏淡、污渍等基础问题，按步骤自助处理，减少等待工程师上门。
                         </p>
                         <button
-                            onClick={() => alert('正在打开自助保养手册 (FSV02)...')}
+                            onClick={() => alert('正在打开自助保养手册...')}
                             className="w-full py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-bold transition-colors"
                         >
                             打开保养指南
@@ -416,7 +699,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 <Phone size={20} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-gray-900 text-sm">远程支持 (FSV16)</h3>
+                                <h3 className="font-bold text-gray-900 text-sm">远程支持</h3>
                                 <p className="text-[11px] text-gray-500">当自助方式无法解决时，由工程师远程接入协助处理。</p>
                             </div>
                         </div>
@@ -426,7 +709,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                             <li>点击下方按钮，按提示安装远程工具。</li>
                         </ol>
                         <button
-                            onClick={() => alert('正在启动远程连接工具 (FSV16)...')}
+                            onClick={() => alert('正在启动远程连接工具...')}
                             className="w-full py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm font-bold transition-colors"
                         >
                             申请远程协助
@@ -440,12 +723,12 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                     <div className="bg-blue-50 w-10 h-10 rounded-xl flex items-center justify-center mb-3 text-blue-600">
                         <Settings size={20} />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-900 mb-1">软件与固件更新 (FSV10)</h3>
+                    <h3 className="text-sm font-bold text-gray-900 mb-1">软件与固件更新</h3>
                     <p className="text-[11px] text-gray-500 mb-3">
                         当打印驱动不兼容或新系统上线时，从这里检查是否有最新版本。
                     </p>
                     <button
-                        onClick={() => alert('正在检查软件更新 (FSV10)...')}
+                        onClick={() => alert('正在检查软件更新...')}
                         className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-[11px] font-bold"
                     >
                         检查更新
@@ -453,17 +736,17 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 </div>
                 <div className="border border-gray-100 rounded-xl p-5 bg-white">
                     <div className="bg-green-50 w-10 h-10 rounded-xl flex items-center justify-center mb-3 text-green-600">
-                        <FileText size={20} />
+                        <PlayCircle size={20} />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-900 mb-1">培训视频 (FSV11)</h3>
+                    <h3 className="text-sm font-bold text-gray-900 mb-1">产品视频</h3>
                     <p className="text-[11px] text-gray-500 mb-3">
-                        面向新用户和管理员的操作培训，包括基础复印打印到简单维护。
+                        观看产品概览、解决方案演示与维护要点，快速了解核心卖点与使用场景。
                     </p>
                     <button
-                        onClick={() => alert('正在加载培训视频库 (FSV11)...')}
+                        onClick={() => navigate('/service/videos')}
                         className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-full text-[11px] font-bold"
                     >
-                        打开视频中心
+                        查看产品视频
                     </button>
                 </div>
                 <div className="border border-gray-100 rounded-xl p-5 bg-white">
@@ -475,14 +758,110 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                         遇到设备问题时，推荐按照如下顺序排查，可以最大程度减少停机时间：
                     </p>
                     <ul className="text-[11px] text-gray-600 space-y-1">
-                        <li>1. 先看 SC 代码和 FAQ。</li>
-                        <li>2. 再查看自助保养和培训视频。</li>
-                        <li>3. 确认无解后发起远程协助或报修工单。</li>
+                        <li>先看 SC 代码和 FAQ。</li>
+                        <li>再查看自助保养和产品视频。</li>
+                        <li>确认无解后发起远程协助或报修工单。</li>
                     </ul>
                 </div>
             </div>
         </div>
         </section>
+        )}
+
+        {section === 'videos' && (
+          <section id="product-videos">
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-8">
+              {activeProductVideo ? (
+                <>
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                    <div>
+                      <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">产品视频</div>
+                      <h2 className="text-2xl font-bold text-gray-900 mt-1">{activeProductVideo.title}</h2>
+                      <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold text-gray-600">
+                        <span className="px-3 py-1 rounded-full bg-gray-100 border border-gray-200">
+                          {activeProductVideo.category}
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-gray-100 border border-gray-200">
+                          时长：{activeProductVideo.duration}
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-gray-100 border border-gray-200">
+                          适用：{activeProductVideo.audience}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => navigate('/service/videos')}
+                        className="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-black hover:bg-gray-200"
+                      >
+                        返回列表
+                      </button>
+                      <button
+                        onClick={() => alert(`演示：开始播放 ${activeProductVideo.title}`)}
+                        className="px-5 py-2 rounded-xl bg-green-600 text-white text-xs font-black hover:bg-green-700"
+                      >
+                        播放演示
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 space-y-3">
+                      <div className="text-sm font-black text-gray-900">视频简介</div>
+                      <div className="text-sm text-gray-600 leading-relaxed">{activeProductVideo.summary}</div>
+                    </div>
+                    <div className="p-6 rounded-2xl bg-white border border-gray-100 space-y-3">
+                      <div className="text-sm font-black text-gray-900">内容要点</div>
+                      <ul className="text-sm text-gray-600 space-y-2">
+                        {activeProductVideo.highlights.map((h) => (
+                          <li key={h} className="flex items-start gap-2">
+                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-600" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                    <div>
+                      <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">产品视频</div>
+                      <h2 className="text-2xl font-bold text-gray-900 mt-1">产品视频中心</h2>
+                      <p className="text-sm text-gray-500 mt-2">
+                        选择一个视频查看介绍页（演示），并可点击播放查看模拟效果。
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {productVideos.map((v) => (
+                      <div key={v.id} className="border border-gray-100 rounded-2xl p-5 bg-white hover:bg-gray-50 transition-colors">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
+                            <PlayCircle size={20} />
+                          </div>
+                          <div className="text-[11px] font-bold text-gray-500">
+                            {v.category} · {v.duration}
+                          </div>
+                        </div>
+                        <div className="text-sm font-black text-gray-900">{v.title}</div>
+                        <div className="text-xs text-gray-500 mt-2 line-clamp-3">
+                          {v.summary}
+                        </div>
+                        <button
+                          onClick={() => navigate(`/service/videos/${v.id}`)}
+                          className="mt-4 inline-flex items-center gap-1 px-3 py-1.5 bg-gray-900 hover:bg-black text-white rounded-full text-[11px] font-bold"
+                        >
+                          查看介绍 <ChevronRight size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
         )}
 
         {section === 'contract' && (
@@ -510,7 +889,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 <FileText size={20} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-gray-900">合同总览 (FSV03)</h3>
+                                <h3 className="font-bold text-gray-900">合同总览</h3>
                                 <p className="text-xs text-gray-500">快速查看当前在执行的服务合同和到期时间。</p>
                             </div>
                         </div>
@@ -581,7 +960,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 <Tag size={20} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-gray-900">发票记录 (FSV07)</h3>
+                                <h3 className="font-bold text-gray-900">发票记录</h3>
                                 <p className="text-xs text-gray-500">按时间查看历史开票，支持下载电子版。</p>
                             </div>
                         </div>
@@ -651,7 +1030,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
 
             <div className="border-t border-gray-100 pt-6 mt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h3 className="text-sm font-bold text-gray-900">增值服务申请 (FSV12)</h3>
+                    <h3 className="text-sm font-bold text-gray-900">增值服务申请</h3>
                     <p className="text-xs text-gray-500 mt-1">
                         针对设备使用年限较长、搬迁、集中清洁等场景，可以在这里发起一次性服务申请。
                     </p>
@@ -675,11 +1054,238 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
         </section>
         )}
 
+        {section === 'partner' && (
+          <section id="partner-recruitment">
+            {isDealer ? (
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-8">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                      <Users className="text-ricoh-red" size={24} /> {isPartner ? '生态合作伙伴招募' : '经销商招募'}
+                    </h2>
+                    <p className="text-sm text-gray-500 mt-1">
+                      {isPartner ? '提交生态合作伙伴申请，填写相关信息并提交审批。' : '发起经销商招募流程，填写候选方信息并提交审批。'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="max-w-5xl mx-auto">
+                  <div className="border border-gray-100 rounded-2xl p-8 bg-gray-50/60 space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">提交申请</div>
+                      <div className="text-lg font-bold text-gray-900 mt-1">{isPartner ? '新建生态合作伙伴申请' : '新建经销商招募申请'}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-[10px] font-black text-gray-500">编号</div>
+                      <input
+                        value={recruitDraftId}
+                        onChange={(e) => setRecruitDraftId(e.target.value)}
+                        className="w-[150px] px-3 py-1 rounded-full bg-white border border-gray-200 text-[10px] font-black text-gray-700 focus:outline-none focus:border-red-600"
+                        placeholder="RC-20260112-123"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-xs font-bold text-gray-500 mb-1">合作类型</div>
+                        <select
+                          value={recruitForm.type}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, type: e.target.value as PartnerRecruitType }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                        >
+                          <option value="经销商招募">经销商招募</option>
+                          <option value="生态合作伙伴">生态合作伙伴</option>
+                        </select>
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">负责人（渠道经理）</div>
+                        <select
+                          value={recruitForm.managerId}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, managerId: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                        >
+                          <option value="">请选择负责人</option>
+                          {partnerManagers.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.region} · {m.name} ({m.id})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">归属上级编号（谁手下）</div>
+                        <input
+                          value={recruitForm.parentPartnerCode}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, parentPartnerCode: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：P-001-EAST"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">归属上级名称</div>
+                        <input
+                          value={recruitForm.parentPartnerName}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, parentPartnerName: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：上海理光核心授权中心"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">归属团队（谁负责的团队）</div>
+                        <input
+                          value={recruitForm.ownerTeam}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, ownerTeam: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：华东渠道一组"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">归属负责人（谁负责的）</div>
+                        <input
+                          value={recruitForm.ownerPerson}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, ownerPerson: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：王磊"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="md:col-span-2">
+                        <div className="text-xs font-bold text-gray-500 mb-1">合作方公司名称</div>
+                        <input
+                          value={recruitForm.companyName}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, companyName: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：XX办公设备有限公司 / XX系统集成有限公司"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">联系人</div>
+                        <input
+                          value={recruitForm.contactName}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, contactName: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：张三"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">联系电话</div>
+                        <input
+                          value={recruitForm.contactPhone}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, contactPhone: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：13800138000"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">所在城市</div>
+                        <input
+                          value={recruitForm.city}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, city: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：上海 / 深圳"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">统一社会信用代码（选填）</div>
+                        <input
+                          value={recruitForm.creditCode}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, creditCode: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="18 位代码"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">关注业务方向</div>
+                        <select
+                          value={recruitForm.focusDirection}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, focusDirection: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                        >
+                          <option value="办公设备经销">办公设备经销</option>
+                          <option value="系统集成/政企">系统集成/政企</option>
+                          <option value="软件生态/ISV">软件生态/ISV</option>
+                          <option value="售后服务协作">售后服务协作</option>
+                        </select>
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">预期年规模（选填）</div>
+                        <input
+                          value={recruitForm.expectedVolume}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, expectedVolume: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：≥ 300 万"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <div className="text-xs font-bold text-gray-500 mb-1">关注产品/方案（选填）</div>
+                        <input
+                          value={recruitForm.focusProducts}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, focusProducts: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
+                          placeholder="例如：IM C 系列、云打印、行业解决方案等"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <div className="text-xs font-bold text-gray-500 mb-1">备注（选填）</div>
+                        <textarea
+                          value={recruitForm.remark}
+                          onChange={(e) => setRecruitForm((p) => ({ ...p, remark: e.target.value }))}
+                          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600 min-h-[96px]"
+                          placeholder="补充说明，例如来源渠道、重点客户线索、对接节奏等"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-2">
+                      <div className="text-[11px] text-gray-400">
+                        提交后：进入待审核 → 查重/分配负责人 → 跟进 → 签约或驳回（演示流程）。
+                      </div>
+                      <button
+                        onClick={handleRecruitSubmit}
+                        disabled={recruitSubmitting}
+                        className="px-6 py-3 rounded-2xl bg-red-600 text-white text-sm font-black hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {recruitSubmitting ? '提交中...' : '提交申请'}
+                      </button>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-10 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-gray-100 mx-auto flex items-center justify-center text-gray-700">
+                  <Users size={26} />
+                </div>
+                <div className="text-lg font-black text-gray-900 mt-4">该板块仅对经销商角色开放</div>
+                <div className="text-sm text-gray-500 mt-2">请切换到经销商身份后查看“招募与生态合作伙伴”报备入口。</div>
+                <button
+                  onClick={() => navigate('/service#device-warranty')}
+                  className="mt-6 px-6 py-3 rounded-2xl bg-gray-900 text-white text-sm font-black hover:bg-black transition-colors"
+                >
+                  返回服务中心
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
         {section === 'repair' && (
         <section id="repair-center">
         <div>
             <div className="flex items-center justify-between mb-6">
-                 <h2 className="text-2xl font-bold text-gray-900 border-l-4 border-ricoh-red pl-3">在线报修 (FSV13)</h2>
+                 <h2 className="text-2xl font-bold text-gray-900 border-l-4 border-ricoh-red pl-3">在线报修</h2>
                  <button onClick={() => setShowCreate(!showCreate)} className={`flex items-center gap-2 font-semibold px-6 py-2.5 rounded-lg transition-all ${showCreate ? 'bg-gray-100 text-gray-600' : 'bg-ricoh-red text-white hover:bg-red-700 shadow-md shadow-red-100'}`}>
                     {showCreate ? '取消报修' : <><Phone size={18} /> 新建报修</>}
                  </button>
@@ -691,8 +1297,12 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <div className="bg-gray-50 px-8 py-4 border-b border-gray-200 flex justify-between">
                     {[1, 2, 3].map((s) => (
                         <div key={s} className="flex items-center gap-2">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${repairStep >= s ? 'bg-ricoh-red text-white' : 'bg-gray-200 text-gray-500'}`}>
-                                {s}
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${repairStep >= s ? 'bg-ricoh-red text-white' : 'bg-gray-200 text-gray-500'}`}>
+                                {repairStep > s ? (
+                                  <CheckCircle2 size={18} />
+                                ) : (
+                                  <div className={`w-2.5 h-2.5 rounded-full ${repairStep === s ? 'bg-white' : 'bg-gray-400'}`} />
+                                )}
                             </div>
                             <span className={`text-sm font-bold ${repairStep >= s ? 'text-gray-900' : 'text-gray-400'}`}>
                                 {s === 1 ? '设备与故障' : s === 2 ? '联系信息' : '预约确认'}
@@ -706,7 +1316,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                     {repairStep === 1 && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">选择故障设备 (FSV13.1)</label>
+                                <label className="block text-sm font-bold text-gray-700">选择故障设备</label>
                                 <select 
                                     value={form.device} 
                                     onChange={(e: React.ChangeEvent<HTMLSelectElement>)=>setForm({...form, device:e.target.value})}
@@ -722,7 +1332,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 </div>
                             </div>
                             <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">故障描述与照片 (FSV13.2)</label>
+                                <label className="block text-sm font-bold text-gray-700">故障描述与照片</label>
                                 <input 
                                     value={form.issue} 
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setForm({...form, issue:e.target.value})} 
@@ -777,7 +1387,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                         <div className="space-y-6">
                             <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
                                 <h4 className="font-bold text-blue-900 mb-4 flex items-center gap-2">
-                                    <Clock size={18} /> 确认预约时间 (FSV13.3)
+                                    <Clock size={18} /> 确认预约时间
                                 </h4>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                     {['明天上午', '明天下午', '后天上午', '后天下午'].map(t => (
@@ -830,10 +1440,10 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
               </div>
             )}
             
-            {/* Ticket List with Visual Progress (FSV14) */}
+            {/* Ticket List with Visual Progress */}
             <div className="space-y-4">
                 <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Clock className="text-gray-400" size={18} /> 我的工单进度 (FSV14)
+                    <Clock className="text-gray-400" size={18} /> 我的工单进度
                 </h3>
                 {tickets.map((ticket: (typeof SERVICE_TICKETS)[number]) => (
                     <div key={ticket.id} className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
@@ -867,7 +1477,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 </div>
                             </div>
 
-                            {/* FSV14: Visual Progress Bar */}
+                            {/* Visual Progress Bar */}
                             <div className="mb-6">
                                 <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden mb-4">
                                     <div 
@@ -889,11 +1499,11 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                                 </div>
                             </div>
 
-                            {/* FSV15: Service Rating for Resolved Tickets */}
+                            {/* Service Rating for Resolved Tickets */}
                             {ticket.status === 'RESOLVED' && (
                                 <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-gray-500">服务评价 (FSV15):</span>
+                                        <span className="text-xs text-gray-500">服务评价:</span>
                                         <div className="flex gap-1">
                                             {[1,2,3,4,5].map(star => (
                                                 <Star 

@@ -36,7 +36,7 @@ const InquiryForm: React.FC = () => {
           <CheckCircle size={32} />
         </div>
         <h3 className="text-xl font-bold text-green-800 mb-2">提交成功</h3>
-        <p className="text-green-700">您的咨询已收到 (FSL07)，我们的专家将尽快与您取得联系。</p>
+        <p className="text-green-700">您的咨询已收到，我们的专家将尽快与您取得联系。</p>
       </div>
     );
   }
@@ -44,7 +44,7 @@ const InquiryForm: React.FC = () => {
   return (
     <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-900">需求及咨询 (FSL07)</h2>
+        <h2 className="text-xl font-bold text-gray-900">需求及咨询</h2>
         <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">P2 需求收集</span>
       </div>
       
@@ -113,7 +113,7 @@ const InquiryForm: React.FC = () => {
           />
         </div>
 
-        {/* FSL07.2: Attachment Upload Mock */}
+        {/* Attachment Upload Mock */}
         <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">附件上传 (可选)</label>
             <div className="flex items-center gap-4">
@@ -124,7 +124,7 @@ const InquiryForm: React.FC = () => {
             </div>
         </div>
 
-        {/* FSL07.3: Captcha Mock */}
+        {/* Captcha Mock */}
         <div className="pt-2">
             <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-1">
                 <ShieldCheck size={14} className="text-green-600"/> 验证码

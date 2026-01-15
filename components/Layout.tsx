@@ -25,29 +25,29 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
     },
     { 
       name: '解决方案', 
-      path: '/solutions', 
+      path: '/solutions#industry-entry', 
       id: 'FSL',
       icon: <Briefcase size={18} />
     },
     { 
       name: '商城', 
-      path: '/eshop', 
+      path: '/eshop#products-grid', 
       id: 'FES',
       icon: <ShoppingCart size={18} />
     },
     { 
       name: '服务中心', 
-      path: '/service', 
+      path: '/service#device-warranty', 
       id: 'FSV',
       icon: <Wrench size={18} />
     },
-    ...(user?.role === UserRole.PARTNER 
-      ? [{ 
-          name: '合作伙伴', 
-          path: '/partner', 
-          id: 'FPT',
+    ...((user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI)
+      ? [{
+          name: user?.role === UserRole.PARTNER_SI ? '合作伙伴专区' : '经销商专区',
+          path: '/partner',
+          id: 'FDT',
           icon: <UserIcon size={18} />
-        }] 
+        }]
       : []),
     { 
       name: '个人中心', 
@@ -60,10 +60,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   // Helper to translate role display
   const getRoleName = (role: string) => {
     switch(role) {
-      case UserRole.SME: return '中小企业';
-      case UserRole.KA: return '大客户';
-      case UserRole.PARTNER: return '合作伙伴';
-      default: return '访客';
+      case UserRole.NB: return '注册客户';
+      case UserRole.CUSTOMER: return '已签约客户';
+      case UserRole.DISTRIBUTOR: return '经销商/代理商';
+      case UserRole.PARTNER_SI: return '合作伙伴';
+      case UserRole.VISITOR:
+      default:
+        return '访客';
     }
   };
 

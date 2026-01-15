@@ -67,7 +67,7 @@ const Partner: React.FC = () => {
                 <input className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none" placeholder="手机号" required />
             </div>
         </div>
-        <button type="submit" className="w-full bg-ricoh-dark text-white py-2 rounded font-bold text-sm hover:bg-gray-800 transition-colors">提交二级代理申请</button>
+        <button type="submit" className="w-full bg-ricoh-dark text-white py-2 rounded font-bold text-sm hover:bg-gray-800 transition-colors">提交合作伙伴申请</button>
       </form>
     );
   };
@@ -116,7 +116,7 @@ const Partner: React.FC = () => {
                     <span className="h-px w-8 bg-ricoh-red"></span>
                     <span className="text-xs font-bold tracking-[0.2em] uppercase text-gray-300">Partner Zone</span>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-bold mb-4 font-sans">合作伙伴专区</h1>
+                <h1 className="text-3xl md:text-4xl font-bold mb-4 font-sans">经销商/合作伙伴专区</h1>
                 <p className="text-gray-400 text-lg mb-8 max-w-xl">理光授权经销商专属工具与资源中心。共创价值，共享成功。</p>
                 
                 <div className="flex flex-wrap gap-6">
@@ -196,7 +196,7 @@ const Partner: React.FC = () => {
                         <GraduationCap size={24} />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900">经销商学院</h2>
+                        <h2 className="text-xl font-bold text-gray-900">学院</h2>
                         <p className="text-xs text-gray-500">在线培训课程与认证考试</p>
                     </div>
                 </div>
@@ -244,7 +244,7 @@ const Partner: React.FC = () => {
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900">经销商招募</h2>
-                            <p className="text-xs text-gray-500">提交二级代理申请</p>
+                            <p className="text-xs text-gray-500">提交合作伙伴申请</p>
                         </div>
                     </div>
                     <RecruitmentForm />

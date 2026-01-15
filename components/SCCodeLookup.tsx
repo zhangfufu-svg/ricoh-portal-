@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, AlertTriangle, CheckCircle, ArrowRight, Wrench } from 'lucide-react';
 
 interface SCCodeData {
@@ -62,6 +63,7 @@ const SC_CODES: SCCodeData[] = [
 ];
 
 const SCCodeLookup: React.FC = () => {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<SCCodeData | null>(null);
   const [searched, setSearched] = useState(false);
@@ -154,7 +156,10 @@ const SCCodeLookup: React.FC = () => {
               </div>
 
               <div className="pt-4 mt-4 border-t border-blue-200">
-                <button className="text-sm font-semibold text-ricoh-red flex items-center gap-1 hover:gap-2 transition-all">
+                <button
+                  className="text-sm font-semibold text-ricoh-red flex items-center gap-1 hover:gap-2 transition-all"
+                  onClick={() => navigate('/service/repair#repair-center')}
+                >
                   问题未解决？发起报修 <ArrowRight size={16} />
                 </button>
               </div>

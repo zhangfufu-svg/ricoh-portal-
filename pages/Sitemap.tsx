@@ -7,12 +7,12 @@ const Sitemap: React.FC = () => (
     <div className="grid grid-cols-2 gap-4 text-sm">
       <div className="space-y-2">
         <Link to="/">首页</Link>
-        <Link to="/solutions">解决方案</Link>
-        <Link to="/eshop">在线商城</Link>
-        <Link to="/service">服务支持</Link>
+        <Link to="/solutions#industry-entry">解决方案</Link>
+        <Link to="/eshop#products-grid">在线商城</Link>
+        <Link to="/service#device-warranty">服务支持</Link>
       </div>
       <div className="space-y-2">
-        <Link to="/partner">合作伙伴专区</Link>
+        <Link to="/partner">经销商/合作伙伴专区</Link>
         <Link to="/profile">个人中心</Link>
         <Link to="/privacy">隐私政策</Link>
         <Link to="/terms">使用条款</Link>
@@ -22,4 +22,3 @@ const Sitemap: React.FC = () => (
 );
 
 export default Sitemap;
-

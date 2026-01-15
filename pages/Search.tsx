@@ -44,7 +44,7 @@ const Search: React.FC = () => {
                   <div className="font-bold text-gray-900">{p.name}</div>
                   <div className="text-xs text-gray-600 mt-1 line-clamp-2">{p.description}</div>
                   <div className="mt-3 flex gap-3">
-                    <Link to="/eshop" className="text-ricoh-red text-xs font-semibold">在商城查看</Link>
+                    <Link to="/eshop#products-grid" className="text-ricoh-red text-xs font-semibold">在商城查看</Link>
                     <button className="text-xs px-2 py-1 bg-gray-900 text-white rounded hover:bg-ricoh-red" onClick={() => { (window as any).__addToCart?.(p); }}>加入购物车</button>
                   </div>
                 </div>
@@ -74,7 +74,7 @@ const Search: React.FC = () => {
                 <div className="p-4">
                   <div className="text-[10px] text-gray-500 mb-1">{s.category}</div>
                   <div className="font-bold text-gray-900">{s.title}</div>
-                  <Link to="/solutions" className="text-ricoh-red text-xs font-semibold mt-3 inline-block">在解决方案查看</Link>
+                  <Link to="/solutions#industry-solutions" className="text-ricoh-red text-xs font-semibold mt-3 inline-block">在解决方案查看</Link>
                 </div>
               </div>
             ))}

@@ -11,7 +11,7 @@ interface GeminiAssistantProps {
 const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [currentRole, setCurrentRole] = useState<UserRole>(() => {
-    return userRole || (localStorage.getItem('user_identity') as UserRole) || UserRole.GUEST;
+    return userRole || (localStorage.getItem('user_identity') as UserRole) || UserRole.VISITOR;
   });
 
   // 监听外部传入的 userRole 变化，确保视角切换时 AI 提问实时更新
@@ -37,7 +37,7 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
 
   useEffect(() => {
     if (isOpen) {
-      const role = (localStorage.getItem('user_identity') as UserRole) || UserRole.GUEST;
+      const role = (localStorage.getItem('user_identity') as UserRole) || UserRole.VISITOR;
       setCurrentRole(role);
     }
   }, [isOpen]);
@@ -146,7 +146,7 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
               <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">猜你想问</span>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
-              {(AI_QUICK_QUESTIONS[currentRole] || AI_QUICK_QUESTIONS[UserRole.GUEST] || []).map((q, idx) => (
+              {(AI_QUICK_QUESTIONS[currentRole] || AI_QUICK_QUESTIONS[UserRole.VISITOR] || []).map((q, idx) => (
                 <button
                   key={idx}
                   onClick={() => handleSend(q)}
@@ -171,7 +171,7 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
                 className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ricoh-red/50 transition-all"
               />
               <button
-                onClick={handleSend}
+                onClick={() => handleSend()}
                 disabled={isLoading || !input.trim()}
                 className="absolute right-2 p-2 bg-ricoh-red text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >

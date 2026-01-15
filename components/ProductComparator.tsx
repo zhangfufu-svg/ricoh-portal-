@@ -49,7 +49,7 @@ const ProductComparator: React.FC<ProductComparatorProps> = ({ onClose }) => {
         <div className="p-8 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h2 className="text-3xl font-black text-gray-900 flex items-center gap-3">
-              <ArrowRightLeft className="text-red-600" /> 产品对比 (SL04)
+              <ArrowRightLeft className="text-red-600" /> 产品对比
             </h2>
             <p className="text-gray-500 mt-1">最多选择 3 款理光产品进行详细参数对比</p>
           </div>

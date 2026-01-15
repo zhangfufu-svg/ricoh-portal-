@@ -20,7 +20,7 @@ const DealerLocator: React.FC = () => {
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       <div className="p-6 border-b border-gray-100">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">查找经销商 (F-SL-06)</h2>
+        <h2 className="text-xl font-bold text-gray-900 mb-4">查找经销商</h2>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
           <input 

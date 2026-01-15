@@ -4,19 +4,20 @@ export interface User {
   company: string;
   role: UserRole;
   avatar: string;
-  city: string; // FHM05: 用于区域活动过滤
+  city: string;
+  email?: string;
 }
 
 export enum UserRole {
-  GUEST = 'GUEST',
-  SME = 'SME',
-  KA = 'KA',
-  PARTNER = 'PARTNER',
-  ADMIN = 'ADMIN'
+  VISITOR = 'Visitor',
+  NB = 'NB',
+  CUSTOMER = 'Customer',
+  DISTRIBUTOR = 'Distributor',
+  PARTNER_SI = 'Partner (SI)'
 }
 
 export interface Product {
-  id: string; // FES01
+  id: string;
   name: string;
   category: 'PRINTER' | 'SOFTWARE' | 'CONSUMABLE' | 'TONER' | 'RENTAL';
   price: number;
@@ -24,12 +25,12 @@ export interface Product {
   description: string;
   tags: string[];
   status?: 'ACTIVE' | 'INACTIVE' | 'COMING_SOON';
-  specs?: Record<string, string>; // For FSL04 comparison
+  specs?: Record<string, string>;
 }
 
 // 对应功能清单的接口定义
 export interface NewsItem {
-  id: string; // FHM05
+  id: string;
   title: string;
   date: string;
   category: '总部活动' | '经销商活动' | '产品通知';
@@ -58,7 +59,7 @@ export interface Course {
 }
 
 export interface Dealer {
-  id: string; // FSL05
+  id: string;
   name: string;
   address: string;
   level: '核心代理商' | '特约经销商';
@@ -68,7 +69,7 @@ export interface Dealer {
 }
 
 export interface DeviceAlert {
-  id: string; // FMP05
+  id: string;
   deviceId: string;
   type: 'TONER' | 'SERVICE' | 'ENVIRONMENT';
   message: string;
@@ -76,7 +77,7 @@ export interface DeviceAlert {
 }
 
 export interface PartnerLead {
-  id: string; // FPT01
+  id: string;
   projectName: string;
   clientName: string;
   status: '待审核' | '已查重' | '已报备' | '冲突';

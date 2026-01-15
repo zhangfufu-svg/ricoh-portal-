@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
   Search,
@@ -53,6 +53,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
   const [activeType, setActiveType] = useState<'BUY' | 'LEASE' | 'MANAGEMENT'>('BUY');
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [activeTab, setActiveTab] = useState('orders');
+  const [invoiceSourceFilter, setInvoiceSourceFilter] = useState<'ALL' | 'ESHOP' | 'OFFLINE'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [compareList, setCompareList] = useState<Product[]>([]);
   const [selectedRegion, setSelectedRegion] = useState('全部地域');
@@ -62,28 +63,34 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
   const [selectedLeasePackageId, setSelectedLeasePackageId] = useState<string | null>(null);
   const [leaseIntentSubmittedFor, setLeaseIntentSubmittedFor] = useState<string | null>(null);
   const [logisticsTracking, setLogisticsTracking] = useState<string | null>(null);
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const getRoleLabel = () => {
     if (!user?.role) return '访客商城视角';
-    if (user.role === UserRole.SME) return '中小企业采购专区';
-    if (user.role === UserRole.KA) return '大客户集中采购视角';
-    if (user.role === UserRole.PARTNER) return '渠道伙伴交易视角';
+    if (user.role === UserRole.NB) return '新客户采购专区';
+    if (user.role === UserRole.CUSTOMER) return '已签约客户服务与采购视角';
+    if (user.role === UserRole.DISTRIBUTOR) return '经销商交易视角';
+    if (user.role === UserRole.PARTNER_SI) return '经销商交易视角';
     return '访客商城视角';
   };
 
   const getRoleDescription = () => {
-    if (!user?.role || user.role === UserRole.GUEST) {
+    if (!user?.role || user.role === UserRole.VISITOR) {
       return '当前为访客体验模式，价格仅供参考，登录后可解锁智能补给、合同管理与交易中心等完整能力。';
     }
-    if (user.role === UserRole.SME) {
-      return '为成长型企业提供灵活的直购与订阅租赁组合，支持后续设备扩容、票据合规与服务升级。';
+    if (user.role === UserRole.NB) {
+      return '为新客户提供灵活的直购与订阅租赁组合，支持后续设备扩容与服务升级。';
     }
-    if (user.role === UserRole.KA) {
-      return '支持多地域设备集中采购与合同资产管理，可与企业账号及审批流程对接，聚焦总拥有成本。';
+    if (user.role === UserRole.CUSTOMER) {
+      return '面向已签约客户提供方案参考、服务支持与采购入口，覆盖合同、发票与履约查询。';
     }
-    if (user.role === UserRole.PARTNER) {
-      return '用于管理代理客户订单与渠道合同，结合项目报备、渠道价格与合伙人激励，统一查看交易资产。';
+    if (user.role === UserRole.DISTRIBUTOR) {
+      return '用于管理渠道客户订单与设备服务协同，结合项目报备与渠道政策，统一查看交易与履约进度。';
+    }
+    if (user.role === UserRole.PARTNER_SI) {
+      return '用于管理渠道客户订单与设备服务协同，结合项目报备与渠道政策，统一查看交易与履约进度。';
     }
     return '';
   };
@@ -97,13 +104,17 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
 
   React.useEffect(() => {
     const handleOpenOrder = () => {
+      if (!user?.role || user.role === UserRole.VISITOR) {
+        setShowLoginDialog(true);
+        return;
+      }
       setActiveType('MANAGEMENT');
       setActiveTab('orders');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('open-order-panel', handleOpenOrder);
     return () => window.removeEventListener('open-order-panel', handleOpenOrder);
-  }, []);
+  }, [user.role]);
 
   React.useEffect(() => {
     const search = location.search;
@@ -112,7 +123,13 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
     const view = params.get('view');
     const tab = params.get('tab');
     const tracking = params.get('tracking');
+    const q = params.get('q');
+    const category = params.get('category');
     if (view === 'management') {
+      if (!user?.role || user.role === UserRole.VISITOR) {
+        setShowLoginDialog(true);
+        return;
+      }
       setActiveType('MANAGEMENT');
       if (tab === 'orders' || tab === 'contracts' || tab === 'logistics' || tab === 'invoices') {
         setActiveTab(tab);
@@ -121,8 +138,41 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
         setLogisticsTracking(tracking);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-  }, [location.search]);
+    if (category) {
+      if (category === 'PRINTER' || category === 'OP') {
+        setActiveType('BUY');
+        setActiveCategory('OP');
+      } else if (category === 'CONSUMABLE') {
+        setActiveType('BUY');
+        setActiveCategory('CONSUMABLE');
+      } else if (category === 'OS') {
+        setActiveType('BUY');
+        setActiveCategory('OS');
+      } else if (category === 'RENTAL') {
+        setActiveType('LEASE');
+        setActiveCategory('ALL_LEASE');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (q) {
+      setActiveType('BUY');
+      setActiveCategory('ALL');
+      setSearchQuery(q);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [location.search, user.role]);
+
+  React.useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }, [location.hash]);
 
   const categories = [
     { id: 'ALL', name: '全部产品', type: 'BUY' },
@@ -137,31 +187,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
   const regions = ['全部地域', '华东', '华南', '华北', '西部'];
 
   const promoContent = useMemo(() => {
-    if (user.role === UserRole.PARTNER) {
-      return {
-        primary: {
-          badgeMain: '渠道进货包',
-          badgeSub: 'IM C2000 渠道样机+物料',
-          desc: '3 台 IM C2000 样机 + 原装耗材套装 + 门店陈列物料，适合新开店快速起盘。',
-          priceLabel: '渠道打包价',
-          price: '¥68,000',
-          originalPrice: '¥82,000',
-          footerRight: '含一次线下产品培训'
-        },
-        secondary: {
-          badgeMain: '项目租赁包',
-          badgeSub: '伙伴代运营方案',
-          desc: '按项目周期打包设备租赁与维保，可挂靠伙伴统一结算，支持阶梯返利。',
-          priceLabel: '指导价',
-          price: '¥2,499/月',
-          originalPrice: '¥2,899/月',
-          footerRight: '详情以伙伴协议为准',
-          buttonText: '查看渠道政策'
-        }
-      };
-    }
-
-    if (user.role === UserRole.KA) {
+    if (user.role === UserRole.CUSTOMER) {
       return {
         primary: {
           badgeMain: '框架协议采购包',
@@ -185,7 +211,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
       };
     }
 
-    if (user.role === UserRole.SME) {
+    if (user.role === UserRole.NB) {
       return {
         primary: {
           badgeMain: '限时 9 折',
@@ -198,7 +224,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
         },
         secondary: {
           badgeMain: '租赁首年减免',
-          badgeSub: '中小企业租赁包',
+          badgeSub: '新客户租赁包',
           desc: '订阅租赁 IM C3000 系列，可选择“首月 0 元 + 分期付”，搭配云打印服务。',
           priceLabel: '首年预计成本',
           price: '¥1,299/月',
@@ -233,48 +259,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
 }, [user.role]);
 
 const leasePackages = useMemo<LeasePackage[]>(() => {
-  if (user.role === UserRole.PARTNER) {
-    return [
-      {
-        id: 'partner_project_city',
-        name: '城市项目代运营整体租赁包',
-        scene: '渠道带项目运营 / 集采项目',
-        regionFocus: '重点城市项目型终端客户',
-        monthlyPrice: '¥2,899/月起',
-        term: '36 个月',
-        devices: 'IM C3000 x2 + IM 600SR x1（可按项目调整）',
-        services: '含上门部署、定期巡检、远程监控及项目运营报表输出，可对接项目报备及渠道专项价格政策',
-        applicableRegions: ['全部地域', '华东', '华南', '华北'],
-        tags: ['SCENE', 'PROMO']
-      },
-      {
-        id: 'partner_industry_park',
-        name: '园区企业批量部署租赁包',
-        scene: '产业园 / 写字楼集中办公楼宇',
-        regionFocus: '园区集中型企业客户',
-        monthlyPrice: '¥3,499/月起',
-        term: '48 个月',
-        devices: 'IM C4500 x2 + IM 600SR x2（支持分批上线）',
-        services: '统一运维服务台、故障 SLA 承诺、集中结算与多主体开票，适配园区物业/运营方合作模式',
-        applicableRegions: ['全部地域', '华东', '华南', '西部'],
-        tags: ['SCENE']
-      },
-      {
-        id: 'partner_chain_store',
-        name: '连锁门店轻量票据租赁包',
-        scene: '连锁门店小票/单据输出',
-        regionFocus: '全国连锁与区域连锁场景',
-        monthlyPrice: '¥899/月起（按门店数阶梯定价）',
-        term: '24 个月，可续约',
-        devices: '黑白 A4 多功能机 x3（样板配置，可按门店级数扩展）',
-        services: '远程监控、耗材集中配送、按月集中结算，支持按门店号拆分账单与门店关停调剂',
-        applicableRegions: ['全部地域', '华东', '华南', '华北', '西部'],
-        tags: ['PROMO']
-      }
-    ];
-  }
-
-  if (user.role === UserRole.KA) {
+  if (user.role === UserRole.CUSTOMER) {
     return [
       {
         id: 'ka_headquarter_branch',
@@ -303,12 +288,12 @@ const leasePackages = useMemo<LeasePackage[]>(() => {
     ];
   }
 
-  if (user.role === UserRole.SME) {
+  if (user.role === UserRole.NB) {
     return [
       {
         id: 'sme_office_standard',
         name: '标准办公租赁包',
-        scene: '中小企业写字楼办公',
+        scene: '新客户写字楼办公',
         regionFocus: '核心城市商圈',
         monthlyPrice: '¥1,299/月起',
         term: '24 个月',
@@ -372,7 +357,7 @@ const activeLeasePackage = useMemo(() => {
   return visibleLeasePackages[0];
 }, [visibleLeasePackages, selectedLeasePackageId]);
 
-// 模拟 FES12 智能补给数据 (FES08: 关联已购设备推荐)
+// 模拟智能补给数据（关联已购设备推荐）
 const replenishmentReminders = [
     { 
       id: 'R1', 
@@ -395,7 +380,7 @@ const replenishmentReminders = [
   const filteredProducts = useMemo(() => {
     return PRODUCTS.filter((p: Product) => {
       if (p.status === 'INACTIVE') return false;
-      // 搜索过滤优先 (FES02)
+      // 搜索过滤优先
       const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                            p.description.toLowerCase().includes(searchQuery.toLowerCase());
       if (!matchesSearch) return false;
@@ -421,7 +406,7 @@ const replenishmentReminders = [
       case 'orders':
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* 待上传凭证订单 (FES03) */}
+            {/* 待上传凭证订单 */}
             <div className="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="p-6 border-b border-gray-50 bg-orange-50/20 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -453,7 +438,7 @@ const replenishmentReminders = [
                   </div>
                   <div className="text-right">
                     <p className="text-3xl font-black text-gray-900">¥25,000</p>
-                    <p className="text-xs text-orange-500 font-bold mt-1 tracking-tight">等待线下汇款凭证确认 (FES03)</p>
+                    <p className="text-xs text-orange-500 font-bold mt-1 tracking-tight">等待线下汇款凭证确认</p>
                   </div>
                 </div>
                 <div className="mt-8 p-6 bg-orange-50/50 rounded-2xl border border-orange-100 flex items-center justify-between">
@@ -473,7 +458,7 @@ const replenishmentReminders = [
               </div>
             </div>
 
-            {/* 已完成订单 (FES06) */}
+            {/* 已完成订单 */}
             <div className="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="p-6 border-b border-gray-50 bg-gray-50/30 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -511,9 +496,9 @@ const replenishmentReminders = [
                     <p className="text-xs text-gray-400 font-bold mt-1">支付方式: 企业对公转账</p>
                   </div>
                 </div>
-                <div className="mt-8 pt-8 border-t border-gray-50 flex justify-between items-center">
+                  <div className="mt-8 pt-8 border-t border-gray-50 flex justify-between items-center">
                   <div className="flex gap-2">
-                    <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-md text-[10px] font-black uppercase">FES06-交付凭证</span>
+                    <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-md text-[10px] font-black uppercase">交付凭证</span>
                     <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-md text-[10px] font-black uppercase">验收单</span>
                   </div>
                   <div className="flex gap-3">
@@ -539,7 +524,7 @@ const replenishmentReminders = [
                 tag: '租赁合同'
               },
               { 
-                title: '企业大客户长期维保合同', 
+                title: '已签约客户长期维保合同',
                 status: '待签署', 
                 date: '2026-01-05', 
                 id: 'CN-2026-002', 
@@ -625,7 +610,7 @@ const replenishmentReminders = [
                     <Truck size={40} />
                   </div>
                   <div>
-                    <h4 className="text-2xl font-black text-gray-900 tracking-tight">物流实时追踪 (FES04)</h4>
+                    <h4 className="text-2xl font-black text-gray-900 tracking-tight">物流实时追踪</h4>
                     <p className="text-sm text-gray-400 font-bold mt-1 tracking-widest uppercase">
                       顺丰速运: {logisticsTracking || 'SF142239088412'}
                     </p>
@@ -709,9 +694,36 @@ const replenishmentReminders = [
           </div>
         );
       case 'invoices':
-        return (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* 统计卡片 (FES07) */}
+        {
+          const invoiceSourceOptions: Array<{ key: 'ALL' | 'ESHOP' | 'OFFLINE'; label: string }> = [
+            { key: 'ALL', label: '全部' },
+            { key: 'ESHOP', label: '商城订单' },
+            { key: 'OFFLINE', label: '线下/合同' },
+          ];
+
+          const invoiceRecords: Array<{
+            title: string;
+            id: string;
+            amount: string;
+            type: string;
+            status: string;
+            statusColor: string;
+            source: 'ESHOP' | 'OFFLINE';
+          }> = [
+            { title: '理光 IM C2000 租赁费 (1月)', id: 'INV-202601-001', amount: '¥1,200.00', type: '增值税电子专用发票', status: '已开具', statusColor: 'bg-green-100 text-green-600', source: 'OFFLINE' },
+            { title: '耗材采购订单 (RIC20260107002)', id: 'INV-202601-005', amount: '¥25,000.00', type: '增值税电子专用发票', status: '处理中', statusColor: 'bg-blue-100 text-blue-600', source: 'ESHOP' },
+            { title: '数字化转型咨询服务费', id: 'CN-2025-882', amount: '¥5,900.00', type: '增值税电子普通发票', status: '已邮寄', statusColor: 'bg-orange-100 text-orange-600', source: 'OFFLINE' },
+          ];
+
+          const filteredInvoiceRecords = invoiceSourceFilter === 'ALL'
+            ? invoiceRecords
+            : invoiceRecords.filter(inv => inv.source === invoiceSourceFilter);
+
+          const visibleInvoices = filteredInvoiceRecords.slice(0, 3);
+
+          return (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* 统计卡片 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 { label: '待开票总额', value: '¥28,450.00', icon: <CreditCard className="text-amber-500" />, bg: 'bg-amber-50' },
@@ -733,8 +745,23 @@ const replenishmentReminders = [
             <div className="bg-white rounded-[3rem] border border-gray-100 overflow-hidden shadow-sm">
               <div className="p-8 border-b border-gray-50 bg-gray-50/20 flex items-center justify-between">
                 <div>
-                   <h4 className="text-xl font-black text-gray-900">发票记录 (FES07)</h4>
+                   <h4 className="text-xl font-black text-gray-900">发票记录</h4>
                    <p className="text-xs text-gray-400 font-bold mt-1">电子发票及纸质发票申请进度</p>
+                   <div className="flex flex-wrap items-center gap-2 mt-4">
+                     {invoiceSourceOptions.map(opt => (
+                       <button
+                         key={opt.key}
+                         onClick={() => setInvoiceSourceFilter(opt.key)}
+                         className={`px-4 py-2 rounded-xl text-[11px] font-black transition-all ${
+                           invoiceSourceFilter === opt.key
+                             ? 'bg-gray-900 text-white shadow-lg shadow-gray-200'
+                             : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-900'
+                         }`}
+                       >
+                         {opt.label}
+                       </button>
+                     ))}
+                   </div>
                 </div>
                 <div className="flex gap-3">
                   <button className="px-5 py-2.5 bg-gray-900 text-white rounded-xl text-xs font-black hover:bg-ricoh-red transition-all flex items-center gap-2 shadow-lg shadow-gray-200">
@@ -755,11 +782,7 @@ const replenishmentReminders = [
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {[
-                      { title: '理光 IM C2000 租赁费 (1月)', id: 'INV-202601-001', amount: '¥1,200.00', type: '增值税电子专用发票', status: '已开具', statusColor: 'bg-green-100 text-green-600' },
-                      { title: '耗材采购订单 (RIC20260107002)', id: 'INV-202601-005', amount: '¥25,000.00', type: '增值税电子专用发票', status: '处理中', statusColor: 'bg-blue-100 text-blue-600' },
-                      { title: '数字化转型咨询服务费', id: 'CN-2025-882', amount: '¥5,900.00', type: '增值税电子普通发票', status: '已邮寄', statusColor: 'bg-orange-100 text-orange-600' },
-                    ].map((invoice, i) => (
+                    {visibleInvoices.map((invoice, i) => (
                       <tr key={i} className="hover:bg-gray-50/50 transition-colors group">
                         <td className="px-8 py-6">
                           <p className="text-sm font-black text-gray-900 group-hover:text-ricoh-red transition-colors">{invoice.title}</p>
@@ -800,7 +823,7 @@ const replenishmentReminders = [
                 </table>
               </div>
               <div className="p-8 bg-gray-50/30 border-t border-gray-50 flex items-center justify-between">
-                <p className="text-xs text-gray-400 font-bold">显示最近 3 条记录，共 12 条</p>
+                <p className="text-xs text-gray-400 font-bold">显示最近 {visibleInvoices.length} 条记录</p>
                 <button className="text-xs font-black text-gray-900 hover:text-ricoh-red transition-colors flex items-center gap-1">
                   查看全部记录 <ExternalLink size={12} />
                 </button>
@@ -834,8 +857,9 @@ const replenishmentReminders = [
                 <button className="text-xs font-black text-white bg-black/20 px-4 py-2 rounded-lg hover:bg-black/30 transition-colors">查看指南</button>
               </div>
             </div>
-          </div>
-        );
+            </div>
+          );
+        }
       default:
         return null;
     }
@@ -924,6 +948,10 @@ const replenishmentReminders = [
                 </button>
                 <button
                   onClick={() => {
+                    if (!user?.role || user.role === UserRole.VISITOR) {
+                      setShowLoginDialog(true);
+                      return;
+                    }
                     setActiveType('MANAGEMENT');
                     setActiveTab('orders');
                   }}
@@ -992,7 +1020,7 @@ const replenishmentReminders = [
 
       <div className="flex-1 max-w-7xl mx-auto px-6 py-10 w-full overflow-visible pb-32 md:pb-40">
         {activeType !== 'MANAGEMENT' && (
-          <div className="mb-10 space-y-6">
+          <div id="member-packages" className="mb-10 space-y-6">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-[11px] text-gray-400 mb-2">
@@ -1093,7 +1121,7 @@ const replenishmentReminders = [
         )}
 
         {activeType === 'MANAGEMENT' ? (
-          /* 沉浸式交易管理看板 (FES03-07) */
+          /* 沉浸式交易管理看板 */
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between mb-10">
               <div>
@@ -1322,73 +1350,9 @@ const replenishmentReminders = [
           </div>
         )}
 
-        {replenishmentReminders.length > 0 && activeType === 'BUY' && user.role !== UserRole.GUEST && (
-          <div className="mb-10">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 text-[11px] text-gray-400">
-                <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-black">
-                  智能补给提醒
-                </span>
-                <span>基于已购设备状态自动推荐耗材，一键完成补货</span>
-              </div>
-              <button
-                onClick={() => {
-                  replenishmentReminders.forEach(reminder => {
-                    if (reminder.product) {
-                      onAddToCart(reminder.product);
-                    }
-                  });
-                }}
-                className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-200 text-[11px] font-bold text-gray-600 hover:border-ricoh-red hover:text-ricoh-red transition-colors"
-              >
-                <RefreshCcw size={14} />
-                一键补给全部
-              </button>
-            </div>
-            <div className="flex flex-col md:flex-row gap-4">
-              {replenishmentReminders.map(reminder => (
-                <div
-                  key={reminder.id}
-                  className="flex-1 min-w-0 bg-white px-4 py-4 rounded-2xl border border-gray-100 flex items-center justify-between hover:border-ricoh-red/30 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
-                        reminder.status === 'critical' ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500'
-                      }`}
-                    >
-                      <RefreshCcw size={18} className="animate-spin-slow" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">智能补给 (FES08)</p>
-                      <p className="text-xs font-bold text-gray-900 leading-snug">
-                        {reminder.device} {reminder.component}不足
-                      </p>
-                      <div className="w-32 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            reminder.status === 'critical' ? 'bg-red-500' : 'bg-amber-500'
-                          }`}
-                          style={{ width: `${reminder.level}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => reminder.product && onAddToCart(reminder.product)}
-                    className="ml-4 px-4 py-2 rounded-full bg-gray-900 text-white text-[11px] font-black hover:bg-ricoh-red transition-colors whitespace-nowrap"
-                  >
-                    一键补给
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* 产品网格 */}
         {activeType === 'BUY' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div id="products-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredProducts.map(product => (
               <div 
                 key={product.id} 
@@ -1400,7 +1364,7 @@ const replenishmentReminders = [
                 </div>
               )}
               <div className="aspect-[4/3] bg-gray-50 rounded-2xl p-6 mb-4 relative overflow-hidden flex items-center justify-center group-hover:bg-white transition-colors duration-300">
-                {/* 左上角对比勾选框 (FES01) */}
+                {/* 左上角对比勾选框 */}
                 <div className="absolute top-4 left-4 z-20">
                   <button 
                     onClick={(e) => {
@@ -1482,7 +1446,7 @@ const replenishmentReminders = [
         )}
       </div>
 
-      {/* 底部浮动对比栏 (FES01) */}
+      {/* 底部浮动对比栏 */}
       {compareList.length > 0 && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-10 duration-500">
           <div className="bg-white/80 backdrop-blur-xl border border-white shadow-2xl rounded-3xl p-4 flex items-center gap-6">
@@ -1530,7 +1494,7 @@ const replenishmentReminders = [
         </div>
       )}
 
-      {/* 参数对比大屏 (FES01 - 对皮板块) */}
+      {/* 参数对比大屏 */}
       {showCompareBoard && (
         <div className="fixed inset-0 z-[100] bg-gray-900/95 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
           <div className="max-w-7xl mx-auto px-6 py-12">
@@ -1661,7 +1625,6 @@ const replenishmentReminders = [
         </div>
       )}
 
-      {/* 商品详情弹窗 (FES01) */}
       {selectedProduct && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
           <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-xl" onClick={() => setSelectedProduct(null)}></div>
@@ -1690,7 +1653,7 @@ const replenishmentReminders = [
                     </div>
                   ))}
                 </div>
-                <div className="p-6 bg-ricoh-red/5 rounded-[2rem] border border-ricoh-red/10 flex items-center justify-between">
+              <div className="p-6 bg-ricoh-red/5 rounded-[2rem] border border-ricoh-red/10 flex items-center justify-between">
                   <div>
                     <p className="text-[10px] text-ricoh-red font-black uppercase mb-1">Recommended Price</p>
                     <p className="text-3xl font-black text-gray-900">¥{selectedProduct.price.toLocaleString()}</p>
@@ -1698,6 +1661,33 @@ const replenishmentReminders = [
                   <button onClick={() => { onAddToCart(selectedProduct); setSelectedProduct(null); }} className="bg-ricoh-red text-white px-10 py-4 rounded-2xl font-black text-sm hover:bg-red-600 transition-all shadow-xl shadow-ricoh-red/20">立即下单</button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showLoginDialog && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">请先登录</h3>
+            <p className="text-sm text-gray-600 mb-6">
+              当前为访客身份，登录后即可查看订单、合同、物流与发票等交易信息。
+            </p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={() => setShowLoginDialog(false)}
+                className="px-4 py-2 text-sm font-semibold text-gray-600"
+              >
+                以后再说
+              </button>
+              <button
+                onClick={() => {
+                  setShowLoginDialog(false);
+                  navigate('/profile');
+                }}
+                className="px-5 py-2 text-sm font-bold text-white bg-ricoh-red rounded-lg hover:bg-red-700"
+              >
+                去登录
+              </button>
             </div>
           </div>
         </div>

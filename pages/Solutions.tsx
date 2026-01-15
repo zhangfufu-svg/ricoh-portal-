@@ -2,22 +2,51 @@ import React, { useEffect, useState } from 'react';
 import { SOLUTIONS_DATA, PRODUCTS } from '../constants';
 import { Check, ChevronRight, Sliders, Download, FileText, Image as ImageIcon, Video, Star, MapPin, X, MessageSquare, Phone, Calendar } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { UserRole } from '../types';
 
 import DealerLocator from '../components/DealerLocator';
 import InquiryForm from '../components/InquiryForm';
 
-const Solutions: React.FC = () => {
+interface SolutionsProps {
+  userRole?: UserRole;
+}
+
+const Solutions: React.FC<SolutionsProps> = ({ userRole }) => {
   const IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23f3f4f6%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22system-ui,sans-serif%22 font-weight=%22bold%22 font-size=%2224%22 fill=%22%239ca3af%22%3ERICOH%3C/text%3E%3C/svg%3E';
   const location = useLocation();
   const navigate = useNavigate();
+  const solutionCategories = React.useMemo(() => {
+    return Array.from(new Set(SOLUTIONS_DATA.map(s => s.category))).filter(Boolean);
+  }, []);
   const [step, setStep] = useState(0);
   const [selection, setSelection] = useState<any>({});
   const [showResult, setShowResult] = useState(false);
   const [mode, setMode] = useState<'OP' | 'OS'>('OP');
+  const solutionsIndustryPreferenceKey = 'solutions_success_cases_category';
+  const [activeSolutionCategory, setActiveSolutionCategory] = useState<string>(() => {
+    const saved = localStorage.getItem(solutionsIndustryPreferenceKey);
+    if (saved && solutionCategories.includes(saved)) return saved;
+    return 'ALL';
+  });
   const [showBrochures, setShowBrochures] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [bookingStep, setBookingStep] = useState<'form' | 'success' | 'guide'>('form');
+  const [bookingStep, setBookingStep] = useState<'form' | 'success'>('form');
   const [showSmsTip, setShowSmsTip] = useState(false);
+  const reservationCode = 'RC-2026-001';
+  const wechatQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent('RICOH-WECHAT-OFFICIAL-ACCOUNT')}`;
+  const filteredSolutions = activeSolutionCategory === 'ALL'
+    ? SOLUTIONS_DATA
+    : SOLUTIONS_DATA.filter(s => s.category === activeSolutionCategory);
+  const osResultImage =
+    SOLUTIONS_DATA.find(s => s.category === '通用')?.image || SOLUTIONS_DATA[0]?.image || IMG_FALLBACK;
+  const isVisitor = !userRole || userRole === UserRole.VISITOR;
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+
+  const handleSolutionCategoryChange = (next: string) => {
+    setActiveSolutionCategory(next);
+    if (next === 'ALL') localStorage.removeItem(solutionsIndustryPreferenceKey);
+    else localStorage.setItem(solutionsIndustryPreferenceKey, next);
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -27,12 +56,22 @@ const Solutions: React.FC = () => {
   }, [location.search]);
 
   useEffect(() => {
+    if (!location.hash) {
+      return;
+    }
+    const targetId = location.hash.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }, [location.hash]);
+
+  useEffect(() => {
     if (!showSmsTip) return;
     const timer = setTimeout(() => setShowSmsTip(false), 6000);
     return () => clearTimeout(timer);
   }, [showSmsTip]);
 
-  // F-SL-01: OP/OS Smart Selection Rules Engine Mock
   const handleSelect = (key: string, value: string) => {
     setSelection({ ...selection, [key]: value });
     const lastStep = mode === 'OP' ? 2 : 1;
@@ -70,25 +109,29 @@ const Solutions: React.FC = () => {
             onClick={() => { setMode('OP'); navigate('/solutions'); resetSelection(); }}
             className={`px-6 py-2 text-sm font-bold rounded-md transition-all ${mode === 'OP' ? 'bg-white text-ricoh-red shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
           >
-            OP 办公打印 (FSL01.1)
+            OP 办公打印
           </button>
           <button
             onClick={() => { setMode('OS'); navigate('/solutions?mode=OS'); resetSelection(); }}
             className={`px-6 py-2 text-sm font-bold rounded-md transition-all ${mode === 'OS' ? 'bg-white text-ricoh-red shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
           >
-            OS 数字化服务 (FSL01.1)
+            OS 数字化服务
           </button>
         </div>
       </div>
 
-      {/* F-SL-01: Smart Selection Wizard */}
+      {/* F-SL-01: Smart Selection Wizard + 行业案例整体入口 */}
+      <div
+        id="industry-entry"
+        style={{ scrollMarginTop: '72px' }}
+      >
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <div className="flex items-center gap-2">
                 <Sliders size={20} className="text-ricoh-red"/>
                 <h2 className="font-semibold text-gray-800">{mode === 'OP' ? 'OP 办公打印选型向导' : 'OS 数字化服务选型向导'}</h2>
             </div>
-            <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">FSL01 智能选型引擎</span>
+            <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">智能选型引擎</span>
         </div>
         
         <div className="p-8">
@@ -187,16 +230,16 @@ const Solutions: React.FC = () => {
                           </>
                         )}
                         <div className="mt-8 flex flex-wrap gap-4">
-                            <button className="bg-ricoh-red text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors shadow-md">立即咨询 (FSL07)</button>
+                            <button className="bg-ricoh-red text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors shadow-md">立即咨询</button>
                             <button onClick={() => setShowBrochures(!showBrochures)} className="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center gap-2">
-                                <Download size={18} /> 下载彩页模板 (FSL01.2)
+                                <Download size={18} /> 下载彩页模板
                             </button>
                             <button onClick={resetSelection} className="text-gray-500 font-medium hover:text-gray-800 px-4 py-2">重新选择</button>
                         </div>
                     </div>
                     <div className="flex-1 flex justify-center">
                         <img 
-                            src={mode === 'OP' ? PRODUCTS[0].image : PRODUCTS[1].image} 
+                            src={mode === 'OP' ? PRODUCTS[0].image : osResultImage} 
                             alt="Recommended" 
                             className="rounded-lg shadow-xl border border-gray-100 max-w-xs" 
                             onError={(e) => {
@@ -213,7 +256,7 @@ const Solutions: React.FC = () => {
         {showBrochures && showResult && (
             <div className="bg-gray-50 p-8 border-t border-gray-200 animate-slide-up">
                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                    <Download className="text-ricoh-red" size={20} /> 可下载资源列表 (FSL01.2)
+                    <Download className="text-ricoh-red" size={20} /> 可下载资源列表
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {brochureTemplates.map(template => (
@@ -236,16 +279,45 @@ const Solutions: React.FC = () => {
             </div>
         )}
       </div>
+      </div>
 
       {/* 行业解决方案与成功案例 */}
-      <div>
+      <div
+        id="industry-solutions"
+        style={{ scrollMarginTop: '72px' }}
+      >
         <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">行业成功案例与最佳实践 (FSL02/03)</h2>
+            <h2 className="text-2xl font-bold text-gray-900">行业成功案例与最佳实践</h2>
             <button className="text-ricoh-red font-bold text-sm hover:underline">查看所有案例</button>
         </div>
+        <div className="flex flex-wrap gap-2 mb-6">
+          <button
+            onClick={() => handleSolutionCategoryChange('ALL')}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+              activeSolutionCategory === 'ALL'
+                ? 'bg-ricoh-red text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            全部
+          </button>
+          {solutionCategories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => handleSolutionCategoryChange(cat)}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                activeSolutionCategory === cat
+                  ? 'bg-ricoh-red text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {SOLUTIONS_DATA.map((s, idx) => (
-            <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group cursor-pointer">
+          {filteredSolutions.map((s) => (
+            <div key={s.title} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group cursor-pointer">
               <div className="h-48 bg-gray-200 relative overflow-hidden">
                 <img 
                     src={s.image} 
@@ -272,11 +344,10 @@ const Solutions: React.FC = () => {
         </div>
       </div>
 
-      {/* F-SL-06: O2O Showroom Reservation */}
       <div className="bg-gray-900 rounded-2xl overflow-hidden shadow-xl text-white">
         <div className="flex flex-col md:flex-row">
           <div className="flex-1 p-10 space-y-6">
-            <div className="inline-block bg-ricoh-red px-3 py-1 rounded text-xs font-bold tracking-wider uppercase">FSL06 O2O 展厅预约</div>
+            <div className="inline-block bg-ricoh-red px-3 py-1 rounded text-xs font-bold tracking-wider uppercase">O2O 展厅预约</div>
             <h2 className="text-3xl font-bold">预约理光展厅参观</h2>
             <p className="text-gray-400">
               亲身体验理光最新的办公打印技术与数字化转型方案。我们提供线下实地参观及云端数字化展厅预约。
@@ -316,11 +387,11 @@ const Solutions: React.FC = () => {
         </div>
       </div>
 
-      {/* F-SL-05 & F-SL-07: Dealer Locator & Inquiry */}
+      {/* Dealer Locator & Inquiry */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
-                <h2 className="text-xl font-bold text-gray-900">查找授权经销商 (FSL05)</h2>
+                <h2 className="text-xl font-bold text-gray-900">查找授权经销商</h2>
                 <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">经销商地图展示</span>
             </div>
             {/* F-SL-05: Access Control Mock */}
@@ -335,8 +406,8 @@ const Solutions: React.FC = () => {
         </div>
         <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
-                <h2 className="text-xl font-bold text-gray-900">在线咨询与报价 (FSL07)</h2>
-                <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">FSL07 表单提交</span>
+                <h2 className="text-xl font-bold text-gray-900">在线咨询与报价</h2>
+                <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">表单提交</span>
             </div>
             <InquiryForm />
         </div>
@@ -345,12 +416,12 @@ const Solutions: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl px-4">
           <div className="relative w-full max-w-5xl max-h-[90vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-8 py-6 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-ricoh-red text-white flex items-center justify-center">
-                  <Calendar size={20} />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">FSL06 O2O</div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-ricoh-red text-white flex items-center justify-center">
+                    <Calendar size={20} />
+                  </div>
+                  <div>
+                  <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">O2O</div>
                   <div className="text-lg font-bold text-gray-900">理光线下展厅预约流程</div>
                 </div>
               </div>
@@ -434,6 +505,10 @@ const Solutions: React.FC = () => {
                     </div>
                     <button
                       onClick={() => {
+                        if (isVisitor) {
+                          setShowLoginDialog(true);
+                          return;
+                        }
                         setBookingStep('success');
                         setShowSmsTip(true);
                       }}
@@ -446,80 +521,72 @@ const Solutions: React.FC = () => {
                 </div>
               )}
               {bookingStep === 'success' && (
-                <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
-                  <div className="w-20 h-20 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg">
-                    <Check size={40} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-gray-400 tracking-widest uppercase">Step 2</div>
-                    <h3 className="mt-2 text-3xl font-bold text-gray-900">预约已成功提交</h3>
-                    <p className="mt-3 text-sm text-gray-500">
-                      您的展厅预约申请已受理，我们已向您的手机发送确认短信与预约编号。
-                    </p>
-                  </div>
-                  <div className="px-6 py-3 rounded-2xl bg-gray-900 text-white font-mono text-lg font-bold">
-                    RC-FSL06-2026-001
-                  </div>
-                  <button
-                    onClick={() => setBookingStep('guide')}
-                    className="mt-4 px-10 py-3 rounded-2xl bg-gray-900 text-white font-bold flex items-center gap-2 hover:bg-black active:scale-95 transition-all"
-                  >
-                    查看到店签到引导
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              )}
-              {bookingStep === 'guide' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
                   <div className="space-y-6">
-                    <div>
-                      <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">Step 3</div>
-                      <h3 className="mt-2 text-3xl font-bold text-gray-900">到店签到与参观路径</h3>
-                      <p className="mt-3 text-sm text-gray-500">
-                        到达展厅后，请在前台出示核销二维码，由工作人员为您完成签到并引导参观。
-                      </p>
+                    <div className="flex items-start gap-4">
+                      <div className="w-14 h-14 rounded-2xl bg-green-500 text-white flex items-center justify-center shadow-lg shrink-0">
+                        <Check size={28} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">STEP 2-3</div>
+                        <h3 className="mt-2 text-3xl font-bold text-gray-900">预约已成功提交</h3>
+                        <p className="mt-3 text-sm text-gray-500">
+                          您的展厅预约申请已受理。请先扫码关注公众号，后续预约确认、变更与到店提醒将通过公众号消息推送，同时短信也会下发到您预留手机号。
+                        </p>
+                      </div>
                     </div>
+
                     <div className="space-y-4">
-                      <div className="flex gap-4">
-                        <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
-                          1
+                      <div className="text-sm font-bold text-gray-900">到店签到与参观路径</div>
+                      <div className="space-y-3">
+                        <div className="flex gap-4">
+                          <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
+                            1
+                          </div>
+                          <div>
+                            <div className="font-bold text-gray-900">关注公众号并接收通知</div>
+                            <div className="text-sm text-gray-500">扫码关注后，将收到预约确认与到店提醒消息。</div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="font-bold text-gray-900">到达展厅前台</div>
-                          <div className="text-sm text-gray-500">提前 10 分钟抵达，告知“理光展厅预约”。</div>
+                        <div className="flex gap-4">
+                          <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
+                            2
+                          </div>
+                          <div>
+                            <div className="font-bold text-gray-900">到达展厅前台</div>
+                            <div className="text-sm text-gray-500">建议提前 10 分钟抵达，告知“理光展厅预约”。</div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-4">
-                        <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
-                          2
-                        </div>
-                        <div>
-                          <div className="font-bold text-gray-900">扫码核销预约</div>
-                          <div className="text-sm text-gray-500">出示下方二维码，由工作人员使用系统扫码核销。</div>
-                        </div>
-                      </div>
-                      <div className="flex gap-4">
-                        <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
-                          3
-                        </div>
-                        <div>
-                          <div className="font-bold text-gray-900">开始一对一讲解</div>
-                          <div className="text-sm text-gray-500">由理光解决方案顾问带领参观并进行现场演示。</div>
+                        <div className="flex gap-4">
+                          <div className="w-8 h-8 rounded-full bg-ricoh-red text-white flex items-center justify-center text-xs font-bold">
+                            3
+                          </div>
+                          <div>
+                            <div className="font-bold text-gray-900">出示预约编号完成签到</div>
+                            <div className="text-sm text-gray-500">向工作人员出示本页预约编号或公众号预约消息，完成签到后由顾问带领参观并现场演示。</div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-col items-center gap-4 bg-gray-50 rounded-3xl p-8">
-                    <div className="w-56 h-56 rounded-3xl bg-white border border-gray-200 flex items-center justify-center shadow-inner">
+
+                  <div className="flex flex-col items-center gap-5 bg-gray-50 rounded-3xl p-8">
+                    <div className="w-full text-center space-y-2">
+                      <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">WECHAT OFFICIAL ACCOUNT</div>
+                      <div className="text-sm font-bold text-gray-900">扫码关注公众号获取预约通知</div>
+                      <div className="text-xs text-gray-500">预约确认、到店提醒将通过公众号消息推送</div>
+                    </div>
+                    <div className="w-64 h-64 rounded-3xl bg-white border border-gray-200 flex items-center justify-center shadow-inner">
                       <img
-                        src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=RICOH-FSL06-2026-001"
-                        alt="预约核销二维码"
-                        className="w-44 h-44"
+                        src={wechatQrUrl}
+                        alt="公众号二维码"
+                        className="w-52 h-52"
                       />
                     </div>
-                    <div className="text-center space-y-1">
-                      <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">Reservation Code</div>
-                      <div className="font-mono text-lg font-bold text-ricoh-red">FSL06-RC-2026-001</div>
+                    <div className="w-full rounded-2xl bg-white border border-gray-200 px-5 py-4 text-center space-y-1">
+                      <div className="text-xs font-bold text-gray-400 tracking-widest uppercase">RESERVATION NO.</div>
+                      <div className="font-mono text-xl font-bold text-ricoh-red">{reservationCode}</div>
+                      <div className="text-xs text-gray-500">到店时出示预约编号或公众号预约消息即可签到</div>
                     </div>
                     <button
                       onClick={() => {
@@ -548,7 +615,35 @@ const Solutions: React.FC = () => {
                 </div>
               </div>
               <div className="text-xs text-gray-600 leading-relaxed">
-                您的展厅预约已成功，编号 FSL06-RC-2026-001。到店时请出示本短信或核销二维码完成签到。
+                您的展厅预约已成功，编号 {reservationCode}。到店时请出示预约编号或公众号预约消息完成签到。
+              </div>
+            </div>
+          )}
+          {showLoginDialog && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+              <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-xl">
+                <h3 className="text-lg font-bold text-gray-900 mb-2">请先登录</h3>
+                <p className="text-sm text-gray-600 mb-6">
+                  当前为访客身份，登录后即可预约展厅参观并收到确认信息。
+                </p>
+                <div className="flex justify-center gap-4">
+                  <button
+                    onClick={() => setShowLoginDialog(false)}
+                    className="px-4 py-2 text-sm font-semibold text-gray-600"
+                  >
+                    以后再说
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowLoginDialog(false);
+                      setIsBookingOpen(false);
+                      navigate('/profile');
+                    }}
+                    className="px-5 py-2 text-sm font-bold text-white bg-ricoh-red rounded-lg hover:bg-red-700"
+                  >
+                    去登录
+                  </button>
+                </div>
               </div>
             </div>
           )}
