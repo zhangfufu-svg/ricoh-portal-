@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Product } from '../types';
 import { IMG_FALLBACK, PRODUCTS } from '../constants';
@@ -35,6 +35,48 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
   const navigate = useNavigate();
   const [checkoutStep, setCheckoutStep] = useState(1);
   const [selectedCoupon, setSelectedCoupon] = useState<string | null>(null);
+  const [shippingName, setShippingName] = useState('');
+  const [shippingPhone, setShippingPhone] = useState('');
+  const [shippingDetail, setShippingDetail] = useState('');
+  const [shippingError, setShippingError] = useState('');
+
+  type ShippingAddress = {
+    id: string;
+    consignee: string;
+    phone: string;
+    detail: string;
+    isDefault?: boolean;
+  };
+
+  const STORAGE_KEY = 'rc_shipping_addresses';
+
+  const loadAddresses = (): ShippingAddress[] => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveAddresses = (list: ShippingAddress[]) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {
+    }
+  };
+
+  useEffect(() => {
+    const list = loadAddresses();
+    if (list.length) {
+      const def = list.find(a => a.isDefault) || list[0];
+      setShippingName(def.consignee);
+      setShippingPhone(def.phone);
+      setShippingDetail(def.detail);
+    }
+  }, []);
 
   const subtotal = items.reduce((sum, it) => sum + it.product.price * it.qty, 0);
   const discount = selectedCoupon ? 2000 : 0;
@@ -42,6 +84,40 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
   const total = subtotal - discount + tax;
 
   const recommendations = PRODUCTS.filter(p => !items.find(item => item.product.id === p.id)).slice(0, 4);
+
+  const handleCheckout = () => {
+    if (checkoutStep === 1) {
+      setCheckoutStep(2);
+      return;
+    }
+    if (checkoutStep === 2) {
+      const missing: string[] = [];
+      if (!shippingName.trim()) missing.push('收货人');
+      if (!shippingPhone.trim()) missing.push('联系电话');
+      if (!shippingDetail.trim()) missing.push('收货地址');
+      if (missing.length) {
+        setShippingError(`请完整填写：${missing.join('、')}`);
+        return;
+      }
+      setShippingError('');
+      const list = loadAddresses();
+      const newAddress: ShippingAddress = {
+        id: `addr-${Date.now()}`,
+        consignee: shippingName.trim(),
+        phone: shippingPhone.trim(),
+        detail: shippingDetail.trim(),
+        isDefault: true
+      };
+      const updated = [newAddress, ...list.map(a => ({ ...a, isDefault: false }))];
+      saveAddresses(updated);
+      setCheckoutStep(3);
+      return;
+    }
+    if (checkoutStep === 3) {
+      alert('订单已提交（演示）。您可以在“交易中心”查看订单、电子合同与电子发票。');
+      navigate('/eshop?view=management&tab=orders');
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -298,15 +374,72 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
                 </div>
               </div>
 
+              {(checkoutStep === 2 || checkoutStep === 3) && (
+                <div className="mb-8 p-6 bg-gray-50 rounded-[2rem] border border-gray-100 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={18} className="text-ricoh-red" />
+                      <span className="text-xs font-black text-gray-900 uppercase tracking-widest">收货信息</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/profile#shipping-address')}
+                      className="text-[11px] font-bold text-ricoh-red hover:underline"
+                    >
+                      从个人中心管理收货地址
+                    </button>
+                  </div>
+                  {shippingError && (
+                    <div className="text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                      {shippingError}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-xs font-semibold text-gray-700 mb-1">收货人</div>
+                        <input
+                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                          value={shippingName}
+                          onChange={e => setShippingName(e.target.value)}
+                          placeholder="例如 陈大卫"
+                          disabled={checkoutStep === 3}
+                        />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-gray-700 mb-1">联系电话</div>
+                        <input
+                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                          value={shippingPhone}
+                          onChange={e => setShippingPhone(e.target.value)}
+                          placeholder="用于接收物流通知"
+                          disabled={checkoutStep === 3}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-gray-700 mb-1">收货地址</div>
+                      <textarea
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red min-h-[72px]"
+                        value={shippingDetail}
+                        onChange={e => setShippingDetail(e.target.value)}
+                        placeholder="省市区 + 街道 + 楼宇/门牌号，例如：上海市黄浦区中山东一路18号 外滩中心 25楼"
+                        disabled={checkoutStep === 3}
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-gray-400">
+                    该收货信息仅用于本次演示订单，真实环境中将同步到您的“收货地址管理”中供下次复用。
+                  </p>
+                </div>
+              )}
+
               <div className="space-y-4">
                 <button 
-                  onClick={() => {
-                    if (checkoutStep < 3) setCheckoutStep(checkoutStep + 1);
-                    else alert('订单已提交！正在跳转支付界面...');
-                  }}
+                  onClick={handleCheckout}
                   className="w-full py-5 bg-ricoh-red text-white rounded-2xl text-sm font-black hover:bg-red-700 transition-all shadow-xl shadow-red-200 flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
-                  {checkoutStep === 1 ? '确认并继续' : checkoutStep === 2 ? '确认支付方式' : '提交订单'}
+                  {checkoutStep === 1 ? '确认并继续' : checkoutStep === 2 ? '下一步：设置收货信息' : '提交订单并前往交易中心'}
                   <ArrowRight size={20} />
                 </button>
                 <p className="text-[10px] text-center text-gray-400 font-medium">

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { SERVICE_TICKETS } from '../constants';
-import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, Clock, MapPin, CheckCircle2, User, Users, Wrench, HelpCircle, Star, Settings, PlayCircle } from 'lucide-react';
+import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, CheckCircle2, User, Users, Wrench, HelpCircle, Settings, PlayCircle } from 'lucide-react';
 import SCCodeLookup from '../components/SCCodeLookup';
 import { UserRole } from '../types';
 
@@ -14,20 +13,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
   const navigate = useNavigate();
   const [serial, setSerial] = useState('');
   const [verificationResult, setVerificationResult] = useState<'idle' | 'valid' | 'invalid'>('idle');
-  const [tickets, setTickets] = useState<typeof SERVICE_TICKETS>(SERVICE_TICKETS);
-  const [showCreate, setShowCreate] = useState(false);
-  const [repairStep, setRepairStep] = useState(1);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const [rating, setRating] = useState<Record<string, number>>({});
-  const [installOrderStatusFilter, setInstallOrderStatusFilter] = useState<'ALL' | '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用'>('ALL');
-  const [form, setForm] = useState({ 
-    issue: '', 
-    device: '', 
-    contactName: '', 
-    contactPhone: '',
-    address: '',
-    preferredTime: ''
-  });
   const [contractDetail, setContractDetail] = useState<{
     name: string;
     id: string;
@@ -233,87 +219,10 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
         setVerificationResult('invalid');
     }
   };
-
-  const getProgressWidth = (status: string) => {
-    switch(status) {
-      case 'OPEN': return '25%';
-      case 'IN_PROGRESS': return '60%';
-      case 'RESOLVED': return '100%';
-      default: return '0%';
-    }
-  };
-
-  const installOrders: Array<{ name: string; sn: string; date: string; expiry: string; status: '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用' }> = [
-    { name: 'IM C2000', sn: 'SN-123456', date: '2025-11-15', expiry: '2026-11-14', status: '正常' },
-    { name: 'MP 2555', sn: 'SN-789012', date: '2024-05-20', expiry: '2026-02-01', status: '维保临期' },
-    { name: 'IM 6000', sn: 'SN-560021', date: '2023-02-10', expiry: '2025-12-30', status: '维保到期' },
-    { name: 'P 502', sn: 'SN-900112', date: '2025-07-01', expiry: '2026-07-01', status: '待维修' },
-    { name: 'IM C3000', sn: 'SN-333444', date: '2025-10-02', expiry: '2026-10-01', status: '维修中' },
-    { name: 'MP 3555', sn: 'SN-110233', date: '2025-06-18', expiry: '2026-06-17', status: '待巡检' },
-    { name: 'IM C4500', sn: 'SN-445566', date: '2022-09-09', expiry: '2025-09-08', status: '停用' },
-  ];
-
-  const installOrderStatusMeta: Record<
-    '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用',
-    { badge: string }
-  > = {
-    正常: { badge: 'bg-green-100 text-green-700' },
-    待维修: { badge: 'bg-amber-100 text-amber-700' },
-    维修中: { badge: 'bg-blue-100 text-blue-700' },
-    待巡检: { badge: 'bg-purple-100 text-purple-700' },
-    维保临期: { badge: 'bg-orange-100 text-orange-700' },
-    维保到期: { badge: 'bg-red-100 text-red-700' },
-    停用: { badge: 'bg-gray-200 text-gray-700' },
-  };
-
-  const installOrderStatusOptions: Array<{ key: 'ALL' | '正常' | '待维修' | '维修中' | '待巡检' | '维保临期' | '维保到期' | '停用'; label: string }> = [
-    { key: 'ALL', label: '全部' },
-    { key: '正常', label: '正常' },
-    { key: '待维修', label: '待维修' },
-    { key: '维修中', label: '维修中' },
-    { key: '待巡检', label: '待巡检' },
-    { key: '维保临期', label: '维保临期' },
-    { key: '维保到期', label: '维保到期' },
-    { key: '停用', label: '停用' },
-  ];
-
-  const visibleInstallOrders = installOrderStatusFilter === 'ALL'
-    ? installOrders
-    : installOrders.filter(d => d.status === installOrderStatusFilter);
-
-  const handleRate = (ticketId: string, value: number) => {
-    setRating((prev: Record<string, number>) => ({ ...prev, [ticketId]: value }));
-    alert('感谢您的评价！我们将继续为您提供优质服务。');
-  };
-
-  const handleCreateTicket = () => {
-    if (!form.issue.trim() || !form.device.trim()) return;
-    const id = 'T-' + Math.floor(1000 + Math.random() * 9000).toString();
-    const date = new Date().toISOString().slice(0,10);
-    setTickets((prev: typeof SERVICE_TICKETS) => [{ 
-      id, 
-      issue: form.issue.trim(), 
-      status: 'OPEN', 
-      date, 
-      device: form.device.trim(),
-      progress: 25,
-      steps: [
-        { label: '提交成功', date: '2026-01-07 10:00', completed: true },
-        { label: '服务商接单', date: '-', completed: false },
-        { label: '工程师出发', date: '-', completed: false },
-        { label: '维修完成', date: '-', completed: false }
-      ]
-    }, ...prev]);
-    setForm({ issue: '', device: '', contactName: '', contactPhone: '', address: '', preferredTime: '' });
-    setShowCreate(false);
-    setRepairStep(1);
-  };
-
   const pathname = location.pathname;
-  let section: 'device' | 'repair' | 'contract' | 'knowledge' | 'partner' | 'videos' = (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'device';
-  if (pathname.startsWith('/service/repair')) {
-    section = (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'repair';
-  } else if (pathname.startsWith('/service/contract')) {
+  let section: 'device' | 'contract' | 'knowledge' | 'partner' | 'videos' =
+    (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'device';
+  if (pathname.startsWith('/service/contract')) {
     section = 'contract';
   } else if (pathname.startsWith('/service/knowledge')) {
     section = 'knowledge';
@@ -381,74 +290,37 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
 
   return (
     <div className="space-y-10 animate-fade-in pb-20">
+
         <section className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-3xl px-8 py-10 text-white flex flex-col md:flex-row items-center gap-10">
           <div className="flex-1">
             <p className="text-xs tracking-[0.3em] uppercase text-gray-400 mb-3">RICOH SERVICE CENTER</p>
             <h1 className="text-3xl md:text-4xl font-bold mb-4">理光企业服务与支持中心</h1>
             <p className="text-sm md:text-base text-gray-300 mb-6">
-              覆盖设备保修查询、在线报修、合同与发票、知识库与远程支持的一站式服务入口。
+              聚焦自助服务，覆盖防伪验证、保修查询与自主排障。
             </p>
-            <div className={`grid grid-cols-2 ${isDealer ? 'md:grid-cols-4' : 'md:grid-cols-5'} gap-3`}>
-              {!isDealer && (
-                <Link
-                  to="/service#device-warranty"
-                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                    section === 'device' ? 'bg-white text-gray-900' : 'bg-white/10 hover:bg-white'
-                  }`}
-                >
-                  <ShieldCheck size={16} className="text-ricoh-red" />
-                  <span>设备与保修</span>
-                </Link>
-              )}
-              {!isDealer && (
-                <Link
-                  to="/service/repair#repair-center"
-                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                    section === 'repair' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
-                  }`}
-                >
-                  <Wrench size={16} />
-                  <span>在线报修</span>
-                </Link>
-              )}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <Link
-                to="/service/contract#contract-billing"
+                to="/service#device-warranty"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'contract' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
+                  section === 'device'
+                    ? 'bg-white text-gray-900'
+                    : 'bg-white/10 hover:bg-white'
                 }`}
               >
-                <FileText size={16} />
-                <span>合同与发票</span>
+                <ShieldCheck size={16} className="text-ricoh-red" />
+                <span>自助服务</span>
               </Link>
               <Link
                 to="/service/knowledge#knowledge-center"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'knowledge' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
+                  section === 'knowledge'
+                    ? 'bg-white text-gray-900'
+                    : 'bg-white/10 hover:bg-white'
                 }`}
               >
                 <HelpCircle size={16} />
-                <span>知识库与远程</span>
+                <span>自主排障</span>
               </Link>
-              <Link
-                to="/service/videos#product-videos"
-                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'videos' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
-                }`}
-              >
-                <PlayCircle size={16} />
-                <span>产品视频</span>
-              </Link>
-              {isDealer && (
-                <Link
-                  to="/service/partner#partner-recruitment"
-                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                    section === 'partner' ? 'bg-white text-gray-900' : 'bg-white/5 hover:bg-white/10'
-                  }`}
-                >
-                  <Users size={16} />
-                  <span>招募与生态</span>
-                </Link>
-              )}
             </div>
           </div>
         </section>
@@ -461,6 +333,16 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                     <ShieldCheck className="text-ricoh-red" /> 
                     正品查验与保修
                 </h2>
+                <div className="mb-4 grid grid-cols-2 gap-3 text-[11px] text-gray-600">
+                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 flex flex-col gap-1">
+                    <span className="font-bold text-gray-900">防伪验证</span>
+                    <span className="text-gray-500">核验设备或耗材序列号真伪，避免使用非原厂产品。</span>
+                  </div>
+                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 flex flex-col gap-1">
+                    <span className="font-bold text-gray-900">保修查询</span>
+                    <span className="text-gray-500">查询保修起止日期与状态，为维保与续保提供依据。</span>
+                  </div>
+                </div>
                 <p className="text-gray-500 mb-6">输入您的设备或耗材序列号，验证真伪并查询保修状态。</p>
                 <div className="flex gap-2">
                     <div className="relative flex-1">
@@ -511,257 +393,55 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                     </div>
                 )}
             </div>
-             <div className="hidden md:block w-px bg-gray-200"></div>
-             <div className="flex-1">
-                <h3 className="font-bold text-gray-900 mb-1">快速下载与驱动</h3>
-                <p className="text-xs text-gray-500 mb-4">
-                  {isCustomer && '为已签约客户提供驱动、部署指南和合规文档示意'}
-                  {isNB && '面向新客户的日常驱动、APP 与入门文档示意'}
-                  {!isCustomer && !isNB && '常用驱动与工具下载示意'}
-                </p>
-                <ul className="space-y-3">
-                    {(isCustomer
-                      ? [
-                          { name: 'IM C 系列 通用 PCL 驱动包 (企业部署)', type: '驱动·打包分发' },
-                          { name: '集中打印策略与成本管控白皮书', type: '方案文档' },
-                          { name: '信息安全与合规使用指南（2026）', type: '合规指引' }
-                        ]
-                      : isNB
-                      ? [
-                          { name: 'IM C2000 驱动程序 (Win11)', type: '驱动' },
-                          { name: '智能操作面板快速上手指南', type: '手册' },
-                          { name: 'RICOH Smart Device Connector', type: 'APP' }
-                        ]
-                      : [
-                          { name: 'IM C2000 驱动程序', type: '驱动' },
-                          { name: '操作面板用户指南', type: '手册' },
-                          { name: '移动打印 APP', type: 'APP' }
-                        ]
-                    ).map((item, i) => (
-                        <li key={i} onClick={() => alert('开始下载：' + item.name)} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer group transition-colors border border-transparent hover:border-gray-200">
-                             <div className="flex items-center gap-3">
-                                <div className="bg-gray-100 p-2 rounded text-gray-600 group-hover:text-ricoh-red transition-colors">
-                                    <FileText size={18} />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-gray-700">{item.name}</p>
-                                    <p className="text-[10px] text-gray-400">{item.type}</p>
-                                </div>
-                             </div>
-                             <span className="text-xs text-blue-600 font-semibold opacity-0 group-hover:opacity-100">下载</span>
-                        </li>
-                    ))}
-                </ul>
-             </div>
-        </div>
-
-        <div className="mt-6 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                    <User className="text-ricoh-red" size={20} /> 装机单管理
-                </h3>
-                <button className="text-xs text-ricoh-red font-bold hover:underline">导出全部装机单</button>
-            </div>
-            <div className="p-6">
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {installOrderStatusOptions.map(opt => (
-                        <button
-                            key={opt.key}
-                            onClick={() => setInstallOrderStatusFilter(opt.key)}
-                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
-                                installOrderStatusFilter === opt.key
-                                    ? 'bg-gray-900 text-white'
-                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
-                            }`}
-                        >
-                            {opt.label}
-                        </button>
-                    ))}
-                </div>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                        <thead className="bg-gray-50 text-gray-500">
-                            <tr>
-                                <th className="px-4 py-3 font-bold">设备名称</th>
-                                <th className="px-4 py-3 font-bold">序列号</th>
-                                <th className="px-4 py-3 font-bold">安装日期</th>
-                                <th className="px-4 py-3 font-bold">维保到期</th>
-                                <th className="px-4 py-3 font-bold">状态</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {visibleInstallOrders.map((device, i) => (
-                                <tr key={i} className="hover:bg-gray-50">
-                                    <td className="px-4 py-4 font-bold text-gray-900">{device.name}</td>
-                                    <td className="px-4 py-4 text-gray-500">{device.sn}</td>
-                                    <td className="px-4 py-4 text-gray-500">{device.date}</td>
-                                    <td className="px-4 py-4 text-gray-500">{device.expiry}</td>
-                                    <td className="px-4 py-4">
-                                        <span className={`${installOrderStatusMeta[device.status].badge} px-2 py-0.5 rounded text-[10px] font-bold`}>
-                                            {device.status}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
         </section>
         )}
-        
+
         {section === 'knowledge' && (
         <section id="knowledge-center">
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900">知识库与远程支持</h2>
-                    <p className="text-sm text-gray-500 mt-1">
-                        遇到问题先自助排查，再看教程视频，如果还没解决再发起远程协助。
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-2 text-xs text-gray-500">
-                    <span className="px-3 py-1 bg-gray-100 rounded-full font-semibold">目标：少停机</span>
-                    <span className="px-3 py-1 bg-gray-100 rounded-full font-semibold">目标：少报修</span>
-                    <span className="px-3 py-1 bg-gray-100 rounded-full font-semibold">目标：新人快速上手</span>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="border border-gray-100 rounded-xl p-6 bg-gray-50/60">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-blue-50 p-2 rounded-lg text-blue-600">
-                                    <HelpCircle size={20} />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold text-gray-900">故障自助排查</h3>
-                                    <p className="text-xs text-gray-500">通过错误代码和常见问题，快速判断是自己能解决还是需要报修。</p>
-                                </div>
-                            </div>
-                            <span className="hidden md:inline text-[11px] text-gray-400">建议先在这里排查，再发起工单</span>
+            <div className="border border-gray-100 rounded-xl p-6 bg-gray-50/60">
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-blue-50 p-2 rounded-lg text-blue-600">
+                            <HelpCircle size={20} />
                         </div>
-                        <div className="space-y-4">
-                            <SCCodeLookup />
-                            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-                                <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                                    <span className="text-xs font-bold text-gray-700 flex items-center gap-2">
-                                        常见问题汇总
-                                    </span>
-                                    <button className="text-[11px] text-blue-600 font-bold hover:underline">
-                                        查看全部 FAQ
-                                    </button>
-                                </div>
-                                <div className="divide-y divide-gray-100">
-                                    {faqs.map((faq, i) => (
-                                        <div key={i} className="group">
-                                            <button 
-                                                onClick={() => setActiveFaq(activeFaq === i ? null : i)}
-                                                className="w-full px-5 py-3 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-                                            >
-                                                <span className="text-sm font-medium text-gray-700">{faq.q}</span>
-                                                <ChevronRight size={16} className={`text-gray-400 transition-transform ${activeFaq === i ? 'rotate-90' : ''}`} />
-                                            </button>
-                                            {activeFaq === i && (
-                                                <div className="px-5 pb-3 text-sm text-gray-500 bg-gray-50 animate-fade-in">
-                                                    {faq.a}
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                        <div>
+                            <h3 className="font-bold text-gray-900">故障自助排查</h3>
+                            <p className="text-xs text-gray-500">通过错误代码和常见问题，快速判断是自己能解决还是需要报修。</p>
                         </div>
                     </div>
                 </div>
-
                 <div className="space-y-4">
-                    <div className="border border-gray-100 rounded-xl p-6 bg-gradient-to-br from-gray-900 to-gray-800 text白">
-                        <div className="bg-white/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                            <ShieldCheck size={24} />
+                    <SCCodeLookup />
+                    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+                        <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+                            <span className="text-xs font-bold text-gray-700 flex items-center gap-2">
+                                常见问题汇总
+                            </span>
+                            <button className="text-[11px] text-blue-600 font-bold hover:underline">
+                                查看全部 FAQ
+                            </button>
                         </div>
-                        <h3 className="font-bold text-lg mb-2">自助保养</h3>
-                        <p className="text-xs text-gray-300 mb-3">
-                            适合纸张卡纸、打印偏淡、污渍等基础问题，按步骤自助处理，减少等待工程师上门。
-                        </p>
-                        <button
-                            onClick={() => alert('正在打开自助保养手册...')}
-                            className="w-full py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-bold transition-colors"
-                        >
-                            打开保养指南
-                        </button>
-                    </div>
-                    <div className="border border-gray-100 rounded-xl p-6 bg-white">
-                        <div className="flex items-center gap-3 mb-3">
-                            <div className="bg-orange-50 w-10 h-10 rounded-xl flex items-center justify-center text-orange-600">
-                                <Phone size={20} />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-gray-900 text-sm">远程支持</h3>
-                                <p className="text-[11px] text-gray-500">当自助方式无法解决时，由工程师远程接入协助处理。</p>
-                            </div>
+                        <div className="divide-y divide-gray-100">
+                            {faqs.map((faq, i) => (
+                                <div key={i} className="group">
+                                    <button 
+                                        onClick={() => setActiveFaq(activeFaq === i ? null : i)}
+                                        className="w-full px-5 py-3 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
+                                    >
+                                        <span className="text-sm font-medium text-gray-700">{faq.q}</span>
+                                        <ChevronRight size={16} className={`text-gray-400 transition-transform ${activeFaq === i ? 'rotate-90' : ''}`} />
+                                    </button>
+                                    {activeFaq === i && (
+                                        <div className="px-5 pb-3 text-sm text-gray-500 bg-gray-50 animate-fade-in">
+                                            {faq.a}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
                         </div>
-                        <ol className="text-[11px] text-gray-500 space-y-1 mb-3 list-decimal list-inside">
-                            <li>先通过 SC 代码和 FAQ 尝试自助排查。</li>
-                            <li>准备好设备序列号和问题描述。</li>
-                            <li>点击下方按钮，按提示安装远程工具。</li>
-                        </ol>
-                        <button
-                            onClick={() => alert('正在启动远程连接工具...')}
-                            className="w-full py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm font-bold transition-colors"
-                        >
-                            申请远程协助
-                        </button>
                     </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="border border-gray-100 rounded-xl p-5 bg-gray-50/80">
-                    <div className="bg-blue-50 w-10 h-10 rounded-xl flex items-center justify-center mb-3 text-blue-600">
-                        <Settings size={20} />
-                    </div>
-                    <h3 className="text-sm font-bold text-gray-900 mb-1">软件与固件更新</h3>
-                    <p className="text-[11px] text-gray-500 mb-3">
-                        当打印驱动不兼容或新系统上线时，从这里检查是否有最新版本。
-                    </p>
-                    <button
-                        onClick={() => alert('正在检查软件更新...')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-[11px] font-bold"
-                    >
-                        检查更新
-                    </button>
-                </div>
-                <div className="border border-gray-100 rounded-xl p-5 bg-white">
-                    <div className="bg-green-50 w-10 h-10 rounded-xl flex items-center justify-center mb-3 text-green-600">
-                        <PlayCircle size={20} />
-                    </div>
-                    <h3 className="text-sm font-bold text-gray-900 mb-1">产品视频</h3>
-                    <p className="text-[11px] text-gray-500 mb-3">
-                        观看产品概览、解决方案演示与维护要点，快速了解核心卖点与使用场景。
-                    </p>
-                    <button
-                        onClick={() => navigate('/service/videos')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-full text-[11px] font-bold"
-                    >
-                        查看产品视频
-                    </button>
-                </div>
-                <div className="border border-gray-100 rounded-xl p-5 bg-white">
-                    <div className="bg-gray-100 w-10 h-10 rounded-xl flex items-center justify-center mb-3 text-gray-700">
-                        <Wrench size={20} />
-                    </div>
-                    <h3 className="text-sm font-bold text-gray-900 mb-1">推荐使用顺序</h3>
-                    <p className="text-[11px] text-gray-500 mb-2">
-                        遇到设备问题时，推荐按照如下顺序排查，可以最大程度减少停机时间：
-                    </p>
-                    <ul className="text-[11px] text-gray-600 space-y-1">
-                        <li>先看 SC 代码和 FAQ。</li>
-                        <li>再查看自助保养和产品视频。</li>
-                        <li>确认无解后发起远程协助或报修工单。</li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -1028,28 +708,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 </div>
             </div>
 
-            <div className="border-t border-gray-100 pt-6 mt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <h3 className="text-sm font-bold text-gray-900">增值服务申请</h3>
-                    <p className="text-xs text-gray-500 mt-1">
-                        针对设备使用年限较长、搬迁、集中清洁等场景，可以在这里发起一次性服务申请。
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        onClick={() => alert('已收到深度清洁申请，稍后会有专人联系。')}
-                        className="px-4 py-2 bg-gray-900 text-white rounded-lg text-xs font-bold hover:bg-black"
-                    >
-                        申请设备深度清洁
-                    </button>
-                    <button
-                        onClick={() => alert('请填写设备搬迁信息，我们将为您安排工程师评估。')}
-                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-xs font-bold hover:bg-gray-200"
-                    >
-                        申请设备搬迁
-                    </button>
-                </div>
-            </div>
         </div>
         </section>
         )}
@@ -1061,10 +719,10 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                      <Users className="text-ricoh-red" size={24} /> {isPartner ? '生态合作伙伴招募' : '经销商招募'}
+                      <Users className="text-ricoh-red" size={24} /> 经销商招募
                     </h2>
                     <p className="text-sm text-gray-500 mt-1">
-                      {isPartner ? '提交生态合作伙伴申请，填写相关信息并提交审批。' : '发起经销商招募流程，填写候选方信息并提交审批。'}
+                      发起经销商招募流程，填写候选方信息并提交审批。
                     </p>
                   </div>
                 </div>
@@ -1269,7 +927,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                   <Users size={26} />
                 </div>
                 <div className="text-lg font-black text-gray-900 mt-4">该板块仅对经销商角色开放</div>
-                <div className="text-sm text-gray-500 mt-2">请切换到经销商身份后查看“招募与生态合作伙伴”报备入口。</div>
+                <div className="text-sm text-gray-500 mt-2">当前“服务与支持”页面对访客与大客户开放，本区仅供经销商内部招募使用。</div>
                 <button
                   onClick={() => navigate('/service#device-warranty')}
                   className="mt-6 px-6 py-3 rounded-2xl bg-gray-900 text-white text-sm font-black hover:bg-black transition-colors"
@@ -1279,251 +937,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
               </div>
             )}
           </section>
-        )}
-
-        {section === 'repair' && (
-        <section id="repair-center">
-        <div>
-            <div className="flex items-center justify-between mb-6">
-                 <h2 className="text-2xl font-bold text-gray-900 border-l-4 border-ricoh-red pl-3">在线报修</h2>
-                 <button onClick={() => setShowCreate(!showCreate)} className={`flex items-center gap-2 font-semibold px-6 py-2.5 rounded-lg transition-all ${showCreate ? 'bg-gray-100 text-gray-600' : 'bg-ricoh-red text-white hover:bg-red-700 shadow-md shadow-red-100'}`}>
-                    {showCreate ? '取消报修' : <><Phone size={18} /> 新建报修</>}
-                 </button>
-            </div>
-            
-            {showCreate && (
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-xl mb-8 overflow-hidden animate-slide-up">
-                {/* Repair Steps Header */}
-                <div className="bg-gray-50 px-8 py-4 border-b border-gray-200 flex justify-between">
-                    {[1, 2, 3].map((s) => (
-                        <div key={s} className="flex items-center gap-2">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${repairStep >= s ? 'bg-ricoh-red text-white' : 'bg-gray-200 text-gray-500'}`}>
-                                {repairStep > s ? (
-                                  <CheckCircle2 size={18} />
-                                ) : (
-                                  <div className={`w-2.5 h-2.5 rounded-full ${repairStep === s ? 'bg-white' : 'bg-gray-400'}`} />
-                                )}
-                            </div>
-                            <span className={`text-sm font-bold ${repairStep >= s ? 'text-gray-900' : 'text-gray-400'}`}>
-                                {s === 1 ? '设备与故障' : s === 2 ? '联系信息' : '预约确认'}
-                            </span>
-                            {s < 3 && <ChevronRight size={16} className="text-gray-300 ml-2" />}
-                        </div>
-                    ))}
-                </div>
-
-                <div className="p-8">
-                    {repairStep === 1 && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">选择故障设备</label>
-                                <select 
-                                    value={form.device} 
-                                    onChange={(e: React.ChangeEvent<HTMLSelectElement>)=>setForm({...form, device:e.target.value})}
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:border-ricoh-red outline-none"
-                                >
-                                    <option value="">请选择设备</option>
-                                    <option value="IM C2000 (SN: 123456)">IM C2000 (SN: 123456)</option>
-                                    <option value="MP 2555 (SN: 789012)">MP 2555 (SN: 789012)</option>
-                                </select>
-                                <div className="p-3 bg-blue-50 rounded-lg text-xs text-blue-600 flex items-start gap-2">
-                                    <AlertCircle size={14} className="mt-0.5" />
-                                    <p>智能建议：如果您的设备出现 SC 代码，请尝试重启设备。若仍未解决，请继续报修。</p>
-                                </div>
-                            </div>
-                            <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">故障描述与照片</label>
-                                <input 
-                                    value={form.issue} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setForm({...form, issue:e.target.value})} 
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:border-ricoh-red outline-none" 
-                                    placeholder="例如：卡纸、SC报错、打印模糊等" 
-                                />
-                                <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-ricoh-red transition-colors cursor-pointer">
-                                    <div className="flex flex-col items-center gap-1">
-                                        <div className="bg-gray-100 p-2 rounded-full text-gray-400">
-                                            <Wrench size={16} />
-                                        </div>
-                                        <span className="text-xs text-gray-500">点击或拖拽上传故障照片</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {repairStep === 2 && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">联系人姓名</label>
-                                <input 
-                                    value={form.contactName} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setForm({...form, contactName:e.target.value})} 
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:border-ricoh-red outline-none" 
-                                    placeholder="请输入联系人姓名" 
-                                />
-                            </div>
-                            <div className="space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">联系电话</label>
-                                <input 
-                                    value={form.contactPhone} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setForm({...form, contactPhone:e.target.value})} 
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:border-ricoh-red outline-none" 
-                                    placeholder="请输入手机号码" 
-                                />
-                            </div>
-                            <div className="md:col-span-2 space-y-4">
-                                <label className="block text-sm font-bold text-gray-700">详细地址</label>
-                                <input 
-                                    value={form.address} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setForm({...form, address:e.target.value})} 
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:border-ricoh-red outline-none" 
-                                    placeholder="请输入设备所在地详细地址" 
-                                />
-                            </div>
-                        </div>
-                    )}
-
-                    {repairStep === 3 && (
-                        <div className="space-y-6">
-                            <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
-                                <h4 className="font-bold text-blue-900 mb-4 flex items-center gap-2">
-                                    <Clock size={18} /> 确认预约时间
-                                </h4>
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                    {['明天上午', '明天下午', '后天上午', '后天下午'].map(t => (
-                                        <button 
-                                            key={t}
-                                            onClick={() => setForm({...form, preferredTime: t})}
-                                            className={`py-3 rounded-lg text-sm font-bold border transition-all ${form.preferredTime === t ? 'bg-ricoh-red border-ricoh-red text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-ricoh-red'}`}
-                                        >
-                                            {t}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm space-y-2">
-                                <p><span className="text-gray-500 w-20 inline-block">故障设备:</span> <span className="font-bold">{form.device}</span></p>
-                                <p><span className="text-gray-500 w-20 inline-block">故障描述:</span> <span className="font-bold">{form.issue}</span></p>
-                                <p><span className="text-gray-500 w-20 inline-block">联系人:</span> <span className="font-bold">{form.contactName} ({form.contactPhone})</span></p>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="mt-8 flex justify-end gap-3">
-                        {repairStep > 1 && (
-                            <button 
-                                onClick={() => setRepairStep(repairStep - 1)}
-                                className="px-6 py-2.5 rounded-lg font-bold text-gray-600 hover:bg-gray-100"
-                            >
-                                上一步
-                            </button>
-                        )}
-                        {repairStep < 3 ? (
-                            <button 
-                                onClick={() => setRepairStep(repairStep + 1)}
-                                disabled={repairStep === 1 && (!form.device || !form.issue)}
-                                className="px-8 py-2.5 bg-ricoh-dark text-white rounded-lg font-bold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                下一步
-                            </button>
-                        ) : (
-                            <button 
-                                onClick={handleCreateTicket}
-                                disabled={!form.preferredTime}
-                                className="px-10 py-2.5 bg-ricoh-red text-white rounded-lg font-bold hover:bg-red-700 shadow-lg shadow-red-100 disabled:opacity-50"
-                            >
-                                确认提交报修
-                            </button>
-                        )}
-                    </div>
-                </div>
-              </div>
-            )}
-            
-            {/* Ticket List with Visual Progress */}
-            <div className="space-y-4">
-                <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <Clock className="text-gray-400" size={18} /> 我的工单进度
-                </h3>
-                {tickets.map((ticket: (typeof SERVICE_TICKETS)[number]) => (
-                    <div key={ticket.id} className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="p-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                                <div className="flex items-center gap-4">
-                                    <div className={`p-3 rounded-xl ${ticket.status === 'RESOLVED' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
-                                        <Wrench size={24} />
-                                    </div>
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">#{ticket.id}</span>
-                                            <h4 className="font-bold text-gray-900">{ticket.issue}</h4>
-                                        </div>
-                                        <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><MapPin size={12} /> {ticket.device} · {ticket.date}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <span className={`px-3 py-1 text-xs font-bold rounded-full 
-                                        ${ticket.status === 'RESOLVED' ? 'bg-green-100 text-green-800' : 
-                                          ticket.status === 'IN_PROGRESS' ? 'bg-yellow-100 text-yellow-800' : 
-                                          'bg-blue-100 text-blue-800'}`}>
-                                        {ticket.status === 'RESOLVED' ? '已解决' : 
-                                         ticket.status === 'IN_PROGRESS' ? '处理中' : '已派单'}
-                                    </span>
-                                    {ticket.status !== 'RESOLVED' && (
-                                        <button className="text-xs font-bold text-gray-400 hover:text-ricoh-red">
-                                            催单
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Visual Progress Bar */}
-                            <div className="mb-6">
-                                <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden mb-4">
-                                    <div 
-                                        className={`h-full transition-all duration-1000 ${ticket.status === 'RESOLVED' ? 'bg-green-500' : 'bg-ricoh-red'}`} 
-                                        style={{ width: getProgressWidth(ticket.status) }}
-                                    ></div>
-                                </div>
-                                <div className="grid grid-cols-4 gap-2">
-                                    {['已提交', '已接单', '维修中', '已完成'].map((step, idx) => {
-                                        const isActive = (ticket.status === 'OPEN' && idx === 0) || 
-                                                       (ticket.status === 'IN_PROGRESS' && idx <= 2) ||
-                                                       (ticket.status === 'RESOLVED' && idx <= 3);
-                                        return (
-                                            <div key={step} className="text-center">
-                                                <p className={`text-[10px] font-bold ${isActive ? 'text-gray-900' : 'text-gray-400'}`}>{step}</p>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Service Rating for Resolved Tickets */}
-                            {ticket.status === 'RESOLVED' && (
-                                <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs text-gray-500">服务评价:</span>
-                                        <div className="flex gap-1">
-                                            {[1,2,3,4,5].map(star => (
-                                                <Star 
-                                                    key={star} 
-                                                    size={16} 
-                                                    onClick={() => handleRate(ticket.id, star)}
-                                                    className={`cursor-pointer transition-colors ${star <= (rating[ticket.id] || 0) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} 
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <button className="text-xs font-bold text-blue-600 hover:underline">查看维修报告</button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-        </section>
         )}
 
         {contractDetail && (

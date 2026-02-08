@@ -138,11 +138,11 @@ const LearningCenter: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-        <div>
+        <div id="dealer-academy">
           <h1 className="text-3xl font-bold mb-2">学习中心</h1>
           <p className="text-gray-500">提升专业技能，获取理光认证资质</p>
         </div>
-        <div className="flex gap-4">
+        <div id="technical-cert" className="flex gap-4">
           <div className="bg-red-50 p-4 rounded-xl flex items-center gap-3">
             <Award className="text-red-600" size={32} />
             <div>

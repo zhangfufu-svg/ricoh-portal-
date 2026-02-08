@@ -26,6 +26,8 @@ export interface Product {
   tags: string[];
   status?: 'ACTIVE' | 'INACTIVE' | 'COMING_SOON';
   specs?: Record<string, string>;
+  sales?: number;
+  listedAt?: string;
 }
 
 // 对应功能清单的接口定义
@@ -108,4 +110,38 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: number;
+}
+
+export interface MarketingCampaign {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  tag: string;
+  description: string;
+  period?: string;
+  startDate?: string;
+  endDate?: string;
+  audience?: string;
+  channel?: string;
+  relatedProductsLink?: { label: string; href: string };
+  relatedArticlesLink?: { label: string; href: string };
+  relatedResourcesLink?: { label: string; href: string };
+  cta: { label: string; href: string };
+}
+
+export interface ProductPromo {
+  id: string;
+  productId: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  tag: string;
+  description: string;
+  startDate?: string;
+  endDate?: string;
+  relatedProductsLink?: { label: string; href: string };
+  relatedArticlesLink?: { label: string; href: string };
+  relatedResourcesLink?: { label: string; href: string };
+  cta: { label: string; href: string };
 }

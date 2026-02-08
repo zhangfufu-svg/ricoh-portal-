@@ -73,38 +73,94 @@ const Partner: React.FC = () => {
   };
 
   const EventMaterialForm: React.FC = () => {
-     const [submitted, setSubmitted] = useState(false);
-     if (submitted) return (
+    const [submitted, setSubmitted] = useState(false);
+    if (submitted)
+      return (
         <div className="flex flex-col items-center justify-center py-6 text-center animate-fade-in bg-blue-50 rounded-lg">
-            <Package size={32} className="text-blue-500 mb-2" />
-            <p className="text-sm font-bold text-blue-800">物料申请已受理</p>
-            <p className="text-xs text-blue-600">单号: MT-20241208-01</p>
+          <Package size={32} className="text-blue-500 mb-2" />
+          <p className="text-sm font-bold text-blue-800">物料申请已受理</p>
+          <p className="text-xs text-blue-600">单号: MT-20241208-01</p>
         </div>
-     );
-     return (
-       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}>
-         <div className="grid grid-cols-2 gap-4">
-            <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">活动日期</label>
-                <input className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none" type="date" required />
-            </div>
-            <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">预计人数</label>
-                <input className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none" placeholder="0" type="number" required />
-            </div>
-         </div>
-         <div>
-            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">所需物料</label>
-            <select className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none">
-                <option>产品宣传折页 (100份)</option>
-                <option>易拉宝展架 (2个)</option>
-                <option>理光定制小礼品 (50份)</option>
-                <option>现场演示样机 (需审批)</option>
-            </select>
-         </div>
-         <button type="submit" className="w-full bg-ricoh-red text-white py-2 rounded font-bold text-sm hover:bg-red-700 transition-colors">申请活动支持</button>
-       </form>
-     );
+      );
+    return (
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSubmitted(true);
+        }}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">活动日期</label>
+            <input
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none"
+              type="date"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">预计人数</label>
+            <input
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none"
+              placeholder="0"
+              type="number"
+              required
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">经销商联系人</label>
+            <input
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none"
+              placeholder="姓名"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">联系电话</label>
+            <input
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none"
+              placeholder="手机或座机号码"
+              type="tel"
+              required
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-gray-500 uppercase mb-1">经销商 LOGO 物料</label>
+          <select className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none">
+            <option>门店海报 + 易拉宝（自动合成经销商 LOGO）</option>
+            <option>线上活动 KV Banner（含经销商 LOGO）</option>
+            <option>社交媒体配图模板（可替换门店信息）</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-gray-500 uppercase mb-1">所需线下物料</label>
+          <select className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none">
+            <option>产品宣传折页 (100份)</option>
+            <option>易拉宝展架 (2个)</option>
+            <option>理光定制小礼品 (50份)</option>
+            <option>现场演示样机 (需审批)</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-gray-500 uppercase mb-1">活动说明（选填）</label>
+          <textarea
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-sm focus:border-ricoh-red outline-none"
+            rows={3}
+            placeholder="简要描述活动主题、地点及目标客户，便于市场团队审批。"
+          />
+        </div>
+        <button
+          type="submit"
+          className="w-full bg-ricoh-red text-white py-2 rounded font-bold text-sm hover:bg-red-700 transition-colors"
+        >
+          申请活动支持
+        </button>
+      </form>
+    );
   };
 
   return (

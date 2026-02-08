@@ -1,12 +1,22 @@
 import React, { useState } from 'react';
 import { Activity, User, UserRole } from '../types';
-import { ACTIVITIES_DATA, HERO_BANNERS, QUICK_LINKS, NEWS_DATA, IMG_FALLBACK, PRODUCT_NOTIFICATIONS, ROLE_RECOMMENDATIONS } from '../constants';
+import { ACTIVITIES_DATA, HERO_BANNERS, QUICK_LINKS, NEWS_DATA, IMG_FALLBACK, PRODUCT_NOTIFICATIONS, PRODUCTS, MARKETING_CAMPAIGNS, KEY_PRODUCT_PROMOS } from '../constants';
 import { ArrowRight, Search, ShoppingCart, Calendar, MapPin, Briefcase, GraduationCap, Download, Bell, Sparkles, X, CheckCircle2, Zap, TrendingUp, Package, Cloud, ShieldCheck, BarChart3, Rocket, Users, Settings, Wrench, HelpCircle, PieChart, Printer, AlertTriangle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import ActivityModal from '../src/components/ActivityModal';
 
 interface HomeProps {
   user: User;
+}
+
+interface PromoSlide {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  tag: string;
+  link: string;
+  linkLabel: string;
 }
 
 const Home: React.FC<HomeProps> = ({ user }) => {
@@ -17,23 +27,21 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   const [identity, setIdentity] = useState<UserRole>(user?.role || UserRole.VISITOR);
   const [showGuide, setShowGuide] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
-
-  // IM02: 弹窗管理逻辑
   React.useEffect(() => {
-    const lastPopup = localStorage.getItem('last_popup_date');
-    const today = new Date().toDateString();
-    if (lastPopup !== today) {
-      const timer = setTimeout(() => setShowPopup(true), 1500);
-      return () => clearTimeout(timer);
+    const key = 'rc_home_popup_shown';
+    if (sessionStorage.getItem(key) === '1') {
+      return;
     }
+    const timer = setTimeout(() => {
+      setShowPopup(true);
+      sessionStorage.setItem(key, '1');
+    }, 1200);
+    return () => clearTimeout(timer);
   }, []);
 
   const closePopup = () => {
     setShowPopup(false);
-    localStorage.setItem('last_popup_date', new Date().toDateString());
   };
-
-
 
   // 监听外部传入的 user.role 变化
   React.useEffect(() => {
@@ -72,6 +80,9 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     localStorage.setItem('user_registrations', JSON.stringify(newRegs));
   };
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
+  const [marketingIndex, setMarketingIndex] = useState(0);
+  const [eshopPromoIndex, setEshopPromoIndex] = useState(0);
+  const [promoView, setPromoView] = useState<'campaign' | 'eshop'>('campaign');
 
   // 极致防御：确保 banner 即使在配置缺失时也不崩溃
   const getBanner = () => {
@@ -163,14 +174,59 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   const iconMap: Record<string, any> = {
     Search, ShoppingCart, Calendar, MapPin, Briefcase, GraduationCap, Download, Settings, Wrench
   };
+  const marketingSlides: PromoSlide[] = MARKETING_CAMPAIGNS
+    .filter((c) => c.id !== 'MK03')
+    .map(c => ({
+      id: c.id,
+      title: c.title,
+      subtitle: c.subtitle,
+      image: c.image || IMG_FALLBACK,
+      tag: c.tag,
+      link: `/marketing/${c.id}`,
+      linkLabel: '查看活动详情'
+    }));
 
-  const recommendationIconMap: Record<string, any> = {
-    Zap, TrendingUp, Package, Cloud, ShieldCheck, BarChart3, Rocket, Users, Download
-  };
+  const eshopPromoSlides: PromoSlide[] = KEY_PRODUCT_PROMOS.map((promo) => {
+    const product = PRODUCTS.find((p) => p.id === promo.productId);
+    return {
+      id: promo.id,
+      title: promo.title,
+      subtitle: promo.subtitle,
+      image: (product && product.image) || promo.image || IMG_FALLBACK,
+      tag: promo.tag || '在线商城促销',
+      link: promo.cta.href,
+      linkLabel: '前往在线商城对应商品'
+    };
+  });
 
-  const currentRecommendations = (ROLE_RECOMMENDATIONS && ROLE_RECOMMENDATIONS[identity]) 
-    || (ROLE_RECOMMENDATIONS && ROLE_RECOMMENDATIONS[UserRole.VISITOR])
-    || { title: '为您推荐', items: [] };
+  const marketingTotal = marketingSlides.length;
+  const eshopPromoTotal = eshopPromoSlides.length;
+
+  React.useEffect(() => {
+    if (!marketingTotal) return;
+    const timer = setInterval(() => {
+      setMarketingIndex((prev) => (prev + 1) % marketingTotal);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [marketingTotal]);
+
+  React.useEffect(() => {
+    if (!eshopPromoTotal) return;
+    const timer = setInterval(() => {
+      setEshopPromoIndex((prev) => (prev + 1) % eshopPromoTotal);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [eshopPromoTotal]);
+
+  const marketingCurrent = marketingSlides.length
+    ? marketingSlides[marketingIndex % marketingSlides.length]
+    : null;
+  const eshopPromoCurrent = eshopPromoSlides.length
+    ? eshopPromoSlides[eshopPromoIndex % eshopPromoSlides.length]
+    : null;
+
+  const isCampaignView = promoView === 'campaign';
+  const activePromo = isCampaignView ? marketingCurrent : eshopPromoCurrent;
 
   const getHeroPrimaryLink = () => {
     if (identity === UserRole.DISTRIBUTOR || identity === UserRole.PARTNER_SI) {
@@ -188,29 +244,8 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     return '/solutions#industry-entry';
   };
 
-  const getRecommendationLink = (index: number) => {
-    if (identity === UserRole.DISTRIBUTOR || identity === UserRole.PARTNER_SI) {
-      return index === 0 ? '/partner?tab=leads' : '/partner?tab=materials';
-    }
-    if (identity === UserRole.NB) {
-      if (index === 0) return '/eshop?category=RENTAL';
-      if (index === 1) return '/service/repair';
-    }
-    if (identity === UserRole.CUSTOMER) {
-      if (index === 0) return '/solutions#industry-solutions';
-      if (index === 1) return '/service#device-warranty';
-    }
-    if (identity === UserRole.VISITOR) {
-      if (index === 0) return '/solutions#industry-entry';
-      if (index === 1) return '/eshop#products-grid';
-    }
-    return '/solutions#industry-entry';
-  };
-
-  const getMemberPackLink = () => '/eshop#member-packages';
-
   // 最终防御：如果核心数据缺失，渲染基础框架而非白屏
-  if (!banner || !currentRecommendations) {
+  if (!banner) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -229,7 +264,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       {/* IM02: 差异化新品/停售通知弹窗 */}
       {showPopup && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-300 px-6">
-          <div className="bg-white rounded-[40px] shadow-2xl max-w-lg w-full overflow-hidden relative group">
+          <div className="bg-white rounded-[40px] shadow-2xl max-w-4xl w-full overflow-hidden relative group">
             <button 
               onClick={closePopup}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition-colors z-10"
@@ -251,7 +286,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
               </div>
             </div>
             <div className="p-8">
-              <p className="text-gray-600 leading-relaxed mb-8">
+              <p className="text-gray-600 leading-relaxed mb-8 text-center max-w-2xl mx-auto">
                 {currentNotif?.content || '理光最新数字化办公方案已上线，诚邀您体验更加高效的工作流程。'}
               </p>
               <Link 
@@ -269,184 +304,165 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       {currentNotif && (
         <div
           className={`bg-gray-50 overflow-hidden transition-all duration-500 ${
-            notifVisible ? 'border-y border-gray-100 py-2 opacity-100 translate-y-0' : 'border-y border-transparent py-0 opacity-0 -translate-y-2'
+            notifVisible ? 'border-y border-gray-100 py-3 opacity-100 translate-y-0' : 'border-y border-transparent py-0 opacity-0 -translate-y-2'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 flex items-center justify-center gap-4 text-[11px] font-medium tracking-tight">
-            <span className={`px-2 py-0.5 rounded text-white ${currentNotif.type === 'NEW' ? (interest === 'OS' ? 'bg-blue-600' : 'bg-red-600') : 'bg-orange-500'}`}>
+          <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-4 text-xs font-medium tracking-tight">
+            <span className={`px-3 py-0.5 rounded-full text-white ${currentNotif.type === 'NEW' ? (interest === 'OS' ? 'bg-blue-600' : 'bg-red-600') : 'bg-orange-500'}`}>
               {currentNotif.type === 'NEW' ? '新品' : '公告'}
             </span>
-            <span className="text-gray-600">{currentNotif.title}: {currentNotif.content}</span>
-            <Link to={currentNotif.link || '/solutions#industry-entry'} className={`hover:underline flex items-center gap-1 ${interest === 'OS' ? 'text-blue-600' : 'text-red-600'}`}>
+            <span className="text-gray-600 text-center">
+              {currentNotif.title}: {currentNotif.content}
+            </span>
+            <Link
+              to={currentNotif.link || '/solutions#industry-entry'}
+              className={`hover:underline flex items-center gap-1 ${interest === 'OS' ? 'text-blue-600' : 'text-red-600'}`}
+            >
               查看详情 <ArrowRight size={10} />
             </Link>
           </div>
         </div>
       )}
 
-      {/* 差异化头图展示 */}
-      <div className="relative h-[500px] md:h-[650px] rounded-[40px] overflow-hidden shadow-2xl group mx-4 md:mx-0">
-        <img 
-          src={banner.image} 
-          alt={banner.title} 
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-          onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { 
-            const target = e.target as HTMLImageElement;
-            if (target.src !== IMG_FALLBACK) target.src = IMG_FALLBACK;
-          }}
-        />
-        <div
-          className={`absolute inset-0 bg-gradient-to-r ${
-            interest === 'OS'
-              ? 'from-sky-950/85 via-sky-900/40 to-transparent'
-              : 'from-black/80 via-black/20 to-transparent'
-          }`}
-        ></div>
-        
-        <div className="relative h-full flex flex-col justify-center px-12 md:px-24 max-w-5xl text-white">
-          {/* 简约非卡片式模式切换 */}
-          <div className="flex items-center gap-8 mb-12">
-            <button
-              onClick={() => handleInterestSelect('OP')}
-              className={`text-sm font-black tracking-widest transition-all relative py-2 ${
-                interest === 'OP' ? 'text-white' : 'text-white/40 hover:text-white/70'
-              }`}
-            >
-              OP 办公打印
-              {interest === 'OP' && <div className="absolute bottom-0 left-0 w-full h-1 bg-red-600 animate-scale-x" />}
-            </button>
-            <div className="w-[1px] h-4 bg-white/20" />
-            <button
-              onClick={() => handleInterestSelect('OS')}
-              className={`text-sm font-black tracking-widest transition-all relative py-2 ${
-                interest === 'OS' ? 'text-white' : 'text-white/40 hover:text-white/70'
-              }`}
-            >
-              OS 数字化服务
-              {interest === 'OS' && <div className="absolute bottom-0 left-0 w-full h-1 bg-blue-500 animate-scale-x" />}
-            </button>
-          </div>
+      {activePromo && (
+        <section>
+          <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden">
+            <div className="relative aspect-[16/9] bg-gray-900 cursor-pointer" onClick={() => navigate(activePromo.link)}>
+              <img
+                src={activePromo.image || IMG_FALLBACK}
+                alt={activePromo.title}
+                className="absolute inset-0 w-full h-full object-cover opacity-70"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
 
-          <span className={`inline-block px-4 py-1.5 backdrop-blur-md text-[10px] font-black uppercase tracking-[0.2em] mb-8 self-start rounded-full text-white ${interest === 'OS' ? 'bg-blue-600/90' : 'bg-red-600/90'}`}>
-            {banner.tag}
-          </span>
-          <h1 className="text-6xl md:text-8xl font-black mb-8 leading-[1.1] tracking-tighter animate-slide-up">
-            {banner.title}
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-300 mb-12 leading-relaxed font-light max-w-2xl animate-slide-up delay-100">
-            {banner.subtitle}
-          </p>
-          <div className="flex gap-6 animate-slide-up delay-200">
-            <Link 
-              to={getHeroPrimaryLink()}
-              className={`px-10 py-5 rounded-full font-bold transition-all flex items-center gap-3 shadow-2xl hover:-translate-y-1 active:translate-y-0 ${
-                interest === 'OS' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-white text-black hover:bg-red-600 hover:text-white'
-              }`}
-            >
-              {identity === UserRole.DISTRIBUTOR || identity === UserRole.PARTNER_SI ? '竞标物料' : '立即探索'} <ArrowRight size={20} />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* 个性化推广区域 (P1) */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-1 h-6 bg-red-600 rounded-full"></span> {currentRecommendations.title}
-              {interest && (
-                <span className="text-xs font-normal text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full ml-2">
-                  当前偏好: {interest === 'OP' ? '办公打印' : '数字化服务'}
-                </span>
-              )}
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {currentRecommendations.items.map((item, index) => {
-              const RecIcon = recommendationIconMap[item.icon] || Sparkles;
-              const recLink = getRecommendationLink(index);
-              return (
-                <div 
-                  key={index}
-                  onClick={() => navigate(recLink)}
-                  className={`rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group transition-all hover:-translate-y-1 cursor-pointer ${
-                    index === 0 
-                      ? (interest === 'OS' ? 'bg-gradient-to-br from-blue-600 to-blue-700' : 'bg-gradient-to-br from-red-600 to-red-700')
-                      : 'bg-gray-900'
+              <div className="absolute left-10 top-6 flex items-center gap-6 text-xs md:text-sm font-black tracking-[0.18em]">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPromoView('campaign');
+                  }}
+                  className={`relative pb-1 transition-colors ${
+                    isCampaignView ? 'text-white' : 'text-gray-400 hover:text-gray-100'
                   }`}
                 >
-                  <div className="relative z-10">
-                    <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                    <p className={`${index === 0 ? 'text-white/80' : 'text-gray-400'} text-sm mb-4`}>{item.desc}</p>
-                    <Link to={recLink} className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors ${
-                      index === 0 ? 'bg-white text-gray-900 hover:bg-gray-100' : 'bg-red-600 text-white hover:bg-red-700'
-                    }`}>
-                      立即了解 <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                  {RecIcon && <RecIcon className={`absolute -right-4 -bottom-4 w-32 h-32 transition-transform duration-500 group-hover:rotate-12 ${
-                    index === 0 ? 'text-white/10' : 'text-white/5'
-                  }`} />}
-                </div>
-              );
-            })}
+                  营销活动
+                  {isCampaignView && (
+                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-red-500" />
+                  )}
+                </button>
+                <div className="w-px h-3 bg-white/30" />
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPromoView('eshop');
+                  }}
+                  className={`relative pb-1 transition-colors ${
+                    !isCampaignView ? 'text-white' : 'text-gray-400 hover:text-gray-100'
+                  }`}
+                >
+                  在线商城促销
+                  {!isCampaignView && (
+                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-500" />
+                  )}
+                </button>
+              </div>
 
-            <Link to="/eshop?category=OP#products-grid" className="bg-white border-2 border-gray-50 rounded-2xl p-6 hover:border-red-100 transition-all flex items-center justify-between group">
-              <div>
-                <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors">OP 硬件分类</h4>
-                <p className="text-xs text-gray-400">复合机、打印机及生产型设备</p>
+              <div className="absolute left-12 top-1/2 -translate-y-1/2 space-y-6 text-white max-w-2xl">
+                <span
+                  className={`inline-block px-4 py-1.5 backdrop-blur-md text-[10px] font-black tracking-[0.2em] mb-1 rounded-full text-white ${
+                    isCampaignView ? 'bg-red-600/90' : 'bg-purple-600/90'
+                  }`}
+                >
+                  {isCampaignView ? '营销活动' : '在线商城促销'}
+                </span>
+                <h2 className="text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tighter text-white drop-shadow">
+                  {activePromo.title}
+                </h2>
+                <p
+                  className={`text-lg md:text-xl leading-relaxed font-light max-w-xl line-clamp-2 ${
+                    isCampaignView ? 'text-white/80' : 'text-gray-100/90'
+                  }`}
+                >
+                  {activePromo.subtitle || activePromo.title}
+                </p>
               </div>
-              <div className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-red-50 group-hover:text-red-600 transition-all">
-                <ArrowRight size={18} />
-              </div>
-            </Link>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isCampaignView) {
+                    setMarketingIndex((prev) =>
+                      marketingSlides.length
+                        ? (prev - 1 + marketingSlides.length) % marketingSlides.length
+                        : 0
+                    );
+                  } else {
+                    setEshopPromoIndex((prev) =>
+                      eshopPromoSlides.length
+                        ? (prev - 1 + eshopPromoSlides.length) % eshopPromoSlides.length
+                        : 0
+                    );
+                  }
+                }}
+                className="absolute left-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/60 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-amber-500 hover:border-amber-400 hover:text-white shadow-lg transition-colors text-sm"
+              >
+                ‹
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isCampaignView) {
+                    setMarketingIndex((prev) =>
+                      marketingSlides.length
+                        ? (prev + 1) % marketingSlides.length
+                        : 0
+                    );
+                  } else {
+                    setEshopPromoIndex((prev) =>
+                      eshopPromoSlides.length
+                        ? (prev + 1) % eshopPromoSlides.length
+                        : 0
+                    );
+                  }
+                }}
+                className="absolute right-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/60 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white hover:bg-amber-500 hover:border-amber-400 hover:text-white shadow-lg transition-colors text-sm"
+              >
+                ›
+              </button>
+            </div>
 
-            <Link to="/eshop?category=OS#products-grid" className="bg-white border-2 border-gray-50 rounded-2xl p-6 hover:border-red-100 transition-all flex items-center justify-between group">
-              <div>
-                <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors">OS 产品分类</h4>
-                <p className="text-xs text-gray-400">软件系统、云服务与数字化方案</p>
+            <div className="px-6 py-4 flex items-center justify-between">
+              <div className="flex gap-1">
+                {(isCampaignView ? marketingSlides : eshopPromoSlides).map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    onClick={() => {
+                      if (isCampaignView) {
+                        setMarketingIndex(idx);
+                      } else {
+                        setEshopPromoIndex(idx);
+                      }
+                    }}
+                    className={`w-2 h-2 rounded-full ${
+                      idx === (isCampaignView ? marketingIndex : eshopPromoIndex)
+                        ? isCampaignView
+                          ? 'bg-red-600'
+                          : 'bg-purple-600'
+                        : 'bg-gray-200'
+                    }`}
+                  />
+                ))}
               </div>
-              <div className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-red-50 group-hover:text-red-600 transition-all">
-                <ArrowRight size={18} />
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* 最新动态 (P1) */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">
-              {identity === UserRole.VISITOR ? '品牌与大促' : '商城专属优惠'}
-            </h2>
-            <Link to="/home/news" className={`text-sm font-bold hover:underline ${interest === 'OS' ? 'text-blue-600' : 'text-red-600'}`}>更多</Link>
-          </div>
-          <div className={`border rounded-2xl p-6 relative overflow-hidden transition-all ${
-            identity === UserRole.VISITOR 
-              ? 'bg-orange-50 border-orange-100 ring-2 ring-orange-200' 
-              : 'bg-gray-50 border-gray-100'
-          }`}>
-            <div className="relative z-10">
-              <span className={`text-[10px] font-bold uppercase tracking-widest ${identity === UserRole.VISITOR ? 'text-orange-600' : 'text-gray-500'}`}>
-                {identity === UserRole.VISITOR ? '限时大促' : '会员专享'}
-              </span>
-              <h3 className="font-black text-gray-900 mt-2 mb-1">
-                {identity === UserRole.VISITOR ? '理光开年大促：办公设备 0 元起租' : '您的专属采购包已就绪'}
-              </h3>
-              <p className="text-xs text-gray-600 mb-4">
-                {identity === UserRole.VISITOR ? '新用户申请即享 30 天免费试用及专业上门安装' : '基于您的历史订单，我们为您推荐了以下耗材包'}
-              </p>
-              <Link to={getMemberPackLink()} className={`text-xs font-bold text-white px-4 py-2 rounded-lg inline-block transition-colors ${
-                identity === UserRole.VISITOR ? 'bg-orange-600 hover:bg-orange-700' : (interest === 'OS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-red-600 hover:bg-red-700')
-              }`}>
-                {identity === UserRole.VISITOR ? '立即抢购' : '进入专区'}
+              <Link
+                to={activePromo.link}
+                className="text-[11px] font-bold text-ricoh-red flex items-center gap-1"
+              >
+                {activePromo.linkLabel}
+                <ArrowRight size={14} />
               </Link>
             </div>
-            <ShoppingCart className={`absolute -right-4 -bottom-4 w-24 h-24 -rotate-12 ${identity === UserRole.VISITOR ? 'text-orange-600/10' : 'text-gray-400/10'}`} />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 快捷功能导航 */}
       <section>

@@ -9,12 +9,18 @@ interface RoleSwitcherProps {
 const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ currentRole, onChange }) => {
   const labels: Record<string, string> = {
     [UserRole.VISITOR]: '访客',
-    [UserRole.NB]: '新客户',
-    [UserRole.CUSTOMER]: '已签约客户',
-    [UserRole.DISTRIBUTOR]: '经销商/代理商',
-    [UserRole.PARTNER_SI]: '合作伙伴'
+    [UserRole.DISTRIBUTOR]: '一级经销商',
+    [UserRole.NB]: '二级经销商',
+    [UserRole.PARTNER_SI]: '系统集成商',
+    [UserRole.CUSTOMER]: '大客户'
   };
-  const roles: UserRole[] = [UserRole.VISITOR, UserRole.NB, UserRole.CUSTOMER, UserRole.DISTRIBUTOR, UserRole.PARTNER_SI];
+  const roles: UserRole[] = [
+    UserRole.VISITOR,
+    UserRole.DISTRIBUTOR,
+    UserRole.NB,
+    UserRole.PARTNER_SI,
+    UserRole.CUSTOMER
+  ];
 
   return (
     <div className="fixed bottom-6 left-6 z-50 bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow-md border border-gray-200 text-xs flex flex-col gap-2">

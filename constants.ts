@@ -1,4 +1,4 @@
-import { Product, NewsItem, Activity, Course, Dealer, UserRole, DeviceAlert, PartnerLead, ServiceTicket } from './types';
+import { Product, NewsItem, Activity, Course, Dealer, UserRole, DeviceAlert, PartnerLead, ServiceTicket, MarketingCampaign, ProductPromo } from './types';
 
 export const IMG_FALLBACK = 'https://www.ricoh.com.cn/images/common/logo.png';
 
@@ -102,6 +102,108 @@ export const PENDING_ACTIVITIES = [
   { id: 'P_ACT_02', title: '苏州工业园技术交流沙龙', status: '已通过', date: '2026-01-05' }
 ];
 
+export const MARKETING_CAMPAIGNS: MarketingCampaign[] = [
+  {
+    id: 'MK01',
+    title: '开年焕新办公季 · 办公设备限时促销',
+    subtitle: '以更低预算，升级一整年办公体验',
+    image: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop',
+    tag: '品牌大促',
+    period: '2026.01.01 - 2026.02.29',
+    startDate: '2026-01-01',
+    endDate: '2026-02-29',
+    audience: '准备在年初统一升级办公环境的企业客户',
+    channel: '线上选购 + 渠道伙伴协同',
+    description: '面向准备在年初统一升级办公环境的企业客户，本次焕新季活动集中了打印设备、文印管理软件与基础服务的多重优惠。活动期间，可享设备价格直降、租赁首月减免以及免费上门安装调试等权益，并支持线上下单、线下交付联动，让“换一批设备”变成一项可控的年度营销动作。',
+    relatedProductsLink: { label: '查看本次焕新季相关产品', href: '/eshop#member-packages' },
+    relatedArticlesLink: { label: '查看其他市场活动', href: '/home/news#market-activities' },
+    relatedResourcesLink: { label: '在客户百科中查看更多活动资料', href: '/customer-wiki/guides#user-guides' },
+    cta: { label: '立即参与开年焕新季活动', href: '/contact/activity-registration?campaign=MK01' }
+  },
+  {
+    id: 'MK02',
+    title: '零门槛体验月 · 复合机租赁与云打印联动优惠',
+    subtitle: '支持短期试用与以租代购，降低数字化尝试门槛',
+    image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop',
+    tag: '体验活动',
+    period: '全年滚动',
+    startDate: '2026-01-01',
+    endDate: '2026-12-31',
+    audience: '正在评估新一代复合机与云打印方案的企业',
+    channel: '租赁试用 + 线上咨询',
+    description: '为正在评估新一代智能复合机与云打印方案的企业提供“先体验、再决策”的营销活动。客户可按部门或楼层申请短期租赁与云服务试用，在真实业务环境中验证打印体验、移动办公与成本管控效果。活动期内，签约正式租赁或采购方案的客户，可获免安装费、折抵部分试用费用等额外优惠。',
+    relatedProductsLink: { label: '前往查看可体验的机型与套餐', href: '/eshop?category=RENTAL#products-grid' },
+    relatedArticlesLink: { label: '查看理光设备使用 TIPS 列表', href: '/customer-wiki/guides#user-guides' },
+    relatedResourcesLink: { label: '下载体验项目推进参考资料', href: '/customer-wiki/guides#user-guides' },
+    cta: { label: '提交产品试用/租赁咨询申请', href: '/contact/product?campaign=MK02' }
+  },
+  {
+    id: 'MK03',
+    title: '绿色办公行动 · 耗材回收与低碳换新计划',
+    subtitle: '用营销活动把环保行动与设备升级结合起来',
+    image: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop',
+    tag: 'ESG 活动',
+    period: '2026 年上半年示意',
+    startDate: '2026-01-01',
+    endDate: '2026-06-30',
+    audience: '关注 ESG 与绿色办公的企业客户',
+    channel: '回收计划 + 新机采购联动',
+    description: '通过“旧机回收 + 新机优惠 + 耗材回收积分”等组合形式，把企业 ESG 目标与办公设备升级结合起来。参与绿色办公行动的客户，可将存量老旧设备与耗材统一回收，并按回收量获得新设备采购折扣或服务时长延展。活动配套标准化宣传物料与内部沟通模板，方便企业在内部发起“绿色办公月”等主题活动。',
+    relatedProductsLink: { label: '前往查看支持回收与换新的机型', href: '/eshop?category=OP#products-grid' },
+    relatedArticlesLink: { label: '阅读更多绿色办公与 ESG 实践案例', href: '/home/news#market-activities' },
+    relatedResourcesLink: { label: '在客户百科中查看绿色办公宣传物料', href: '/customer-wiki/guides#user-guides' },
+    cta: { label: '了解如何参与绿色办公行动', href: '#join' }
+  }
+];
+
+export const KEY_PRODUCT_PROMOS: ProductPromo[] = [
+  {
+    id: 'KP01',
+    productId: 'FES01_2',
+    title: 'IM C3000 高速彩色复合机 · 部门级主力机型推荐',
+    subtitle: '30 页/分钟彩色输出，适合成长型团队的一台主力机',
+    image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?q=80&w=1200&auto=format&fit=crop',
+    tag: '重点产品',
+    startDate: '2026-01-01',
+    endDate: '2026-03-31',
+    description: 'IM C3000 兼顾输出速度、彩色质量与扩展能力，可覆盖大部分中小企业与部门级文印需求。本次重点产品促销结合了设备直购优惠与指定耗材包折扣，适合正处于业务扩张期、又希望控制一次性投入的团队。',
+    relatedProductsLink: { label: '前往商城查看 IM C3000 详细配置', href: '/eshop?highlight=FES01_2#products-grid' },
+    relatedArticlesLink: { label: '阅读 IM C3000 选型与部署建议', href: '/customer-wiki/selection' },
+    relatedResourcesLink: { label: '下载 IM C3000 产品彩页与规格书', href: '/customer-wiki/guides' },
+    cta: { label: '立即在商城购买 IM C3000', href: '/eshop?highlight=FES01_2#products-grid' }
+  },
+  {
+    id: 'KP02',
+    productId: 'FES01_8',
+    title: '原装 IM C 系列墨粉 · 稳定输出的成本选择',
+    subtitle: '针对高频打印场景的官方耗材方案',
+    image: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=1200&auto=format&fit=crop',
+    tag: '耗材促销',
+    startDate: '2026-01-15',
+    endDate: '2026-04-30',
+    description: '针对已经部署 IM C 系列设备的存量客户，本次重点产品促销为原装墨粉提供阶梯折扣与年度打包采购建议，帮助企业在保障输出质量的前提下降低单页成本。适合有稳定印量、希望简化补货流程的客户。',
+    relatedProductsLink: { label: '前往商城查看原装墨粉型号与价格', href: '/eshop?category=CONSUMABLE#products-grid' },
+    relatedArticlesLink: { label: '了解如何规划年度耗材采购', href: '/customer-wiki/selection' },
+    relatedResourcesLink: { label: '下载耗材兼容性与使用指引', href: '/customer-wiki/guides' },
+    cta: { label: '立即下单购买原装墨粉', href: '/eshop?category=CONSUMABLE#products-grid' }
+  },
+  {
+    id: 'KP03',
+    productId: 'FES01_9',
+    title: '云打印管理订阅 · 小步快跑的数字化起点',
+    subtitle: '按月订阅的轻量云服务，先管好打印再扩展',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop',
+    tag: '软件订阅',
+    startDate: '2026-02-01',
+    endDate: '2026-05-31',
+    description: '理光云打印管理订阅适合已经部署多台设备、希望统一管理权限与审计的企业。本次重点产品促销为前几个月订阅费用提供优惠，并附带基础实施指导，帮助企业以较低门槛尝试云服务，为后续更大范围的数字化改造打基础。',
+    relatedProductsLink: { label: '查看云打印管理订阅方案', href: '/eshop?category=SOFTWARE#products-grid' },
+    relatedArticlesLink: { label: '阅读云打印落地最佳实践', href: '/home/news' },
+    relatedResourcesLink: { label: '下载云打印管理方案资料', href: '/customer-wiki/guides' },
+    cta: { label: '前往订阅云打印管理服务', href: '/eshop?category=SOFTWARE#products-grid' }
+  }
+];
+
 export const DEALERS_DATA: Dealer[] = [
   {
     id: 'D001',
@@ -156,7 +258,7 @@ export const PRODUCT_NOTIFICATIONS = [
     type: 'NEW',
     title: '理光 IM C3000 系列',
     content: '新一代智能彩色复合机现已开启预订，点击了解数字化办公新标准。',
-    link: '/eshop',
+    link: '/eshop?highlight=FES01_2#products-grid',
     date: '2026-01-08'
   },
   {
@@ -164,7 +266,7 @@ export const PRODUCT_NOTIFICATIONS = [
     type: 'EOL',
     title: '理光 MP C2011 停产公告',
     content: '经典机型 MP C2011 将于本月底停止供应，建议升级至 IM C2000 系列。',
-    link: '/solutions',
+    link: '/home/news',
     date: '2026-01-05'
   }
 ];
@@ -285,6 +387,61 @@ export const QUICK_LINKS = {
   ]
 };
 
+export interface CatalogueProduct {
+  id: string;
+  name: string;
+  subtitle: string;
+  isNew?: boolean;
+  image: string;
+  functions: string[];
+  bullets: string[];
+}
+
+export const BW_MFP_PRODUCTS: CatalogueProduct[] = [
+  {
+    id: 'M2510',
+    name: 'M 2510',
+    subtitle: 'A3黑白数码复合机',
+    isNew: true,
+    image: '/products/image.png',
+    functions: ['复印', '打印', '扫描', '传真（选购）'],
+    bullets: [
+      '复印 打印 扫描 传真（选购）',
+      '复印速度：黑白，双面同速 25页/分钟（A4/LEF）',
+      '10.1英寸智能操作面板，支持多点触控与简体中文界面',
+      '支持理光数创空间站系统，轻松获取最新功能和办公应用'
+    ]
+  },
+  {
+    id: 'M2310N',
+    name: 'M 2310N',
+    subtitle: 'A3黑白数码复合机',
+    isNew: true,
+    image: '/products/image.png',
+    functions: ['复印', '打印', '扫描', '传真（选购）'],
+    bullets: [
+      '复印 打印 扫描 传真（选购）',
+      '复印速度：黑白，双面同速 23页/分钟（A4/LEF）',
+      '标配网络打印与扫描功能，便于多台终端共享',
+      '机身紧凑，适合小型办公环境与分支机构'
+    ]
+  },
+  {
+    id: 'M2810N',
+    name: 'M 2810N',
+    subtitle: 'A3黑白数码复合机',
+    isNew: true,
+    image: '/products/image.png',
+    functions: ['复印', '打印', '扫描', '传真（选购）'],
+    bullets: [
+      '复印 打印 扫描 传真（选购）',
+      '复印速度：黑白，双面同速 28页/分钟（A4/LEF）',
+      '支持自动双面与多纸盒配置，提升纸张利用率',
+      '适合需要更高效率的部门级与科室级场景'
+    ]
+  }
+];
+
 export const PRODUCTS: Product[] = [
   {
     id: 'FES01_2',
@@ -294,6 +451,8 @@ export const PRODUCTS: Product[] = [
     image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?q=80&w=1200&auto=format&fit=crop',
     description: '30页/分钟高速输出，内置排纸器支持，适合中大型团队。',
     tags: ['高速', '彩色', 'A3'],
+    sales: 520,
+    listedAt: '2025-01-10',
     specs: { '速度': '30ppm', '核心': '打印/复印/扫描/传真' }
   },
   {
@@ -304,6 +463,8 @@ export const PRODUCTS: Product[] = [
     image: 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800',
     description: '理光原装彩色墨粉，确保色彩还原与机器寿命。',
     tags: ['原装', '耗材', '彩色'],
+    sales: 380,
+    listedAt: '2025-02-02',
     specs: { '印量': '10500页', '适用机型': 'IM C2000/C2500' }
   },
   {
@@ -311,7 +472,7 @@ export const PRODUCTS: Product[] = [
     name: '理光云打印管理订阅',
     category: 'SOFTWARE',
     price: 399,
-    image: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?w=800',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop',
     description: '基于云的打印审计与配额管理平台，支持多分支机构统一策略下发。',
     tags: ['OS', '云服务', '即将上架'],
     status: 'COMING_SOON',
@@ -325,6 +486,8 @@ export const PRODUCTS: Product[] = [
     image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800',
     description: '包含 IM C3000 一台，每月包含 3000 张黑白 + 300 张彩色。',
     tags: ['租赁', '最受欢迎', '全包'],
+    sales: 210,
+    listedAt: '2025-01-20',
     specs: { '月租': '¥399', '起租期': '24个月', '包含维护': '是' }
   },
   {
@@ -335,7 +498,117 @@ export const PRODUCTS: Product[] = [
     image: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=800',
     description: '极高性价比，适合初创团队，包含基本维护服务。',
     tags: ['租赁', '低成本', '翻新机'],
+    sales: 140,
+    listedAt: '2025-03-01',
     specs: { '月租': '¥299', '起租期': '24个月', '包含维护': '是' }
+  },
+  {
+    id: 'PRN01',
+    name: 'P C375 A4彩色打印机',
+    category: 'PRINTER',
+    price: 6880,
+    image: 'https://images.unsplash.com/photo-1583224865145-116b040f86f0?q=80&w=1200&auto=format&fit=crop',
+    description: '紧凑型 A4 彩色打印机，适合中小型办公室日常彩色输出。',
+    tags: ['彩色打印机', 'A4', '紧凑机身'],
+    status: 'ACTIVE',
+    sales: 460,
+    listedAt: '2024-12-20',
+    specs: {
+      '主要功能': '打印',
+      '打印速度': '黑白/彩色 32 页/分钟（A4）',
+      '网络': '支持 2.4GHz/5GHz 双频无线网络',
+      '特点': '小巧机身设计，便于桌面摆放'
+    }
+  },
+  {
+    id: 'PRN02',
+    name: 'M C320FW A4彩色多功能打印机',
+    category: 'PRINTER',
+    price: 7980,
+    image: 'https://images.unsplash.com/photo-1585257007596-1a6bb258c4e1?q=80&w=1200&auto=format&fit=crop',
+    description: '集打印、复印、扫描、传真于一体的 A4 彩色多功能设备。',
+    tags: ['彩色打印机', '多功能', 'A4'],
+    status: 'ACTIVE',
+    sales: 580,
+    listedAt: '2025-01-05',
+    specs: {
+      '主要功能': '打印/复印/扫描/传真',
+      '打印速度': '黑白/彩色 32 页/分钟（A4）',
+      '操作面板': '4.3 英寸全彩触摸屏',
+      '特点': '适合空间有限的小型团队'
+    }
+  },
+  {
+    id: 'PRN03',
+    name: 'IM C320F A4彩色多功能打印机',
+    category: 'PRINTER',
+    price: 8680,
+    image: 'https://images.unsplash.com/photo-1505740106531-4243f3831c78?q=80&w=1200&auto=format&fit=crop',
+    description: '拥有更大尺寸智能面板的 A4 彩色多功能打印机。',
+    tags: ['彩色打印机', '多功能', '智能面板'],
+    status: 'ACTIVE',
+    sales: 430,
+    listedAt: '2025-02-18',
+    specs: {
+      '主要功能': '打印/复印/扫描/传真',
+      '打印速度': '黑白/彩色 32 页/分钟（A4）',
+      '操作面板': '7 英寸智能全彩触摸屏',
+      '特点': '支持多种移动打印方式'
+    }
+  },
+  {
+    id: 'PRN04',
+    name: 'IP C8500 A3彩色打印机',
+    category: 'PRINTER',
+    price: 15680,
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop',
+    description: '面向高印量场景的 A3 彩色打印机，兼顾速度与耐久。',
+    tags: ['彩色打印机', 'A3', '高耐久'],
+    status: 'ACTIVE',
+    sales: 310,
+    listedAt: '2025-03-10',
+    specs: {
+      '主要功能': '打印',
+      '打印速度': '黑白/彩色 45 页/分钟（A4）',
+      '操作面板': '7 英寸智能全彩触摸屏',
+      '特点': '整机寿命高、适合高印量办公环境'
+    }
+  },
+  {
+    id: 'PRN05',
+    name: 'M C250FWB A4彩色多功能打印机',
+    category: 'PRINTER',
+    price: 6280,
+    image: 'https://images.unsplash.com/photo-1519222970733-f546218fa6d1?q=80&w=1200&auto=format&fit=crop',
+    description: '入门级 A4 彩色多功能机，满足日常打印复印扫描需求。',
+    tags: ['彩色打印机', '多功能', '无线网络'],
+    status: 'ACTIVE',
+    sales: 260,
+    listedAt: '2025-02-28',
+    specs: {
+      '主要功能': '打印/复印/扫描/传真',
+      '打印速度': '黑白/彩色 25 页/分钟（A4）',
+      '双面功能': '支持自动双面打印/复印/扫描',
+      '网络': '支持 2.4GHz/5GHz 双频无线网络'
+    }
+  },
+  {
+    id: 'PRN06',
+    name: 'P C300W A4彩色打印机',
+    category: 'PRINTER',
+    price: 4980,
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop',
+    description: '小型办公环境常用的 A4 彩色打印机，支持双面和无线。',
+    tags: ['彩色打印机', 'A4', '无线'],
+    status: 'ACTIVE',
+    sales: 190,
+    listedAt: '2025-03-20',
+    specs: {
+      '主要功能': '打印',
+      '打印速度': '黑白/彩色 25 页/分钟（A4）',
+      '双面功能': '支持自动双面打印',
+      '网络': '支持 2.4GHz/5GHz 双频无线网络'
+    }
   }
 ];
 
@@ -453,28 +726,111 @@ export const ROLE_RECOMMENDATIONS = {
 
 export const SOLUTIONS_DATA = [
   {
+    id: 'manufacturing',
     title: '智慧制造数字化转型',
     category: '制造',
     image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1200&auto=format&fit=crop',
-    description: '通过理光数字化工厂方案，实现生产流程可视化与文档自动化。'
+    description: '通过理光数字化工厂方案，实现生产流程可视化与文档自动化。',
+    opFocus: ['高速打印', '高稳定性', '信息隐私', '智能运维'],
+    osFocus: ['文件管理', '集中监控与运维', '流程数字化', '数据分析'],
+    intro: '面向制造业工厂、研发中心与多工厂集团客户，理光结合 OP 设备与 OS 软件，为生产现场、质检实验室与后台职能部门提供一体化的文档与信息流转方案。'
   },
   {
+    id: 'general-office',
     title: '智慧办公协同方案',
     category: '通用',
     image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop',
-    description: '集成云打印、安全扫描与空间管理，打造高效混合办公体验。'
+    description: '集成云打印、安全扫描与空间管理，打造高效混合办公体验。',
+    opFocus: ['高速打印', '低能耗', '高性价比/低 TCO'],
+    osFocus: ['文件管理', '协作', '安全与权限', '流程数字化'],
+    intro: '适用于大中型企业总部与分支机构，覆盖日常办公打印、合同归档、会议资料输出以及远程/混合办公场景。'
   },
   {
+    id: 'finance',
     title: '金融合规影像方案',
     category: '金融',
     image: 'https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?q=80&w=1200&auto=format&fit=crop',
-    description: '针对金融行业严格的合规性要求，提供安全的影像采集与存储方案。'
+    description: '针对金融行业严格的合规性要求，提供安全的影像采集与存储方案。',
+    opFocus: ['信息隐私', '高稳定性', '低能耗'],
+    osFocus: ['文件管理', '安全与权限', '数据分析'],
+    intro: '覆盖银行网点、运营中心、保险营业厅等场景，满足影像留痕、审计追踪与合规保存要求。'
   },
   {
+    id: 'education',
     title: '教育智慧校园打印',
     category: '教育',
     image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1200&auto=format&fit=crop',
-    description: '为学校提供自助打印、正版软件授权管理与移动教学支撑。'
+    description: '为学校提供自助打印、正版软件授权管理与移动教学支撑。',
+    opFocus: ['高速打印', '低能耗', '高性价比/低 TCO'],
+    osFocus: ['文件管理', '集中监控与运维', '协作'],
+    intro: '服务于高校、中小学及培训机构，覆盖教师备课、学生自助打印、考试与教务管理等多种应用场景。'
+  }
+];
+
+export interface ManagedPrintSolution {
+  id: string;
+  name: string;
+  type: string;
+  description: string;
+  image?: string;
+  detailUrl?: string;
+  industries?: string[];
+}
+
+export const MANAGED_PRINT_SOLUTIONS: ManagedPrintSolution[] = [
+  {
+    id: 'streamline-nx-device',
+    name: 'RICOH Streamline NX 设备管理方案',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/RICOH-streamline-NX-V3-device-management-solution',
+    industries: ['制造业', '金融', '教育', '通用行业']
+  },
+  {
+    id: 'streamline-nx-security',
+    name: 'RICOH Streamline NX 安全打印方案',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/RICOH-streamline-NX-V3-secure-printing-solutionon',
+    industries: ['金融', '通用行业']
+  },
+  {
+    id: 'ez-charger-suite',
+    name: 'RICOH EZ Charger Suite 无服务器打印管控方案',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/RICOH-streamline-NX-V3-device-management-solution',
+    industries: ['教育', '通用行业']
+  },
+  {
+    id: 'kofax-equitrac',
+    name: 'Kofax® Equitrac®',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/Kofax%C2%AE%20Equitrac%C2%AE-device-management-solution',
+    industries: ['教育', '通用行业']
+  },
+  {
+    id: 'doctraker-is-v3',
+    name: 'DocTraker IS V3 作业影像追溯安全方案',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/DocTraker-IS-V3-operational-image-traceability-security-solution',
+    industries: ['制造业', '金融']
+  },
+  {
+    id: 'local-secure-print',
+    name: '本地安全打印解决方案',
+    type: '设备管理方案',
+    description: '简化您的打印与管理输出设备的工作，优化您费用控管与维护日常作业。',
+    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1600&auto=format&fit=crop',
+    detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/local-secure-printing-solution',
+    industries: ['制造业', '通用行业']
   }
 ];
 

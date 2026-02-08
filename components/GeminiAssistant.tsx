@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Bot, Loader2, Sparkles, HelpCircle } from 'lucide-react';
+import { X, Send, Bot, Loader2, Sparkles, HelpCircle } from 'lucide-react';
 import { sendMessageToGemini } from '../services/geminiService';
 import { ChatMessage, UserRole } from '../types';
 import { AI_QUICK_QUESTIONS } from '../constants';
@@ -13,6 +13,15 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
   const [currentRole, setCurrentRole] = useState<UserRole>(() => {
     return userRole || (localStorage.getItem('user_identity') as UserRole) || UserRole.VISITOR;
   });
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const dragStateRef = useRef({
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0
+  });
+  const dragMovedRef = useRef(false);
 
   // 监听外部传入的 userRole 变化，确保视角切换时 AI 提问实时更新
   useEffect(() => {
@@ -41,6 +50,58 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
       setCurrentRole(role);
     }
   }, [isOpen]);
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!dragStateRef.current.dragging) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    const dy = e.clientY - dragStateRef.current.startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+      dragMovedRef.current = true;
+    }
+    setDragOffset({
+      x: dragStateRef.current.originX + dx,
+      y: dragStateRef.current.originY + dy
+    });
+  };
+
+  const handleMouseUp = () => {
+    if (!dragStateRef.current.dragging) return;
+    dragStateRef.current.dragging = false;
+    window.removeEventListener('mousemove', handleMouseMove);
+    window.removeEventListener('mouseup', handleMouseUp);
+  };
+
+  const handleDragStart = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    dragStateRef.current = {
+      dragging: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: dragOffset.x,
+      originY: dragOffset.y
+    };
+    dragMovedRef.current = false;
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+  };
+
+  const handleToggleOpen = () => {
+    if (dragMovedRef.current) return;
+    setIsOpen(!isOpen);
+  };
+
+  const getRoutingHint = () => {
+    if (currentRole === UserRole.DISTRIBUTOR || currentRole === UserRole.PARTNER_SI) {
+      return '已为您生成渠道支持咨询单，并同步给对应区域的渠道经理与服务团队，后续将通过电话或邮箱与您联系。';
+    }
+    if (currentRole === UserRole.CUSTOMER) {
+      return '已为您生成已签约客户服务咨询单，并自动分配给您所在区域的客户经理与服务工程师团队。';
+    }
+    if (currentRole === UserRole.NB) {
+      return '已为您生成新客户商机线索，并转交给负责您所在区域的新客户拓展团队。';
+    }
+    return '已为您生成全国热线咨询单，将由就近区域的理光销售/服务顾问与您取得联系。';
+  };
 
   const handleSend = async (textOverride?: string) => {
     const messageText = textOverride || input;
@@ -73,6 +134,23 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
     }
   };
 
+  const handleEscalateToHuman = () => {
+    const now = Date.now();
+    const userMsg: ChatMessage = {
+      id: `${now}`,
+      role: 'user',
+      text: '我希望由理光的人工顾问跟进本次咨询，并通过电话或邮箱联系我。',
+      timestamp: now,
+    };
+    const modelMsg: ChatMessage = {
+      id: `${now + 1}`,
+      role: 'model',
+      text: getRoutingHint(),
+      timestamp: now + 1,
+    };
+    setMessages(prev => [...prev, userMsg, modelMsg]);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -82,20 +160,31 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
 
   return (
     <>
-      {/* Floating Action Button */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center ${
+        onMouseDown={handleDragStart}
+        onClick={handleToggleOpen}
+        className={`fixed z-50 p-4 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center ${
           isOpen ? 'bg-gray-700 rotate-90' : 'bg-ricoh-red hover:bg-red-700 hover:scale-105'
         } text-white`}
+        style={{
+          bottom: '33vh',
+          right: '33vw',
+          transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`
+        }}
         title="智能助手"
       >
-        {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+        {isOpen ? <X size={24} /> : <Bot size={26} />}
       </button>
 
-      {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-96 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl z-50 border border-gray-200 flex flex-col overflow-hidden animate-fade-in-up h-[500px]">
+        <div
+          className="fixed w-96 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl z-50 border border-gray-200 flex flex-col overflow-hidden animate-fade-in-up h-[500px]"
+          style={{
+            bottom: 'calc(33vh + 80px)',
+            right: 'calc(33vw - 160px)',
+            transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`
+          }}
+        >
           {/* Header */}
           <div className="bg-gradient-to-r from-ricoh-red to-red-600 p-4 flex items-center justify-between text-white">
             <div className="flex items-center gap-2">
@@ -178,8 +267,15 @@ const GeminiAssistant: React.FC<GeminiAssistantProps> = ({ userRole }) => {
                 {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
               </button>
             </div>
-            <div className="text-center mt-2">
+            <div className="flex items-center justify-between mt-2">
               <span className="text-[10px] text-gray-400">AI 可能会犯错。请核实重要信息。</span>
+              <button
+                type="button"
+                onClick={handleEscalateToHuman}
+                className="text-[10px] text-ricoh-red font-semibold hover:underline"
+              >
+                需要人工跟进？一键生成咨询线索
+              </button>
             </div>
           </div>
         </div>

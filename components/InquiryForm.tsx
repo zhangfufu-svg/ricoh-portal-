@@ -9,18 +9,26 @@ const InquiryForm: React.FC = () => {
     contact: '', 
     message: '',
     industry: '',
-    captcha: ''
+    captcha: '',
+    province: '',
+    city: '',
+    position: ''
   });
   const [captchaCode, setCaptchaCode] = useState('R8K2');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.name && form.contact && form.captcha.toUpperCase() === captchaCode) {
+    const hasBasicInfo = !!form.name.trim() && !!form.contact.trim();
+    const hasRoutingInfo = !!form.type && !!form.industry && !!form.province && !!form.city;
+
+    if (hasBasicInfo && hasRoutingInfo && form.captcha.toUpperCase() === captchaCode) {
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 3000);
     } else if (form.captcha.toUpperCase() !== captchaCode) {
       alert('验证码错误，请重新输入');
       setForm({...form, captcha: ''});
+    } else {
+      alert('请完整填写带 * 的必填信息，便于系统准确分配线索');
     }
   };
 
@@ -36,7 +44,10 @@ const InquiryForm: React.FC = () => {
           <CheckCircle size={32} />
         </div>
         <h3 className="text-xl font-bold text-green-800 mb-2">提交成功</h3>
-        <p className="text-green-700">您的咨询已收到，我们的专家将尽快与您取得联系。</p>
+        <p className="text-green-700 mb-2">您的咨询已收到，我们的专家将尽快与您取得联系。</p>
+        <p className="text-xs text-green-700 max-w-md">
+          系统已根据您选择的 {form.province || '所属区域'} 和咨询类型，将线索自动分配给对应区域的销售/服务团队，便于后续统一跟进与统计。
+        </p>
       </div>
     );
   }
@@ -51,7 +62,7 @@ const InquiryForm: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">咨询分类</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">咨询类型 *</label>
             <select 
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
               value={form.type}
@@ -64,7 +75,7 @@ const InquiryForm: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">所属行业</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">所属行业 *</label>
             <select 
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
               value={form.industry}
@@ -78,11 +89,36 @@ const InquiryForm: React.FC = () => {
               <option value="Other">其他</option>
             </select>
           </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">所在省份 *</label>
+            <select
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
+              value={form.province}
+              onChange={e => setForm({...form, province: e.target.value})}
+            >
+              <option value="">请选择省份</option>
+              <option value="上海">上海</option>
+              <option value="北京">北京</option>
+              <option value="广东">广东</option>
+              <option value="江苏">江苏</option>
+              <option value="浙江">浙江</option>
+              <option value="其他">其他省份</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">所在城市 *</label>
+            <input
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
+              placeholder="例如 上海、北京 等"
+              value={form.city}
+              onChange={e => setForm({...form, city: e.target.value})}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">联系人姓名</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">联系人姓名 *</label>
             <input 
               required
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
@@ -92,13 +128,22 @@ const InquiryForm: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">联系电话/邮箱</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">联系电话/邮箱 *</label>
             <input 
               required
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
               placeholder="方便联系的方式"
               value={form.contact}
               onChange={e => setForm({...form, contact: e.target.value})}
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-bold text-gray-700 mb-2">您的职位/角色</label>
+            <input
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded text-sm focus:outline-none focus:border-ricoh-red"
+              placeholder="例如 IT 管理员、采购经理、总务负责人 等"
+              value={form.position}
+              onChange={e => setForm({...form, position: e.target.value})}
             />
           </div>
         </div>

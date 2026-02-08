@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { User, UserRole } from '../types';
 import { MY_DEVICES, ORDERS_DATA } from '../constants';
 import { BarChart } from 'recharts';
@@ -9,10 +9,11 @@ interface ProfileProps {
     user: User;
 }
 
-type ProfileTabId = 'devices' | 'orders' | 'workorders' | 'messages';
+type ProfileTabId = 'devices' | 'orders' | 'workorders';
 
 const Profile: React.FC<ProfileProps> = ({ user }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState<ProfileTabId>(user.role === UserRole.DISTRIBUTOR ? 'orders' : 'devices');
   const [isEditing, setIsEditing] = useState(false);
   const [showPointsPanel, setShowPointsPanel] = useState(false);
@@ -26,7 +27,10 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
     content: ''
   });
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+  const [loyaltyHint, setLoyaltyHint] = useState<string | null>(null);
   const [lastLogin] = useState('2025-12-20');
+  const [showBuybackDialog, setShowBuybackDialog] = useState(false);
+  const [buybackDevice, setBuybackDevice] = useState<(typeof MY_DEVICES)[number] | null>(null);
   const [profileData, setProfileData] = useState({
       name: user.name,
       company: user.company,
@@ -40,6 +44,14 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab') as ProfileTabId | null;
+    if (tab && (tab === 'devices' || tab === 'orders' || tab === 'workorders')) {
+      setActiveTab(tab);
+    }
+  }, [location.search]);
+
+  useEffect(() => {
     setProfileData(prev => ({
       ...prev,
       name: user.name,
@@ -48,11 +60,17 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
     }));
   }, [user]);
 
-  const [messages] = useState([
-    { id: 1, title: '【预警】设备墨粉不足', content: '您的 IM C2000 (SN: 123456) 黑色墨粉余量低于 10%，请及时购买。', time: '1小时前', unread: true, type: 'alert' },
-    { id: 2, title: '订单已发货', content: '您的订单 #ORD-8821 已从上海仓库发出，预计明天送达。', time: '5小时前', unread: true, type: 'order' },
-    { id: 3, title: '理光 2026 新品发布会邀请', content: '诚挚邀请您参加 2026 年理光智能数字化新品线上发布会。', time: '昨天', unread: false, type: 'info' },
-  ]);
+  const handleLoyaltyAction = (taskKey: string, delta: number, description: string) => {
+    setCompletedTasks(prevTasks => {
+      if (prevTasks.includes(taskKey)) {
+        setLoyaltyHint('本次演示中该操作仅可完成一次，已无法重复获取积分。');
+        return prevTasks;
+      }
+      setPoints(prev => prev + delta);
+      setLoyaltyHint(`已完成${description}，本次演示为您增加 ${delta} 积分。`);
+      return [...prevTasks, taskKey];
+    });
+  };
 
   const workOrders: Array<{
     id: string;
@@ -100,10 +118,10 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
 
   const getRoleName = (role: string) => {
     switch(role) {
-      case UserRole.NB: return '新客户';
-      case UserRole.CUSTOMER: return '已签约客户';
-      case UserRole.DISTRIBUTOR: return '经销商/代理商';
-      case UserRole.PARTNER_SI: return '合作伙伴';
+      case UserRole.NB: return '二级经销商';
+      case UserRole.CUSTOMER: return '大客户';
+      case UserRole.DISTRIBUTOR: return '一级经销商';
+      case UserRole.PARTNER_SI: return '系统集成商';
       case UserRole.VISITOR:
       default:
         return '访客';
@@ -135,9 +153,57 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   const isPartner = user.role === UserRole.PARTNER_SI;
   const isDealer = isDistributor || isPartner;
 
+  const totalDevices = MY_DEVICES.length;
+  const normalDevices = MY_DEVICES.filter(dev => dev.status === '正常').length;
+  const warningDevices = MY_DEVICES.filter(dev => dev.status !== '正常').length;
+  const accountUUID = user.id;
+
+  const loyaltyTier =
+    points >= 5000 ? '钻石' :
+    points >= 2000 ? '金牌' :
+    points >= 500 ? '银牌' :
+    '成长中';
+
+  let nextTierLabel = '';
+  let nextTierGap: number | null = null;
+
+  if (points < 500) {
+    nextTierLabel = '银牌';
+    nextTierGap = 500 - points;
+  } else if (points < 2000) {
+    nextTierLabel = '金牌';
+    nextTierGap = 2000 - points;
+  } else if (points < 5000) {
+    nextTierLabel = '钻石';
+    nextTierGap = 5000 - points;
+  } else {
+    nextTierGap = null;
+  }
+
+  const nextTierProgress = (() => {
+    if (nextTierGap === null) {
+      return 100;
+    }
+    const currentBase =
+      points >= 5000 ? 5000 :
+      points >= 2000 ? 2000 :
+      points >= 500 ? 500 :
+      0;
+    const target =
+      points >= 5000 ? 5000 :
+      points >= 2000 ? 5000 :
+      points >= 500 ? 2000 :
+      500;
+    if (target === currentBase) {
+      return 100;
+    }
+    const value = Math.max(0, Math.min(1, (points - currentBase) / (target - currentBase)));
+    return Math.round(value * 100);
+  })();
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col lg:flex-row items-start lg:items-center gap-8 relative overflow-hidden">
+        <div id="account-info" className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col lg:flex-row items-start lg:items-center gap-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/5 rounded-bl-full -mr-8 -mt-8" />
             
             <div className="relative shrink-0 group">
@@ -254,66 +320,75 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                 </div>
 
                 {!isDealer && (
-                <section className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-                  {[
-                    { id: 'checkin', title: '每日签到', desc: '+10 积分', action: '去签到' },
-                    { id: 'download', title: '下载资料', desc: '+5 积分', action: '去下载' },
-                    { id: 'register', title: '报名活动', desc: '+50 积分', action: '去报名' },
-                    { id: 'feedback', title: '消费记录', desc: '查看明细', action: '去查看' },
-                  ].map(task => {
-                    const done = completedTasks.includes(task.id);
-                    return (
-                      <button
-                        key={task.id}
-                        onClick={() => {
-                          if (task.id === 'feedback') {
-                            setActiveTab('orders');
-                          }
-                          if (!done && task.id !== 'feedback') {
-                            const delta =
-                              task.id === 'checkin' ? 10 :
-                              task.id === 'download' ? 5 :
-                              task.id === 'register' ? 50 :
-                              0;
-                            if (delta > 0) {
-                              setPoints(points + delta);
-                              setCompletedTasks([...completedTasks, task.id]);
-                            }
-                          }
-                          if (task.id === 'download') {
-                            navigate('/service/knowledge#knowledge-center');
-                          }
-                          if (task.id === 'register') {
-                            navigate('/home/news');
-                          }
-                        }}
-                        className={`text-left p-4 rounded-2xl border text-sm transition-all ${
-                          done
-                            ? 'border-green-200 bg-green-50 text-green-700'
-                            : 'border-gray-100 bg-gray-50 hover:bg-red-50 hover:border-red-100 hover:text-red-700'
-                        }`}
-                      >
-                        <div className="font-bold mb-1">{task.title}</div>
-                        <div className="text-xs opacity-80 mb-2">{task.desc}</div>
-                        <div className="text-[11px] font-bold">
-                          {done ? '已完成，积分已发放（演示）' : task.action}
+                  <section id="loyalty-points" className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                      <div className="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                          <div className="text-xs font-bold text-gray-500 mb-1">
+                            我的积分 · 客户忠诚度计划
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            通过登录、完善资料、参与活动，持续累积成长值。
+                          </div>
                         </div>
+                        <div className="text-right">
+                          <div className="text-[11px] text-gray-400 mb-1">当前积分</div>
+                          <div className="text-2xl font-black text-red-600 leading-none">
+                            {points.toLocaleString()}
+                          </div>
+                          <div className="mt-1 inline-flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold border border-red-100">
+                              等级：{loyaltyTier}
+                            </span>
+                            {nextTierGap !== null && nextTierGap > 0 && (
+                              <span className="text-[10px] text-gray-400">
+                                再获得 {nextTierGap} 分可升级至 {nextTierLabel}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-[11px] text-gray-400">
+                          <span>距离下一等级</span>
+                          <span>{nextTierProgress}%</span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-red-500 to-red-600 transition-all"
+                            style={{ width: `${nextTierProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
+                      <div className="text-xs font-bold text-gray-500 mb-1">可能的用户权益</div>
+                      <ul className="space-y-1.5 text-xs text-gray-600">
+                        <li>· 积分商城兑换周边或电子券（示意）</li>
+                        <li>· 活动报名优先权与专属席位</li>
+                        <li>· 高等级用户享受专属客户成功顾问</li>
+                        <li>· 设备续保、耗材采购的特别优惠入口</li>
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => setShowPointsPanel(true)}
+                        className="mt-1 inline-flex items-center justify-center px-4 py-2 rounded-full text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 transition-colors w-full"
+                      >
+                        查看积分成长规则与获取方式
                       </button>
-                    );
-                  })}
-                </section>
+                    </div>
+                  </section>
                 )}
             </div>
         </div>
 
         <div className="flex border-b border-gray-200">
             {[
-                { id: 'devices' as const, name: isDealer ? '客户设备与预警' : '我的设备与预警', icon: <Printer size={18} /> },
+                { id: 'devices' as const, name: '设备仪表盘', icon: <Printer size={18} /> },
                 ...(isDealer ? [] : [
                   { id: 'orders' as const, name: '订单记录', icon: <Truck size={18} /> },
                   { id: 'workorders' as const, name: '工单记录', icon: <AlertTriangle size={18} /> }
                 ]),
-                { id: 'messages' as const, name: isDealer ? '渠道通知' : '消息通知', icon: <Bell size={18} /> },
             ].map((tab: { id: ProfileTabId; name: string; icon: React.ReactNode }) => (
                 <button
                     key={tab.id}
@@ -332,19 +407,34 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
 
         <div className="animate-fade-in">
             {activeTab === 'devices' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div id="devices-section" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-8">
-                        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                            <div className="flex items-center justify-between mb-6">
+                        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-5">
+                            <div className="flex items-center justify-between">
+                              <div>
                                 <h2 className="text-xl font-bold flex items-center gap-2">
-                                    <Printer className="text-red-600" /> {isDealer ? '客户设备与预警 (@Remote)' : '我的设备与预警 (@Remote)'}
+                                  <Printer className="text-red-600" /> 设备仪表盘
                                 </h2>
-                                <div className="flex gap-2">
-                                   <span className="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded">在线: 1</span>
-                                   <span className="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded">警告: 1</span>
-                                </div>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  当前账号 UUID 下的设备列表，仅展示已绑定设备
+                                </p>
+                                <p className="text-[11px] text-gray-400 mt-1 font-mono">
+                                  账号 UUID: {accountUUID}
+                                </p>
+                              </div>
+                              <div className="flex gap-2">
+                                <span className="px-2 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold rounded">
+                                  已绑定: {totalDevices} 台
+                                </span>
+                                <span className="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded">
+                                  正常: {normalDevices} 台
+                                </span>
+                                <span className="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded">
+                                  预警: {warningDevices} 台
+                                </span>
+                              </div>
                             </div>
-                            
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {MY_DEVICES.map(dev => (
                                     <div key={dev.id} className="p-5 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-md transition-all">
@@ -379,7 +469,10 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                                         <div className="mt-4 flex items-center justify-between gap-3">
                                           {isDealer ? (
                                             <button
-                                              onClick={() => {}}
+                                              onClick={() => {
+                                                setBuybackDevice(dev);
+                                                setShowBuybackDialog(true);
+                                              }}
                                               className="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors"
                                             >
                                               申请回购（客户）
@@ -387,7 +480,10 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                                           ) : (
                                             <>
                                               <button
-                                                onClick={() => navigate(`/eshop?q=${encodeURIComponent(dev.name)}`)}
+                                                onClick={() => {
+                                                  setBuybackDevice(dev);
+                                                  setShowBuybackDialog(true);
+                                                }}
                                                 className="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors"
                                               >
                                                 申请回购
@@ -405,81 +501,12 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                                 ))}
                             </div>
                         </section>
-
-                        {/* Recent Activity Mini List */}
-                        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                                <Clock className="text-red-600" /> {isDealer ? '渠道动态' : '最近动态'}
-                            </h2>
-                            <div className="space-y-4">
-                                <div className="flex gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors">
-                                    <div className="bg-blue-50 p-2 rounded-lg text-blue-600 shrink-0"><MessageSquare size={18} /></div>
-                                    <div>
-                                        <div className="text-sm font-bold">{isDealer ? '客户工单已受理，等待工程师排期' : '您提交的报修工单已受理'}</div>
-                                        <div className="text-xs text-gray-400 mt-1">{isDealer ? '建议同步客户现场联系人与设备位置，提升一次修复率。' : '理光工程师预计于明日 10:00 上门'}</div>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors">
-                                    <div className="bg-green-50 p-2 rounded-lg text-green-600 shrink-0"><CheckCircle size={18} /></div>
-                                    <div>
-                                        <div className="text-sm font-bold">{isDealer ? '渠道订单已签收，库存可售状态更新' : '订单 #ORD-8821 已完成'}</div>
-                                        <div className="text-xs text-gray-400 mt-1">{isDealer ? '可进入“渠道订单”查看物流与到货明细。' : '感谢您的购买，欢迎对本次服务进行评价'}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-
-                    <div className="space-y-8">
-                        {isDealer ? (
-                          <section className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl shadow-lg text-white">
-                            <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
-                              <FileText className="text-red-500" /> {isPartner ? '合作伙伴专区' : '经销商专区'}
-                            </h2>
-                            <div className="space-y-3">
-                              {[
-                                { title: '商机报备', desc: '提交项目并跟踪审核进度', action: () => navigate('/partner?tab=leads') },
-                                { title: '竞标物料', desc: '下载规格书、资质与模板', action: () => navigate('/partner?tab=materials') },
-                                { title: '认证培训', desc: '学习课程与考证入口', action: () => navigate('/partner/learning') },
-                                { title: '招募与生态', desc: '填写编号、负责人和归属关系', action: () => navigate('/service/partner#partner-recruitment') },
-                              ].map((it) => (
-                                <button
-                                  key={it.title}
-                                  onClick={it.action}
-                                  className="w-full text-left p-4 bg-white/10 rounded-xl border border-white/10 hover:bg-white/15 transition-all"
-                                >
-                                  <div className="font-bold text-sm">{it.title}</div>
-                                  <div className="text-[11px] text-white/70 mt-1">{it.desc}</div>
-                                </button>
-                              ))}
-                            </div>
-                          </section>
-                        ) : (
-                          <section className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl shadow-lg text-white">
-                              <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
-                                  <FileText className="text-red-500" /> 电子合同管理
-                              </h2>
-                              <div className="space-y-4">
-                                  <div className="p-4 bg-white/10 rounded-xl border border-white/10 hover:bg-white/20 transition-all cursor-pointer">
-                                      <div className="text-xs text-gray-400 mb-1">待签署 (1)</div>
-                                      <div className="font-bold text-sm">2026年设备维保续约合同</div>
-                                      <div className="mt-3 flex justify-between items-center">
-                                          <span className="text-[10px] bg-red-600 px-2 py-0.5 rounded uppercase font-bold">急需处理</span>
-                                          <span className="text-xs text-red-400 font-bold hover:underline">立即签署</span>
-                                      </div>
-                                  </div>
-                              </div>
-                              <button className="w-full mt-6 py-3 bg-red-600 rounded-xl font-bold text-sm hover:bg-red-700 transition-all">
-                                  查看所有合同
-                              </button>
-                          </section>
-                        )}
                     </div>
                 </div>
             )}
 
             {activeTab === 'orders' && (
-                <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+                <div id="orders-section" className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <h2 className="text-2xl font-bold mb-6">{isDealer ? '渠道订单' : '我的订单'}</h2>
                     <div className="space-y-4">
                         {ORDERS_DATA.map(order => (
@@ -568,80 +595,89 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
               </div>
             )}
 
-            {activeTab === 'messages' && (
-                <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-bold flex items-center gap-2">
-                            <Bell className="text-red-600" /> 消息通知
-                        </h2>
-                        <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold">
-                            {messages.filter(m => m.unread).length} 条未读
-                        </span>
-                    </div>
-                    <div className="space-y-3">
-                        {messages.map(msg => (
-                            <div
-                                key={msg.id}
-                                className={`flex gap-4 p-4 rounded-2xl border transition-colors ${
-                                    msg.unread
-                                        ? 'border-red-100 bg-red-50/40'
-                                        : 'border-gray-100 bg-white hover:bg-gray-50'
-                                }`}
-                            >
-                                <div className="shrink-0">
-                                    {msg.type === 'alert' && (
-                                        <div className="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-                                            <AlertTriangle size={18} />
-                                        </div>
-                                    )}
-                                    {msg.type === 'order' && (
-                                        <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                            <Truck size={18} />
-                                        </div>
-                                    )}
-                                    {msg.type === 'info' && (
-                                        <div className="w-9 h-9 rounded-xl bg-gray-50 text-gray-600 flex items-center justify-center">
-                                            <MessageSquare size={18} />
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="flex-1">
-                                    <div className="flex items-center justify-between">
-                                        <div className="text-sm font-bold text-gray-900">{msg.title}</div>
-                                        <span className="text-[11px] text-gray-400">{msg.time}</span>
-                                    </div>
-                                    <div className="text-xs text-gray-500 mt-1">{msg.content}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            )}
+           
         </div>
         {!isDealer && showPointsPanel && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div
               className="absolute inset-0 bg-black/40"
-              onClick={() => setShowPointsPanel(false)}
+              onClick={() => {
+                setShowPointsPanel(false);
+                setLoyaltyHint(null);
+              }}
             />
             <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl p-6 space-y-5">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-bold text-gray-900">积分与激活体系示意</h3>
                 <button
                   className="text-xs font-bold text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowPointsPanel(false)}
+                  onClick={() => {
+                    setShowPointsPanel(false);
+                    setLoyaltyHint(null);
+                  }}
                 >
                   关闭
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-gray-600">
-                <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
-                  <div className="font-bold text-gray-500 mb-2">积分获取途径</div>
-                  <ul className="space-y-1">
-                    <li>· 每日登录签到 +10 分</li>
-                    <li>· 下载产品资料/案例 +5 分</li>
-                    <li>· 报名并参加官方活动 +50 分</li>
-                  </ul>
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-3">
+                  <div className="font-bold text-gray-500">积分获取途径与入口</div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-bold text-gray-900 text-xs">每日登录签到</div>
+                        <div className="text-[11px] text-gray-500">登录后在个人中心积分区点击签到入口。</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLoyaltyAction('checkin', 10, '每日登录签到')}
+                        disabled={completedTasks.includes('checkin')}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
+                          completedTasks.includes('checkin')
+                            ? 'bg-gray-200 text-gray-400 cursor-default'
+                            : 'bg-red-600 text-white hover:bg-red-700'
+                        }`}
+                      >
+                        {completedTasks.includes('checkin') ? '今日已签到' : '模拟签到 +10 分'}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-bold text-gray-900 text-xs">完善企业资料</div>
+                        <div className="text-[11px] text-gray-500">在账号信息区域补充公司、地址等基础信息。</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLoyaltyAction('profile-complete', 20, '完善企业资料')}
+                        disabled={completedTasks.includes('profile-complete')}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
+                          completedTasks.includes('profile-complete')
+                            ? 'bg-gray-200 text-gray-400 cursor-default'
+                            : 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100'
+                        }`}
+                      >
+                        {completedTasks.includes('profile-complete') ? '已完成资料完善' : '模拟资料完善 +20 分'}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-bold text-gray-900 text-xs">报名并参加官方活动</div>
+                        <div className="text-[11px] text-gray-500">在活动详情页完成报名并签到入场。</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleLoyaltyAction('event-join', 50, '报名并参加活动')}
+                        disabled={completedTasks.includes('event-join')}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
+                          completedTasks.includes('event-join')
+                            ? 'bg-gray-200 text-gray-400 cursor-default'
+                            : 'bg-orange-500 text-white hover:bg-orange-600'
+                        }`}
+                      >
+                        {completedTasks.includes('event-join') ? '本次活动已记分' : '模拟活动签到 +50 分'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
                   <div className="font-bold text-gray-500 mb-2">等级与特效</div>
@@ -660,6 +696,11 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                     当前演示用户最近一次登录时间为 {lastLogin}，仅用于前端展示说明，不会真实发送任何通知。
                   </p>
                 </div>
+                {loyaltyHint && (
+                  <div className="md:col-span-2 text-[11px] text-green-700 bg-green-50 border border-green-100 rounded-xl px-3 py-2">
+                    {loyaltyHint}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -738,7 +779,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                     </div>
                   </div>
                 </div>
-                <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 md:col-span-2 space-y-3">
+                <div id="role-settings" className="p-4 rounded-xl bg-gray-50 border border-gray-100 md:col-span-2 space-y-3">
                   <div className="font-bold text-gray-500">身份与业务标签概览</div>
                   <div className="flex flex-wrap gap-2 items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
@@ -749,8 +790,8 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                     </div>
                     <div className="text-[11px] text-gray-500">
                       可访问模块：在线商城、服务支持、个人中心
-                      {user.role === UserRole.DISTRIBUTOR && '、经销商专区'}
-                      {user.role === UserRole.PARTNER_SI && '、合作伙伴专区'}
+                      {user.role === UserRole.DISTRIBUTOR && '、经销商专区（含下游渠道管理）'}
+                      {(user.role === UserRole.PARTNER_SI || user.role === UserRole.NB) && '、合作伙伴专区（含方案与技术资料）'}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 text-[11px] mt-2">
@@ -768,7 +809,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
             </div>
           </div>
         )}
-        {!isDealer && showFeedbackForm && (
+        {user.role !== UserRole.VISITOR && showFeedbackForm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div
               className="absolute inset-0 bg-black/40"
@@ -878,6 +919,82 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+        {showBuybackDialog && buybackDevice && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="absolute inset-0 bg-black/40"
+              onClick={() => {
+                setShowBuybackDialog(false);
+                setBuybackDevice(null);
+              }}
+            />
+            <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                    设备回购申请
+                  </div>
+                  <div className="text-lg font-bold text-gray-900 mt-1">
+                    {buybackDevice.name}
+                  </div>
+                  <div className="text-[11px] text-gray-500 font-mono mt-1">
+                    S/N: {buybackDevice.sn}
+                  </div>
+                </div>
+                <button
+                  className="text-xs font-bold text-gray-400 hover:text-gray-600"
+                  onClick={() => {
+                    setShowBuybackDialog(false);
+                    setBuybackDevice(null);
+                  }}
+                >
+                  关闭
+                </button>
+              </div>
+              <div className="space-y-3 text-xs text-gray-700">
+                <div>
+                  <div className="mb-1 font-bold text-gray-500">期望回购时间</div>
+                  <input
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                    placeholder="例如：本月内 / 1 周内上门评估"
+                  />
+                </div>
+                <div>
+                  <div className="mb-1 font-bold text-gray-500">补充说明（选填）</div>
+                  <textarea
+                    rows={3}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                    placeholder="简单说明设备使用年限、当前状况或回购原因，便于渠道或理光评估。"
+                  />
+                </div>
+                <p className="text-[11px] text-gray-400">
+                  本示例仅为回购意向收集界面，真实环境下会将您的请求提交给负责的渠道伙伴或理光销售代表，并在个人中心显示进度。
+                </p>
+              </div>
+              <div className="flex justify-end gap-3 pt-1">
+                <button
+                  className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                  onClick={() => {
+                    setShowBuybackDialog(false);
+                    setBuybackDevice(null);
+                  }}
+                >
+                  取消
+                </button>
+                <button
+                  className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700"
+                  onClick={() => {
+                    alert('已提交设备回购申请（演示），后续由渠道或理光跟进。');
+                    setShowBuybackDialog(false);
+                    setBuybackDevice(null);
+                  }}
+                >
+                  提交回购申请（示意）
+                </button>
+              </div>
             </div>
           </div>
         )}

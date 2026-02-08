@@ -1,8 +1,22 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import BrandLockup from './BrandLockup';
-import { Menu, X, User as UserIcon, LogOut, ShoppingCart, Briefcase, Settings, Wrench, Search, LayoutDashboard } from 'lucide-react';
+import { Menu, X, User as UserIcon, LogOut, ShoppingCart, Briefcase, Settings, Wrench, Search, LayoutDashboard, BookOpen, Mail, Handshake } from 'lucide-react';
 import { User, UserRole } from '../types';
+
+type NavSubItem = {
+  id: string;
+  name: string;
+  path?: string;
+};
+
+type NavItem = {
+  name: string;
+  path: string;
+  id: string;
+  icon: React.ReactNode;
+  children?: NavSubItem[];
+};
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -13,10 +27,50 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
+  const [showInbox, setShowInbox] = React.useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navItems = [
+  type InboxMessage = {
+    id: string;
+    type: 'alert' | 'order' | 'points';
+    title: string;
+    content: string;
+    time: string;
+    unread?: boolean;
+  };
+
+  const inboxMessages: InboxMessage[] = [
+    {
+      id: 'MSG-POINTS-01',
+      type: 'points',
+      title: '积分成长提醒：本月已获取 240 分',
+      content: '完成资料完善与活动报名，您的理光积分已增加 240 分，当前等级为金牌，距离钻石还差 2520 分。',
+      time: '1 小时前',
+      unread: true,
+    },
+    {
+      id: 'MSG-ORDER-01',
+      type: 'order',
+      title: '订单已发货：IM C2000 黑色墨粉',
+      content: '订单号 #ORD-2026-001 已从上海仓发出，可在“交易中心-订单管理”查看物流详情。',
+      time: '昨天',
+      unread: true,
+    },
+    {
+      id: 'MSG-ALERT-01',
+      type: 'alert',
+      title: '设备预警：IM C2000 黄色墨粉余量极低',
+      content: '设备 W889210001 检测到黄色 (Y) 墨粉余量低于 10%，建议尽快在商城补货或联系经销商。',
+      time: '2 天前',
+      unread: false,
+    },
+  ];
+
+  const unreadCount = inboxMessages.filter(m => m.unread).length;
+
+  const navItems: NavItem[] = [
     { 
       name: '首页', 
       path: '/', 
@@ -25,45 +79,151 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
     },
     { 
       name: '解决方案', 
-      path: '/solutions#industry-entry', 
+      path: '/solutions/industry', 
       id: 'FSL',
-      icon: <Briefcase size={18} />
+      icon: <Briefcase size={18} />,
+      children: [
+        {
+          id: 'FSL01',
+          name: '行业解决方案',
+          path: '/solutions/industry'
+        },
+        {
+          id: 'FSL02',
+          name: '案例库',
+          path: '/solutions/cases'
+        },
+        {
+          id: 'FSL03',
+          name: 'OS 中心',
+          path: '/solutions/os-center'
+        }
+      ]
     },
     { 
-      name: '商城', 
-      path: '/eshop#products-grid', 
+      name: '客户百科', 
+      path: '/customer-wiki', 
+      id: 'FCKB',
+      icon: <BookOpen size={18} />,
+      children: [
+        {
+          id: 'FCKB01',
+          name: '智能选型',
+          path: '/customer-wiki/selection'
+        },
+        {
+          id: 'FCKB02',
+          name: '产品列表',
+          path: '/customer-wiki/products'
+        },
+        {
+          id: 'FCKB03',
+          name: '用户指南',
+          path: '/customer-wiki/guides'
+        },
+        {
+          id: 'FCKB04',
+          name: '经销商查找',
+          path: '/solutions/dealers'
+        }
+      ]
+    },
+    { 
+      name: '在线商城', 
+      path: '/eshop', 
       id: 'FES',
-      icon: <ShoppingCart size={18} />
+      icon: <ShoppingCart size={18} />,
+      children: [
+        {
+          id: 'FES01',
+          name: '热销中',
+          path: '/eshop'
+        },
+        {
+          id: 'FES06',
+          name: '全部商品',
+          path: '/eshop/products'
+        }
+      ]
     },
-    { 
-      name: '服务中心', 
-      path: '/service#device-warranty', 
-      id: 'FSV',
-      icon: <Wrench size={18} />
-    },
-    ...((user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI)
+    ...((!user?.role || user.role === UserRole.VISITOR || user.role === UserRole.CUSTOMER)
       ? [{
-          name: user?.role === UserRole.PARTNER_SI ? '合作伙伴专区' : '经销商专区',
-          path: '/partner',
-          id: 'FDT',
-          icon: <UserIcon size={18} />
+          name: '服务与支持',
+          path: '/service#device-warranty',
+          id: 'FSV',
+          icon: <Wrench size={18} />
         }]
       : []),
     { 
-      name: '个人中心', 
-      path: '/profile', 
-      id: 'FMP',
-      icon: <Settings size={18} /> 
+      name: '联系理光',
+      path: '/contact/dealer',
+      id: 'FCT',
+      icon: <Wrench size={18} />,
+      children: [
+        {
+          id: 'FCT01',
+          name: '二级经销商申请表',
+          path: '/contact/dealer'
+        },
+        {
+          id: 'FCT02',
+          name: '产品咨询申请表',
+          path: '/contact/product'
+        },
+        {
+          id: 'FCT03',
+          name: '保修申请表',
+          path: '/contact/warranty'
+        },
+        {
+          id: 'FCT04',
+          name: '回收申请表',
+          path: '/contact/recycle'
+        }
+      ]
     },
+    ...((user?.role === UserRole.NB || user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI)
+      ? [{
+          name: '伙伴专区',
+          path: '/partner#partner-zone',
+          id: 'FDT',
+          icon: <UserIcon size={18} />,
+          children: [
+            {
+              id: 'FDT01',
+              name: '业务支持',
+              path: '/partner#partner-zone'
+            },
+            {
+              id: 'FDT02',
+              name: '学习中心',
+              path: '/partner/learning#dealer-academy'
+            },
+            {
+              id: 'FDT03',
+              name: '生态合作伙伴',
+              path: '/partner/eco-partner'
+            }
+          ]
+        }]
+      : []),
+    ...((user?.role === UserRole.CUSTOMER)
+      ? [{
+          name: '个人中心', 
+          path: '/profile', 
+          id: 'FMP',
+          icon: <Settings size={18} />
+        }]
+      : []),
   ];
 
   // Helper to translate role display
   const getRoleName = (role: string) => {
     switch(role) {
-      case UserRole.NB: return '注册客户';
-      case UserRole.CUSTOMER: return '已签约客户';
-      case UserRole.DISTRIBUTOR: return '经销商/代理商';
-      case UserRole.PARTNER_SI: return '合作伙伴';
+      case UserRole.NB: return '二级经销商';
+      case UserRole.CUSTOMER: return '大客户';
+      case UserRole.DISTRIBUTOR: return '一级经销商';
+      case UserRole.PARTNER_SI: return '系统集成商';
       case UserRole.VISITOR:
       default:
         return '访客';
@@ -84,9 +244,21 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                   <div 
                     key={item.id} 
                     className="relative flex items-center h-20"
+                    onMouseEnter={() => {
+                      setOpenMenuId(item.id);
+                    }}
+                    onMouseLeave={() => {
+                      setOpenMenuId((current) => (current === item.id ? null : current));
+                    }}
                   >
                     <NavLink
                       to={item.path}
+                      onClick={(e) => {
+                        if (item.children && item.children.length > 0) {
+                          e.preventDefault();
+                          setOpenMenuId(item.id);
+                        }
+                      }}
                       className={({ isActive }) =>
                         `inline-flex items-center px-3 pt-1 border-b-2 text-sm font-medium transition-all duration-200 h-20 ${
                           isActive
@@ -95,9 +267,24 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                         }`
                       }
                     >
-                      <span className="mr-2">{item.icon}</span>
-                      {item.name}
+                      <span className="mr-2 flex-shrink-0">{item.icon}</span>
+                      <span className="whitespace-nowrap">{item.name}</span>
                     </NavLink>
+                    {item.children && item.children.length > 0 && openMenuId === item.id && (
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px] z-50">
+                        <div className="space-y-2">
+                          {item.children.map((child) => (
+                            <NavLink
+                              key={child.id}
+                              to={child.path || item.path}
+                              className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                            >
+                              {child.name}
+                            </NavLink>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </nav>
@@ -114,8 +301,36 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                   <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">{cartCount}</span>
                 )}
               </NavLink>
+              <button
+                onClick={() => setShowInbox(true)}
+                className="relative p-2 text-gray-600 hover:text-ricoh-red transition-colors"
+                title="消息中心"
+              >
+                <Mail size={20} />
+                {unreadCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => navigate('/eshop?view=management&tab=orders')}
+                className="p-2 text-gray-600 hover:text-ricoh-red transition-colors"
+                title="交易中心"
+              >
+                <Handshake size={20} />
+              </button>
               <div className="flex items-center gap-3 border-l pl-6 border-gray-200 h-8">
-                 <NavLink to="/profile" className="flex items-center gap-3 group">
+                 <NavLink
+                   to={
+                     user?.role === UserRole.CUSTOMER || user?.role === UserRole.NB
+                       ? '/profile'
+                       : (user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI
+                           ? '/partner#partner-zone'
+                           : '/')
+                   }
+                   className="flex items-center gap-3 group"
+                 >
                    <div className="text-right hidden lg:block">
                       <div className="text-sm font-bold text-gray-800 group-hover:text-ricoh-red transition-colors">{user?.name || '访客'}</div>
                       <div className="text-[10px] text-gray-500 uppercase tracking-wide">{getRoleName(user?.role || '')}</div>
@@ -160,7 +375,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                 >
                   <div className="flex items-center gap-3">
                     {item.icon}
-                    {item.name}
+                    <span className="whitespace-nowrap">{item.name}</span>
                   </div>
                 </NavLink>
               </div>
@@ -181,7 +396,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       )}
 
       {/* Mobile Bottom Navigation (Sync with hierarchical structure) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 flex justify-around items-center h-16 px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 flex justify-around items-center h-16 px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
         {navItems.filter(item => !['FHM05', 'FSL05', 'FES05'].includes(item.id)).map((item) => (
           <NavLink
             key={item.id}
@@ -196,18 +411,111 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
             <span className="text-[10px] mt-1 font-bold">{item.name}</span>
           </NavLink>
         ))}
-        <NavLink
-          to="/profile"
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-              isActive ? 'text-ricoh-red' : 'text-gray-400'
-            }`
-          }
+        <button
+          onClick={() => setShowInbox(true)}
+          className="flex flex-col items-center justify-center flex-1 py-1 transition-colors text-gray-400"
         >
-          <img src={user.avatar} alt="" className={`w-5 h-5 rounded-full border ${location.pathname === '/profile' ? 'border-ricoh-red' : 'border-transparent'}`} />
-          <span className="text-[10px] mt-1 font-bold">我的</span>
-        </NavLink>
+          <Mail size={18} />
+          <span className="text-[10px] mt-1 font-bold whitespace-nowrap">消息</span>
+        </button>
+        {user?.role === UserRole.CUSTOMER && (
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isActive ? 'text-ricoh-red' : 'text-gray-400'
+              }`
+            }
+          >
+            <img src={user.avatar} alt="" className={`w-5 h-5 rounded-full border ${location.pathname === '/profile' ? 'border-ricoh-red' : 'border-transparent'}`} />
+            <span className="text-[10px] mt-1 font-bold whitespace-nowrap">我的</span>
+          </NavLink>
+        )}
       </div>
+
+      {showInbox && (
+        <div className="fixed inset-0 z-50 flex items-start justify-end pt-24 pr-4">
+          <div
+            className="absolute inset-0 bg-black/30"
+            onClick={() => setShowInbox(false)}
+          />
+          <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 space-y-5 mr-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                  消息中心
+                </div>
+                <div className="text-sm font-bold text-gray-900 mt-1">
+                  最近通知
+                </div>
+              </div>
+              <button
+                className="text-xs font-bold text-gray-400 hover:text-gray-600"
+                onClick={() => setShowInbox(false)}
+              >
+                关闭
+              </button>
+            </div>
+            <div className="space-y-3 max-h-80 overflow-y-auto">
+              {inboxMessages.map(msg => (
+                <div
+                  key={msg.id}
+                  className={`p-3 rounded-xl border text-xs ${
+                    msg.unread
+                      ? 'bg-red-50/70 border-red-100'
+                      : 'bg-gray-50 border-gray-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="font-bold text-gray-900">
+                      {msg.title}
+                    </div>
+                    <span className="text-[11px] text-gray-400">
+                      {msg.time}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-gray-600 leading-relaxed">
+                    {msg.content}
+                  </div>
+                  {msg.type === 'points' && (
+                    <button
+                      onClick={() => {
+                        setShowInbox(false);
+                        navigate('/profile#loyalty-points');
+                      }}
+                      className="mt-2 inline-flex items-center text-[11px] font-bold text-red-600 hover:underline"
+                    >
+                      查看积分成长详情
+                    </button>
+                  )}
+                  {msg.type === 'order' && (
+                    <button
+                      onClick={() => {
+                        setShowInbox(false);
+                        navigate('/eshop?view=management&tab=orders');
+                      }}
+                      className="mt-2 inline-flex items-center text-[11px] font-bold text-red-600 hover:underline"
+                    >
+                      查看订单与物流
+                    </button>
+                  )}
+                  {msg.type === 'alert' && (
+                    <button
+                      onClick={() => {
+                        setShowInbox(false);
+                        navigate('/profile?tab=devices');
+                      }}
+                      className="mt-2 inline-flex items-center text-[11px] font-bold text-red-600 hover:underline"
+                    >
+                      前往设备仪表盘
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </header>
 
       {/* Main Content */}

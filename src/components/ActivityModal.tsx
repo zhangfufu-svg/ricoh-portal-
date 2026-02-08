@@ -17,6 +17,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose, onRegi
   const [showSuccess, setShowSuccess] = useState(false);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const [contactName, setContactName] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [contactPreference, setContactPreference] = useState<'PHONE' | 'EMAIL' | 'WECHAT'>('PHONE');
 
   const reservationNo = useMemo(() => {
     if (!activity) return 'RC-2026-001';
@@ -30,6 +34,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose, onRegi
     if (userRole === UserRole.VISITOR) {
       setShowLoginPrompt(true);
       setShowLoginDialog(true);
+      return;
+    }
+    if (!contactName || !mobile) {
       return;
     }
     setIsSubmitting(true);
@@ -95,9 +102,80 @@ const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose, onRegi
                 </ul>
               </div>
 
+              <div className="space-y-4 mb-8">
+                <h3 className="text-lg font-bold text-gray-900">报名信息</h3>
+                <div className="grid md:grid-cols-2 gap-4 text-sm">
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-700">联系人姓名 *</div>
+                    <input
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                      placeholder="请输入您的姓名"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-700">公司名称</div>
+                    <input
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                      placeholder="请输入公司名称（选填）"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-700">联系电话 *</div>
+                    <input
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                      placeholder="请输入手机号，便于活动前通知"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-700">后续联系方式偏好</div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setContactPreference('PHONE')}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                          contactPreference === 'PHONE'
+                            ? 'bg-red-600 text-white border-red-600'
+                            : 'bg-gray-50 text-gray-600 border-gray-200'
+                        }`}
+                      >
+                        电话/短信
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setContactPreference('EMAIL')}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                          contactPreference === 'EMAIL'
+                            ? 'bg-red-600 text-white border-red-600'
+                            : 'bg-gray-50 text-gray-600 border-gray-200'
+                        }`}
+                      >
+                        邮件
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setContactPreference('WECHAT')}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                          contactPreference === 'WECHAT'
+                            ? 'bg-red-600 text-white border-red-600'
+                            : 'bg-gray-50 text-gray-600 border-gray-200'
+                        }`}
+                      >
+                        微信/公众号
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex items-center justify-between pt-6 border-t border-gray-100">
                 <div className="text-xs text-gray-400">
-                  报名信息仅用于本次活动通知，不会用于其他商业用途。
+                  报名信息仅用于本次活动通知与后续经销商/理光联系，不会用于其他商业用途。
                 </div>
                 
                 {isRegistered ? (
