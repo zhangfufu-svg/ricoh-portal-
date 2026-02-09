@@ -29,6 +29,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   const [showInbox, setShowInbox] = React.useState(false);
+  const hoverTimeoutRef = React.useRef<number | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -69,6 +70,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   ];
 
   const unreadCount = inboxMessages.filter(m => m.unread).length;
+  const canUseEshop = !user?.role || user.role === UserRole.VISITOR || user.role === UserRole.CUSTOMER;
 
   const navItems: NavItem[] = [
     { 
@@ -128,24 +130,26 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
         }
       ]
     },
-    { 
-      name: '在线商城', 
-      path: '/eshop', 
-      id: 'FES',
-      icon: <ShoppingCart size={18} />,
-      children: [
-        {
-          id: 'FES01',
-          name: '热销中',
-          path: '/eshop'
-        },
-        {
-          id: 'FES06',
-          name: '全部商品',
-          path: '/eshop/products'
-        }
-      ]
-    },
+    ...(canUseEshop
+      ? [{
+          name: '在线商城', 
+          path: '/eshop', 
+          id: 'FES',
+          icon: <ShoppingCart size={18} />,
+          children: [
+            {
+              id: 'FES01',
+              name: '热销中',
+              path: '/eshop'
+            },
+            {
+              id: 'FES06',
+              name: '全部商品',
+              path: '/eshop/products'
+            }
+          ]
+        }]
+      : []),
     ...((!user?.role || user.role === UserRole.VISITOR || user.role === UserRole.CUSTOMER)
       ? [{
           name: '服务与支持',
@@ -154,17 +158,21 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
           icon: <Wrench size={18} />
         }]
       : []),
-    { 
+    {
       name: '联系理光',
       path: '/contact/dealer',
       id: 'FCT',
       icon: <Wrench size={18} />,
       children: [
-        {
-          id: 'FCT01',
-          name: '二级经销商申请表',
-          path: '/contact/dealer'
-        },
+        ...(user?.role === UserRole.NB
+          ? [
+              {
+                id: 'FCT01',
+                name: '二级经销商申请表',
+                path: '/contact/dealer'
+              }
+            ]
+          : []),
         {
           id: 'FCT02',
           name: '产品咨询申请表',
@@ -217,7 +225,14 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       : []),
   ];
 
-  // Helper to translate role display
+  React.useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        window.clearTimeout(hoverTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const getRoleName = (role: string) => {
     switch(role) {
       case UserRole.NB: return '二级经销商';
@@ -245,10 +260,19 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                     key={item.id} 
                     className="relative flex items-center h-20"
                     onMouseEnter={() => {
+                      if (hoverTimeoutRef.current) {
+                        window.clearTimeout(hoverTimeoutRef.current);
+                        hoverTimeoutRef.current = null;
+                      }
                       setOpenMenuId(item.id);
                     }}
                     onMouseLeave={() => {
-                      setOpenMenuId((current) => (current === item.id ? null : current));
+                      if (hoverTimeoutRef.current) {
+                        window.clearTimeout(hoverTimeoutRef.current);
+                      }
+                      hoverTimeoutRef.current = window.setTimeout(() => {
+                        setOpenMenuId((current) => (current === item.id ? null : current));
+                      }, 160);
                     }}
                   >
                     <NavLink
@@ -291,16 +315,18 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
             </div>
             
             <div className="hidden md:flex items-center space-x-6">
-              <NavLink 
-                to="/eshop/cart"
-                className={({ isActive }) => `relative p-2 transition-colors ${isActive ? 'text-ricoh-red' : 'text-gray-600 hover:text-ricoh-red'}`} 
-                title="购物车"
-              >
-                <ShoppingCart size={20} />
-                {cartCount > 0 && (
-                  <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">{cartCount}</span>
-                )}
-              </NavLink>
+              {canUseEshop && (
+                <NavLink 
+                  to="/eshop/cart"
+                  className={({ isActive }) => `relative p-2 transition-colors ${isActive ? 'text-ricoh-red' : 'text-gray-600 hover:text-ricoh-red'}`} 
+                  title="购物车"
+                >
+                  <ShoppingCart size={20} />
+                  {cartCount > 0 && (
+                    <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">{cartCount}</span>
+                  )}
+                </NavLink>
+              )}
               <button
                 onClick={() => setShowInbox(true)}
                 className="relative p-2 text-gray-600 hover:text-ricoh-red transition-colors"

@@ -1054,7 +1054,7 @@ const App: React.FC = () => {
                 element={<NewsActivities user={currentUser} />}
               />
               
-              <Route path="/solutions" element={<Solutions userRole={currentUser.role} view="wizard" />} />
+              <Route path="/solutions" element={<Solutions userRole={currentUser.role} view="industry" />} />
               <Route path="/solutions/industry" element={<Solutions userRole={currentUser.role} view="industry" />} />
               <Route path="/solutions/cases" element={<Solutions userRole={currentUser.role} view="cases" />} />
               <Route path="/solutions/os-center" element={<Solutions userRole={currentUser.role} view="os" />} />
@@ -1062,7 +1062,6 @@ const App: React.FC = () => {
               <Route path="/solutions/managed-print/:id" element={<ManagedPrintSolutionDetail />} />
               <Route path="/solutions/cases/:id" element={<SolutionCaseDetail />} />
               <Route path="/solutions/dealers" element={<DealerLocator />} />
-              
               <Route path="/eshop" element={<EShop user={currentUser} onAddToCart={handleAddToCart} />} />
               <Route path="/eshop/products" element={<EShop user={currentUser} onAddToCart={handleAddToCart} />} />
               <Route path="/marketing/:id" element={<EshopMarketingDetail />} />

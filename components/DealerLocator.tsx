@@ -33,9 +33,8 @@ const DealerLocator: React.FC = () => {
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 h-96">
-        {/* List View */}
-        <div className="overflow-y-auto p-4 space-y-3 bg-gray-50">
+      <div className="p-4 bg-gray-50">
+        <div className="space-y-3 max-h-96 overflow-y-auto">
           {filteredDealers.map(dealer => (
             <div 
               key={dealer.id} 
@@ -47,14 +46,20 @@ const DealerLocator: React.FC = () => {
               }`}
             >
               <div className="flex justify-between items-start mb-2">
-                <h3 className="font-bold text-gray-800">{dealer.name}</h3>
-                {dealer.type === 'Gold' && <span className="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><Star size={10} fill="currentColor"/> 金牌</span>}
-                {dealer.type === 'Core' && <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">核心</span>}
+                <h3 className="font-bold text-gray-900 text-sm md:text-base">{dealer.name}</h3>
+                {dealer.type === 'Gold' && (
+                  <span className="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                    <Star size={10} fill="currentColor" /> 金牌
+                  </span>
+                )}
+                {dealer.type === 'Core' && (
+                  <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">核心</span>
+                )}
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600 mb-1">
+              <div className="flex items-center gap-2 text-xs md:text-sm text-gray-600 mb-1">
                 <MapPin size={14} /> {dealer.address}
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center gap-2 text-xs md:text-sm text-gray-600">
                 <Phone size={14} /> {dealer.phone}
               </div>
             </div>
@@ -62,24 +67,6 @@ const DealerLocator: React.FC = () => {
           {filteredDealers.length === 0 && (
             <div className="text-center text-gray-400 py-10">未找到相关经销商</div>
           )}
-        </div>
-
-        {/* Map View Placeholder */}
-        <div className="bg-gray-200 relative">
-          <div className="absolute inset-0 flex items-center justify-center text-gray-500 flex-col gap-2">
-            <MapPin size={40} />
-            <span className="text-sm font-semibold">地图组件 (需要 Map API Key)</span>
-            {selectedDealer && (
-              <div className="mt-4 bg-white p-4 rounded shadow-lg max-w-xs text-center">
-                <div className="font-bold text-ricoh-red">
-                  {DEALERS.find(d => d.id === selectedDealer)?.name}
-                </div>
-                <div className="text-xs text-gray-500 mt-1">
-                  正在导航至...
-                </div>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

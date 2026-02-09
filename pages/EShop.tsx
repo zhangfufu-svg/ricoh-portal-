@@ -1064,7 +1064,7 @@ const replenishmentReminders = [
                 <h5 className="text-sm font-black text-gray-900 mb-2">邮寄地址薄</h5>
                 <p className="text-xs text-gray-400 font-medium mb-6">维护纸质发票邮寄地址，支持一键选取</p>
                 <button
-                  onClick={() => setShowAddressBookDialog(true)}
+                  onClick={() => navigate('/profile#shipping-address-book')}
                   className="text-xs font-black text-ricoh-red hover:underline"
                 >
                   管理常用地址 →

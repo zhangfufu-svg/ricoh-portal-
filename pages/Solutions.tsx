@@ -87,6 +87,8 @@ interface SolutionsProps {
   view?: 'wizard' | 'industry' | 'cases' | 'os';
 }
 
+const digitalServicesHero = new URL('../image.png', import.meta.url).href;
+
 const Solutions: React.FC<SolutionsProps> = ({ userRole, view = 'wizard' }) => {
   const IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23f3f4f6%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22system-ui,sans-serif%22 font-weight=%22bold%22 font-size=%2224%22 fill=%22%239ca3af%22%3ERICOH%3C/text%3E%3C/svg%3E';
   const location = useLocation();
@@ -142,6 +144,13 @@ const Solutions: React.FC<SolutionsProps> = ({ userRole, view = 'wizard' }) => {
     if (m === 'OS') setMode('OS');
     else setMode('OP');
   }, [location.search, isWizardView, isOsView]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('booking') === 'showroom') {
+      setIsBookingOpen(true);
+    }
+  }, [location.search]);
 
   useEffect(() => {
     if (!location.hash) {
@@ -659,8 +668,8 @@ const Solutions: React.FC<SolutionsProps> = ({ userRole, view = 'wizard' }) => {
             <div className="w-full rounded-2xl overflow-hidden bg-gray-200">
               <div className="relative w-full h-52 md:h-72 lg:h-80">
                 <img
-                  src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=1600&auto=format&fit=crop"
-                  alt="Digital services skyline"
+                  src={digitalServicesHero}
+                  alt="Ricoh digital services skyline"
                   className="w-full h-full object-cover"
                 />
               </div>

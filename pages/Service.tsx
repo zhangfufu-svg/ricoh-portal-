@@ -220,8 +220,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     }
   };
   const pathname = location.pathname;
-  let section: 'device' | 'contract' | 'knowledge' | 'partner' | 'videos' =
-    (userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI) ? 'partner' : 'device';
+  let section: 'device' | 'contract' | 'knowledge' | 'partner' | 'videos' = 'device';
   if (pathname.startsWith('/service/contract')) {
     section = 'contract';
   } else if (pathname.startsWith('/service/knowledge')) {

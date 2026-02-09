@@ -9,7 +9,7 @@ interface ProfileProps {
     user: User;
 }
 
-type ProfileTabId = 'devices' | 'orders' | 'workorders';
+type ProfileTabId = 'devices' | 'orders';
 
 const Profile: React.FC<ProfileProps> = ({ user }) => {
   const navigate = useNavigate();
@@ -31,6 +31,22 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   const [lastLogin] = useState('2025-12-20');
   const [showBuybackDialog, setShowBuybackDialog] = useState(false);
   const [buybackDevice, setBuybackDevice] = useState<(typeof MY_DEVICES)[number] | null>(null);
+  type ShippingAddress = {
+    id: string;
+    consignee: string;
+    phone: string;
+    detail: string;
+    isDefault: boolean;
+    tag?: string;
+  };
+  const ADDRESS_KEY = 'rc_shipping_addresses';
+  const [addressBook, setAddressBook] = useState<ShippingAddress[]>([]);
+  const [addressDraft, setAddressDraft] = useState<{ consignee: string; phone: string; detail: string }>({
+    consignee: '',
+    phone: '',
+    detail: ''
+  });
+  const [addressError, setAddressError] = useState('');
   const [profileData, setProfileData] = useState({
       name: user.name,
       company: user.company,
@@ -45,11 +61,58 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const tab = params.get('tab') as ProfileTabId | null;
-    if (tab && (tab === 'devices' || tab === 'orders' || tab === 'workorders')) {
-      setActiveTab(tab);
+    const rawTab = params.get('tab');
+    if (rawTab === 'devices' || rawTab === 'orders') {
+      setActiveTab(rawTab);
+    } else if (rawTab === 'workorders') {
+      setActiveTab('orders');
     }
   }, [location.search]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    try {
+      const stored = window.localStorage.getItem(ADDRESS_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setAddressBook(parsed);
+          return;
+        }
+      }
+    } catch {
+    }
+    setAddressBook([
+      {
+        id: 'addr-default',
+        consignee: '陈大卫',
+        phone: '13500000000',
+        detail: '上海市黄浦区中山东一路18号 外滩中心 25楼 数字化办公部',
+        isDefault: true,
+        tag: '总部'
+      },
+      {
+        id: 'addr-branch',
+        consignee: '王晓梅',
+        phone: '13900000000',
+        detail: '苏州市工业园区独墅湖高教区 XX 路 88 号 办公中心',
+        isDefault: false,
+        tag: '分公司'
+      }
+    ]);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    try {
+      window.localStorage.setItem(ADDRESS_KEY, JSON.stringify(addressBook));
+    } catch {
+    }
+  }, [addressBook]);
 
   useEffect(() => {
     setProfileData(prev => ({
@@ -70,50 +133,6 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
       setLoyaltyHint(`已完成${description}，本次演示为您增加 ${delta} 积分。`);
       return [...prevTasks, taskKey];
     });
-  };
-
-  const workOrders: Array<{
-    id: string;
-    deviceName: string;
-    sn: string;
-    issue: string;
-    createdAt: string;
-    status: '待受理' | '已受理' | '处理中' | '已完成';
-  }> = [
-    {
-      id: 'WO-20260105-001',
-      deviceName: '理光 IM C2000',
-      sn: 'W889210001',
-      issue: '卡纸频发，提示 SC300，需要上门检查走纸组件',
-      createdAt: '2026-01-05',
-      status: '处理中',
-    },
-    {
-      id: 'WO-20251228-002',
-      deviceName: '理光 IM 4000',
-      sn: 'G112320005',
-      issue: '黑色墨粉补货后需工程师上门更换',
-      createdAt: '2025-12-28',
-      status: '已完成',
-    },
-    {
-      id: 'WO-20251222-003',
-      deviceName: '理光 IM C2000',
-      sn: 'W889210001',
-      issue: '扫码登录异常，需远程协助排查网络与固件版本',
-      createdAt: '2025-12-22',
-      status: '已受理',
-    },
-  ];
-
-  const workOrderStatusBadge: Record<
-    '待受理' | '已受理' | '处理中' | '已完成',
-    { badge: string }
-  > = {
-    待受理: { badge: 'bg-gray-100 text-gray-700' },
-    已受理: { badge: 'bg-blue-100 text-blue-700' },
-    处理中: { badge: 'bg-amber-100 text-amber-700' },
-    已完成: { badge: 'bg-green-100 text-green-700' },
   };
 
   const getRoleName = (role: string) => {
@@ -320,6 +339,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                 </div>
 
                 {!isDealer && (
+                  <>
                   <section id="loyalty-points" className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
                       <div className="flex items-start justify-between gap-4 mb-4">
@@ -378,16 +398,177 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                       </button>
                     </div>
                   </section>
+                  <section id="shipping-address-book" className="mt-6 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                    <div className="flex items-start justify-between gap-4 mb-4">
+                      <div>
+                        <div className="text-xs font-bold text-gray-500 mb-1">
+                          邮寄地址簿
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          维护纸质发票邮寄地址，后续在发票申请时即可一键选择。
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+                      {addressBook.map(addr => (
+                        <div
+                          key={addr.id}
+                          className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 p-4 rounded-xl border border-gray-100 bg-gray-50/60"
+                        >
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-sm font-bold text-gray-900">
+                                {addr.consignee}
+                              </span>
+                              <span className="text-xs text-gray-500">
+                                {addr.phone}
+                              </span>
+                              {addr.isDefault && (
+                                <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold border border-red-100">
+                                  默认
+                                </span>
+                              )}
+                              {addr.tag && (
+                                <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-bold border border-gray-200">
+                                  {addr.tag}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-gray-600">
+                              {addr.detail}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {!addr.isDefault && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAddressBook(prev =>
+                                    prev.map(a => ({
+                                      ...a,
+                                      isDefault: a.id === addr.id
+                                    }))
+                                  )
+                                }
+                                className="px-3 py-1 rounded-full border border-gray-200 text-[11px] font-bold text-gray-600 hover:border-ricoh-red hover:text-ricoh-red transition-colors bg-white"
+                              >
+                                设为默认
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm('确定删除该邮寄地址吗？')) {
+                                  setAddressBook(prev => prev.filter(a => a.id !== addr.id));
+                                }
+                              }}
+                              className="px-3 py-1 rounded-full border border-gray-200 text-[11px] font-bold text-gray-500 hover:border-ricoh-red hover:text-ricoh-red transition-colors bg-white"
+                            >
+                              删除
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {addressBook.length === 0 && (
+                        <div className="text-xs text-gray-400">
+                          暂无邮寄地址，请在下方添加一个。
+                        </div>
+                      )}
+                    </div>
+                    <div className="pt-4 border-t border-dashed border-gray-200 space-y-3 mt-4">
+                      {addressError && (
+                        <div className="text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                          {addressError}
+                        </div>
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <div className="text-[11px] text-gray-600 mb-1">收件人</div>
+                          <input
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                            value={addressDraft.consignee}
+                            onChange={e =>
+                              setAddressDraft(prev => ({
+                                ...prev,
+                                consignee: e.target.value
+                              }))
+                            }
+                            placeholder="姓名"
+                          />
+                        </div>
+                        <div>
+                          <div className="text-[11px] text-gray-600 mb-1">联系电话</div>
+                          <input
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
+                            value={addressDraft.phone}
+                            onChange={e =>
+                              setAddressDraft(prev => ({
+                                ...prev,
+                                phone: e.target.value
+                              }))
+                            }
+                            placeholder="用于物流联系"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-gray-600 mb-1">邮寄地址</div>
+                        <textarea
+                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red min-h-[64px]"
+                          value={addressDraft.detail}
+                          onChange={e =>
+                            setAddressDraft(prev => ({
+                              ...prev,
+                              detail: e.target.value
+                            }))
+                          }
+                          placeholder="省市区 + 街道 + 楼宇/门牌号"
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const missing: string[] = [];
+                            if (!addressDraft.consignee.trim()) missing.push('收件人');
+                            if (!addressDraft.phone.trim()) missing.push('联系电话');
+                            if (!addressDraft.detail.trim()) missing.push('邮寄地址');
+                            if (missing.length) {
+                              setAddressError(`请完整填写：${missing.join('、')}`);
+                              return;
+                            }
+                            setAddressError('');
+                            setAddressBook(prev => {
+                              const list = prev.length ? prev : [];
+                              const addr: ShippingAddress = {
+                                id: `addr-${Date.now()}`,
+                                consignee: addressDraft.consignee.trim(),
+                                phone: addressDraft.phone.trim(),
+                                detail: addressDraft.detail.trim(),
+                                isDefault: list.length === 0,
+                                tag: list.length === 0 ? '默认' : undefined
+                              };
+                              return [...list, addr];
+                            });
+                            setAddressDraft({ consignee: '', phone: '', detail: '' });
+                          }}
+                          className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-bold bg-ricoh-red text-white hover:bg-red-700 transition-colors"
+                        >
+                          添加邮寄地址
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                  </>
                 )}
             </div>
         </div>
 
         <div className="flex border-b border-gray-200">
             {[
-                { id: 'devices' as const, name: '设备仪表盘', icon: <Printer size={18} /> },
+                { id: 'devices' as ProfileTabId, name: '设备仪表盘', icon: <Printer size={18} /> },
                 ...(isDealer ? [] : [
-                  { id: 'orders' as const, name: '订单记录', icon: <Truck size={18} /> },
-                  { id: 'workorders' as const, name: '工单记录', icon: <AlertTriangle size={18} /> }
+                  { id: 'orders' as ProfileTabId, name: '订单记录', icon: <Truck size={18} /> }
                 ]),
             ].map((tab: { id: ProfileTabId; name: string; icon: React.ReactNode }) => (
                 <button
@@ -540,62 +721,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                 </div>
             )}
 
-            {activeTab === 'workorders' && (
-              <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold flex items-center gap-2">
-                    <AlertTriangle className="text-red-600" /> {isDealer ? '客户工单' : '我的工单记录'}
-                  </h2>
-                  <button
-                    onClick={() => navigate('/service/repair#repair-center')}
-                    className="text-xs font-bold text-gray-400 hover:text-red-600 transition-colors"
-                  >
-                    {isDealer ? '去服务与支持协同处理' : '去服务与支持提交新工单'}
-                  </button>
-                </div>
-                <div className="space-y-4">
-                  {workOrders.map((wo) => (
-                    <div
-                      key={wo.id}
-                      className="p-6 border border-gray-100 rounded-2xl hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center shrink-0">
-                          <AlertTriangle size={22} />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <div className="font-black text-gray-900">{wo.deviceName}</div>
-                            <span className="text-[11px] font-mono text-gray-400">SN: {wo.sn}</span>
-                            <span className={`px-3 py-1 rounded-full text-[10px] font-black ${workOrderStatusBadge[wo.status].badge}`}>
-                              {wo.status}
-                            </span>
-                          </div>
-                          <div className="text-sm text-gray-700 mt-2">{wo.issue}</div>
-                          <div className="text-xs text-gray-400 font-bold mt-2">工单号: {wo.id} · 提交: {wo.createdAt}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 justify-end">
-                        <button
-                          onClick={() => alert(`工单 ${wo.id} 详情页演示：\n\n设备：${wo.deviceName}\n问题：${wo.issue}\n状态：${wo.status}`)}
-                          className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-xs font-bold hover:border-red-200 hover:text-red-600 transition-colors"
-                        >
-                          查看详情
-                        </button>
-                        <button
-                          onClick={() => navigate('/service/repair#repair-center')}
-                          className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition-colors"
-                        >
-                          联系工程师
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-           
+            
         </div>
         {!isDealer && showPointsPanel && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

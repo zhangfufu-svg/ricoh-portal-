@@ -4,6 +4,7 @@ import { ACTIVITIES_DATA, HERO_BANNERS, QUICK_LINKS, NEWS_DATA, IMG_FALLBACK, PR
 import { ArrowRight, Search, ShoppingCart, Calendar, MapPin, Briefcase, GraduationCap, Download, Bell, Sparkles, X, CheckCircle2, Zap, TrendingUp, Package, Cloud, ShieldCheck, BarChart3, Rocket, Users, Settings, Wrench, HelpCircle, PieChart, Printer, AlertTriangle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import ActivityModal from '../src/components/ActivityModal';
+import ShowroomBooking from '../components/ShowroomBooking';
 
 interface HomeProps {
   user: User;
@@ -79,6 +80,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     setRegistrations(newRegs);
     localStorage.setItem('user_registrations', JSON.stringify(newRegs));
   };
+  const [showShowroomBooking, setShowShowroomBooking] = useState(false);
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
   const [marketingIndex, setMarketingIndex] = useState(0);
   const [eshopPromoIndex, setEshopPromoIndex] = useState(0);
@@ -92,18 +94,13 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   const banner = getBanner();
   console.log('Home Rendering with Identity:', identity, 'Banner:', banner?.id);
 
-  // 极致防御：确保 links 始终为数组
   const getLinks = () => {
-    const roleLinks = QUICK_LINKS[identity] || QUICK_LINKS[UserRole.VISITOR] || QUICK_LINKS.DEFAULT;
-    return Array.isArray(roleLinks) ? roleLinks : QUICK_LINKS.DEFAULT;
+    const links = QUICK_LINKS.DEFAULT;
+    return Array.isArray(links) ? links : [];
   };
-  const rawLinks = getLinks();
-  
-  const links = [...rawLinks].sort((a, b) => {
-    if (a.isPriority) return -1;
-    if (b.isPriority) return 1;
-    return (clickCounts[b.id] || 0) - (clickCounts[a.id] || 0);
-  });
+  const links = getLinks();
+  const prePurchaseLinks = links.slice(0, 8);
+  const postPurchaseLinks = links.slice(8);
 
   // 活动分层过滤逻辑
   const isDealer = identity === UserRole.DISTRIBUTOR || identity === UserRole.PARTNER_SI;
@@ -172,7 +169,17 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   }, []);
 
   const iconMap: Record<string, any> = {
-    Search, ShoppingCart, Calendar, MapPin, Briefcase, GraduationCap, Download, Settings, Wrench
+    Search,
+    ShoppingCart,
+    Calendar,
+    MapPin,
+    Briefcase,
+    GraduationCap,
+    Download,
+    Settings,
+    Wrench,
+    ShieldCheck,
+    Printer
   };
   const marketingSlides: PromoSlide[] = MARKETING_CAMPAIGNS
     .filter((c) => c.id !== 'MK03')
@@ -304,19 +311,19 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       {currentNotif && (
         <div
           className={`bg-gray-50 overflow-hidden transition-all duration-500 ${
-            notifVisible ? 'border-y border-gray-100 py-3 opacity-100 translate-y-0' : 'border-y border-transparent py-0 opacity-0 -translate-y-2'
+            notifVisible ? 'border-y border-gray-100 py-3.5 opacity-100 translate-y-0' : 'border-y border-transparent py-0 opacity-0 -translate-y-2'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-4 text-xs font-medium tracking-tight">
+          <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-4 text-sm md:text-base font-semibold tracking-tight">
             <span className={`px-3 py-0.5 rounded-full text-white ${currentNotif.type === 'NEW' ? (interest === 'OS' ? 'bg-blue-600' : 'bg-red-600') : 'bg-orange-500'}`}>
               {currentNotif.type === 'NEW' ? '新品' : '公告'}
             </span>
-            <span className="text-gray-600 text-center">
+            <span className="text-gray-800 text-center">
               {currentNotif.title}: {currentNotif.content}
             </span>
             <Link
               to={currentNotif.link || '/solutions#industry-entry'}
-              className={`hover:underline flex items-center gap-1 ${interest === 'OS' ? 'text-blue-600' : 'text-red-600'}`}
+              className={`hover:underline flex items-center gap-1 ${interest === 'OS' ? 'text-blue-600' : 'text-red-600'} text-sm md:text-base font-bold`}
             >
               查看详情 <ArrowRight size={10} />
             </Link>
@@ -464,32 +471,62 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         </section>
       )}
 
-      {/* 快捷功能导航 */}
-      <section>
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <span className="w-1 h-6 bg-red-600 rounded-full"></span> 快捷导航
-          </h2>
-          <span className="text-xs text-gray-400">系统已根据您的使用习惯自动优化排序</span>
+      <section className="space-y-10">
+        <div>
+          <div className="flex items-center gap-2 mb-6">
+            <span className="w-1 h-6 bg-red-600 rounded-full"></span>
+            <h2 className="text-xl font-bold text-gray-900">我尚未购买理光产品，我想：</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {prePurchaseLinks.map((link) => {
+              const Icon = iconMap[link.icon] || HelpCircle;
+              return (
+                <Link
+                  key={link.id}
+                  to={link.path}
+                  onClick={(e) => {
+                    if (link.id === 'QL_PRE_OFFLINE') {
+                      e.preventDefault();
+                      handleLinkClick(link.id);
+                      setShowShowroomBooking(true);
+                      return;
+                    }
+                    handleLinkClick(link.id);
+                  }}
+                  className="p-6 bg-white rounded-2xl border border-gray-100 hover:border-red-100 hover:shadow-xl transition-all group"
+                >
+                  <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                    <Icon size={24} />
+                  </div>
+                  <h3 className="font-bold text-gray-900 mb-1">{link.name}</h3>
+                  <p className="text-xs text-gray-400">快速访问该功能模块</p>
+                </Link>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {links.map((link) => {
-            const Icon = iconMap[link.icon] || HelpCircle;
-            return (
-              <Link 
-                key={link.id}
-                to={link.path}
-                onClick={() => handleLinkClick(link.id)}
-                className="p-6 bg-white rounded-2xl border border-gray-100 hover:border-red-100 hover:shadow-xl transition-all group"
-              >
-                <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
-                  <Icon size={24} />
-                </div>
-                <h3 className="font-bold text-gray-900 mb-1">{link.name}</h3>
-                <p className="text-xs text-gray-400">快速访问该功能模块</p>
-              </Link>
-            );
-          })}
+
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-6">我已购买理光产品，我想：</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {postPurchaseLinks.map((link) => {
+              const Icon = iconMap[link.icon] || HelpCircle;
+              return (
+                <Link
+                  key={link.id}
+                  to={link.path}
+                  onClick={() => handleLinkClick(link.id)}
+                  className="p-6 bg-white rounded-2xl border border-gray-100 hover:border-red-100 hover:shadow-xl transition-all group"
+                >
+                  <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                    <Icon size={24} />
+                  </div>
+                  <h3 className="font-bold text-gray-900 mb-1">{link.name}</h3>
+                  <p className="text-xs text-gray-400">快速访问该功能模块</p>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -635,6 +672,11 @@ const Home: React.FC<HomeProps> = ({ user }) => {
           userRole={identity}
         />
       </section>
+      <ShowroomBooking
+        currentUser={user}
+        isOpen={showShowroomBooking}
+        onClose={() => setShowShowroomBooking(false)}
+      />
     </div>
   );
 };
