@@ -141,6 +141,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
       case UserRole.CUSTOMER: return '大客户';
       case UserRole.DISTRIBUTOR: return '一级经销商';
       case UserRole.PARTNER_SI: return '系统集成商';
+      case UserRole.SALES: return '销售';
       case UserRole.VISITOR:
       default:
         return '访客';

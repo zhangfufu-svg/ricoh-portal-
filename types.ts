@@ -13,7 +13,8 @@ export enum UserRole {
   NB = 'NB',
   CUSTOMER = 'Customer',
   DISTRIBUTOR = 'Distributor',
-  PARTNER_SI = 'Partner (SI)'
+  PARTNER_SI = 'Partner (SI)',
+  SALES = 'Sales'
 }
 
 export interface Product {

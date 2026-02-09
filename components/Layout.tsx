@@ -70,7 +70,11 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   ];
 
   const unreadCount = inboxMessages.filter(m => m.unread).length;
-  const canUseEshop = !user?.role || user.role === UserRole.VISITOR || user.role === UserRole.CUSTOMER;
+  const canUseEshop =
+    !user?.role ||
+    user.role === UserRole.VISITOR ||
+    user.role === UserRole.CUSTOMER ||
+    user.role === UserRole.SALES;
 
   const navItems: NavItem[] = [
     { 
@@ -150,7 +154,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
           ]
         }]
       : []),
-    ...((!user?.role || user.role === UserRole.VISITOR || user.role === UserRole.CUSTOMER)
+    ...((!user?.role ||
+        user.role === UserRole.VISITOR ||
+        user.role === UserRole.CUSTOMER ||
+        user.role === UserRole.SALES)
       ? [{
           name: '服务与支持',
           path: '/service#device-warranty',
@@ -190,7 +197,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
         }
       ]
     },
-    ...((user?.role === UserRole.NB || user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI)
+    ...((user?.role === UserRole.NB ||
+        user?.role === UserRole.DISTRIBUTOR ||
+        user?.role === UserRole.PARTNER_SI ||
+        user?.role === UserRole.SALES)
       ? [{
           name: '伙伴专区',
           path: '/partner#partner-zone',
@@ -215,7 +225,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
           ]
         }]
       : []),
-    ...((user?.role === UserRole.CUSTOMER)
+    ...((user?.role === UserRole.CUSTOMER || user?.role === UserRole.SALES)
       ? [{
           name: '个人中心', 
           path: '/profile', 
@@ -239,6 +249,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       case UserRole.CUSTOMER: return '大客户';
       case UserRole.DISTRIBUTOR: return '一级经销商';
       case UserRole.PARTNER_SI: return '系统集成商';
+      case UserRole.SALES: return '销售';
       case UserRole.VISITOR:
       default:
         return '访客';
@@ -346,10 +357,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
               >
                 <Handshake size={20} />
               </button>
-              <div className="flex items-center gap-3 border-l pl-6 border-gray-200 h-8">
+              <div className="flex items-center gap-4 border-l pl-6 border-gray-200 h-8">
                  <NavLink
                    to={
-                     user?.role === UserRole.CUSTOMER || user?.role === UserRole.NB
+                     user?.role === UserRole.CUSTOMER || user?.role === UserRole.NB || user?.role === UserRole.SALES
                        ? '/profile'
                        : (user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI
                            ? '/partner#partner-zone'
@@ -364,7 +375,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                    <img src={user?.avatar || 'https://www.ricoh.com.cn/images/common/logo.png'} alt="User" className="w-9 h-9 rounded-full border-2 border-white shadow-sm object-cover group-hover:border-ricoh-red transition-all" />
 
                  </NavLink>
-                 <button onClick={onLogout} className="ml-2 text-gray-400 hover:text-ricoh-red transition-colors" title="退出登录">
+                 <button onClick={onLogout} className="ml-3 text-gray-400 hover:text-ricoh-red transition-colors" title="退出登录">
                    <LogOut size={18} />
                  </button>
               </div>
@@ -379,6 +390,38 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
             </div>
+          </div>
+
+          <div className="hidden md:block pb-4">
+            <form
+              className="mt-2 flex items-center gap-3 bg-gray-50 rounded-2xl border border-gray-100 px-4 py-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = e.currentTarget.elements.namedItem('global-search') as HTMLInputElement | null;
+                const value = input?.value.trim() || '';
+                navigate(`/search?q=${encodeURIComponent(value)}`);
+              }}
+            >
+              <div className="flex items-center gap-2 text-xs text-gray-500">
+                <Search size={16} className="text-gray-400" />
+                <span className="font-semibold text-gray-700">全局搜索</span>
+                <span className="hidden lg:inline text-[11px] text-gray-400">
+                  支持按产品、解决方案等关键字快速检索
+                </span>
+              </div>
+              <input
+                name="global-search"
+                type="search"
+                placeholder="请输入要搜索的产品名称、解决方案或关键字"
+                className="flex-1 text-sm rounded-xl border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors whitespace-nowrap"
+              >
+                搜索
+              </button>
+            </form>
           </div>
         </div>
 

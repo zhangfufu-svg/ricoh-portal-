@@ -98,6 +98,15 @@ const MOCK_USERS: Record<UserRole, User> = {
     email: 'eileen.huang@nebula-si.com',
     avatar: 'https://ui-avatars.com/api/?name=Eileen+Huang&background=9C27B0&color=fff&size=200'
   },
+  [UserRole.SALES]: {
+    id: 'u5',
+    name: '李 Sales',
+    company: '理光中国销售团队',
+    role: UserRole.SALES,
+    city: '上海',
+    email: 'sales.cn@ricoh.com',
+    avatar: 'https://ui-avatars.com/api/?name=Sales&background=4CAF50&color=fff&size=200'
+  },
   [UserRole.VISITOR]: {
     id: 'u0',
     name: '访客',
@@ -1132,7 +1141,10 @@ const App: React.FC = () => {
               <Route
                 path="/partner"
                 element={
-                  currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.DISTRIBUTOR || currentUser.role === UserRole.NB
+                  currentUser.role === UserRole.PARTNER_SI ||
+                  currentUser.role === UserRole.DISTRIBUTOR ||
+                  currentUser.role === UserRole.NB ||
+                  currentUser.role === UserRole.SALES
                     ? <PartnerZone userRole={currentUser.role} />
                     : <Navigate to="/" replace />
                 }
@@ -1140,7 +1152,10 @@ const App: React.FC = () => {
               <Route
                 path="/partner/learning"
                 element={
-                  currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.DISTRIBUTOR || currentUser.role === UserRole.NB
+                  currentUser.role === UserRole.PARTNER_SI ||
+                  currentUser.role === UserRole.DISTRIBUTOR ||
+                  currentUser.role === UserRole.NB ||
+                  currentUser.role === UserRole.SALES
                     ? <LearningCenter />
                     : <Navigate to="/" replace />
                 }
@@ -1151,7 +1166,7 @@ const App: React.FC = () => {
                 element={
                   currentUser.role === UserRole.VISITOR
                     ? <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
-                    : currentUser.role === UserRole.CUSTOMER
+                    : currentUser.role === UserRole.CUSTOMER || currentUser.role === UserRole.SALES
                       ? <Profile user={currentUser} />
                       : <Navigate to={currentUser.role === UserRole.DISTRIBUTOR || currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.NB ? '/partner#partner-zone' : '/'} replace />
                 }

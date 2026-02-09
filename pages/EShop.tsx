@@ -295,6 +295,7 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
     if (user.role === UserRole.CUSTOMER) return '大客户服务与采购视角';
     if (user.role === UserRole.DISTRIBUTOR) return '一级经销商交易视角';
     if (user.role === UserRole.PARTNER_SI) return '系统集成商交易视角';
+     if (user.role === UserRole.SALES) return '销售综合演示视角';
     return '访客商城视角';
   };
 
@@ -313,6 +314,9 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
     }
     if (user.role === UserRole.PARTNER_SI) {
       return '系统集成商可结合项目报备与解决方案，为客户打包设备与服务。';
+    }
+    if (user.role === UserRole.SALES) {
+      return '销售可在此统一演示不同角色下的价格、套餐与交易流程视角。';
     }
     return '';
   };

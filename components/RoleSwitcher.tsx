@@ -12,14 +12,16 @@ const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ currentRole, onChange }) =>
     [UserRole.DISTRIBUTOR]: '一级经销商',
     [UserRole.NB]: '二级经销商',
     [UserRole.PARTNER_SI]: '系统集成商',
-    [UserRole.CUSTOMER]: '大客户/普通客户'
+    [UserRole.CUSTOMER]: '大客户/普通客户',
+    [UserRole.SALES]: '销售'
   };
   const roles: UserRole[] = [
     UserRole.VISITOR,
     UserRole.DISTRIBUTOR,
     UserRole.NB,
     UserRole.PARTNER_SI,
-    UserRole.CUSTOMER
+    UserRole.CUSTOMER,
+    UserRole.SALES
   ];
 
   return (

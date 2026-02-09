@@ -471,7 +471,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         </section>
       )}
 
-      <section className="space-y-10">
+      <section className="space-y-10 mt-8 rounded-[32px] bg-gray-50 border border-gray-100 px-5 md:px-8 py-8">
         <div>
           <div className="flex items-center gap-2 mb-6">
             <span className="w-1 h-6 bg-red-600 rounded-full"></span>
@@ -493,9 +493,9 @@ const Home: React.FC<HomeProps> = ({ user }) => {
                     }
                     handleLinkClick(link.id);
                   }}
-                  className="p-6 bg-white rounded-2xl border border-gray-100 hover:border-red-100 hover:shadow-xl transition-all group"
+                  className="p-6 rounded-2xl border border-gray-200 bg-white hover:border-red-100 hover:shadow-xl hover:-translate-y-0.5 transition-all group"
                 >
-                  <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                  <div className="w-12 h-12 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-100 transition-colors">
                     <Icon size={24} />
                   </div>
                   <h3 className="font-bold text-gray-900 mb-1">{link.name}</h3>
@@ -516,9 +516,9 @@ const Home: React.FC<HomeProps> = ({ user }) => {
                   key={link.id}
                   to={link.path}
                   onClick={() => handleLinkClick(link.id)}
-                  className="p-6 bg-white rounded-2xl border border-gray-100 hover:border-red-100 hover:shadow-xl transition-all group"
+                  className="p-6 rounded-2xl border border-gray-200 bg-white hover:border-red-100 hover:shadow-xl hover:-translate-y-0.5 transition-all group"
                 >
-                  <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
+                  <div className="w-12 h-12 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center mb-4 group-hover:bg-red-50 group-hover:text-red-600 group-hover:border-red-100 transition-colors">
                     <Icon size={24} />
                   </div>
                   <h3 className="font-bold text-gray-900 mb-1">{link.name}</h3>
