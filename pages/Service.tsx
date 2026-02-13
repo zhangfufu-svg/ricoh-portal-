@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, CheckCircle2, User, Users, Wrench, HelpCircle, Settings, PlayCircle } from 'lucide-react';
-import SCCodeLookup from '../components/SCCodeLookup';
 import { UserRole } from '../types';
 
 interface ServiceProps {
@@ -13,7 +12,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
   const navigate = useNavigate();
   const [serial, setSerial] = useState('');
   const [verificationResult, setVerificationResult] = useState<'idle' | 'valid' | 'invalid'>('idle');
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [contractDetail, setContractDetail] = useState<{
     name: string;
     id: string;
@@ -220,11 +218,9 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     }
   };
   const pathname = location.pathname;
-  let section: 'device' | 'contract' | 'knowledge' | 'partner' | 'videos' = 'device';
+  let section: 'device' | 'contract' | 'partner' | 'videos' = 'device';
   if (pathname.startsWith('/service/contract')) {
     section = 'contract';
-  } else if (pathname.startsWith('/service/knowledge')) {
-    section = 'knowledge';
   } else if (pathname.startsWith('/service/partner')) {
     section = 'partner';
   } else if (pathname.startsWith('/service/videos')) {
@@ -275,13 +271,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
     : '';
   const activeProductVideo = videoId ? productVideos.find((v) => v.id === videoId) : null;
 
-  const faqs = [
-    { q: '设备显示 SC 代码如何处理？', a: '请先尝试关闭主电源开关，等待 10 秒后重新开启。若报错依旧，请通过“SC代码查询”确认故障含义或直接报修。' },
-    { q: '如何更换碳粉粉瓶？', a: '打开设备前盖，旋转粉瓶解锁并拉出，插入新粉瓶后顺时针旋转锁定即可。详细步骤见“自助保养”视频。' },
-    { q: '打印件出现黑线怎么办？', a: '通常是扫描头玻璃或转印带脏污，请使用无尘布擦拭玻璃边缘，或联系工程师清洁。' },
-    { q: '如何连接手机打印？', a: '下载“RICOH Smart Device Connector”APP，通过 NFC 或扫描屏幕上的二维码即可连接。' }
-  ];
-
   const isCustomer = userRole === UserRole.CUSTOMER;
   const isNB = userRole === UserRole.NB;
   const isDealer = userRole === UserRole.DISTRIBUTOR || userRole === UserRole.PARTNER_SI;
@@ -295,7 +284,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             <p className="text-xs tracking-[0.3em] uppercase text-gray-400 mb-3">RICOH SERVICE CENTER</p>
             <h1 className="text-3xl md:text-4xl font-bold mb-4">理光企业服务与支持中心</h1>
             <p className="text-sm md:text-base text-gray-300 mb-6">
-              聚焦自助服务，覆盖防伪验证、保修查询与自主排障。
+              聚焦自助服务，覆盖防伪验证与保修查询。
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <Link
@@ -308,17 +297,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
               >
                 <ShieldCheck size={16} className="text-ricoh-red" />
                 <span>自助服务</span>
-              </Link>
-              <Link
-                to="/service/knowledge#knowledge-center"
-                className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
-                  section === 'knowledge'
-                    ? 'bg-white text-gray-900'
-                    : 'bg-white/10 hover:bg-white'
-                }`}
-              >
-                <HelpCircle size={16} />
-                <span>自主排障</span>
               </Link>
             </div>
           </div>
@@ -391,57 +369,6 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                         </div>
                     </div>
                 )}
-            </div>
-        </div>
-        </section>
-        )}
-
-        {section === 'knowledge' && (
-        <section id="knowledge-center">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-8">
-            <div className="border border-gray-100 rounded-xl p-6 bg-gray-50/60">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-blue-50 p-2 rounded-lg text-blue-600">
-                            <HelpCircle size={20} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-gray-900">故障自助排查</h3>
-                            <p className="text-xs text-gray-500">通过错误代码和常见问题，快速判断是自己能解决还是需要报修。</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="space-y-4">
-                    <SCCodeLookup />
-                    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-                        <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-700 flex items-center gap-2">
-                                常见问题汇总
-                            </span>
-                            <button className="text-[11px] text-blue-600 font-bold hover:underline">
-                                查看全部 FAQ
-                            </button>
-                        </div>
-                        <div className="divide-y divide-gray-100">
-                            {faqs.map((faq, i) => (
-                                <div key={i} className="group">
-                                    <button 
-                                        onClick={() => setActiveFaq(activeFaq === i ? null : i)}
-                                        className="w-full px-5 py-3 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-                                    >
-                                        <span className="text-sm font-medium text-gray-700">{faq.q}</span>
-                                        <ChevronRight size={16} className={`text-gray-400 transition-transform ${activeFaq === i ? 'rotate-90' : ''}`} />
-                                    </button>
-                                    {activeFaq === i && (
-                                        <div className="px-5 pb-3 text-sm text-gray-500 bg-gray-50 animate-fade-in">
-                                            {faq.a}
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
         </section>
