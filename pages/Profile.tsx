@@ -279,24 +279,18 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                           <div className="px-2 py-0.5 rounded-full bg-yellow-50 border border-yellow-200 text-[10px] font-bold text-yellow-700">
                             {isDealer ? '金牌经销商' : '金牌等级'}
                           </div>
-                          {!isDealer && (
-                            <div className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
-                              云办公达人 Badge
-                            </div>
-                          )}
+                          <div className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
+                            {isDealer ? '交易与项目达人 Badge' : '云办公达人 Badge'}
+                          </div>
                         </div>
-                        {!isDealer && (
-                          <>
-                            <div className="text-2xl font-black text-red-600">{points.toLocaleString()}</div>
-                            <div className="text-xs font-bold text-gray-400 uppercase tracking-widest">理光积分</div>
-                            <button
-                              className="text-[10px] text-red-600 font-bold mt-1 hover:underline"
-                              onClick={() => setShowPointsPanel(true)}
-                            >
-                              查看积分获取与激活规则
-                            </button>
-                          </>
-                        )}
+                        <div className="text-2xl font-black text-red-600">{points.toLocaleString()}</div>
+                        <div className="text-xs font-bold text-gray-400 uppercase tracking-widest">理光积分</div>
+                        <button
+                          className="text-[10px] text-red-600 font-bold mt-1 hover:underline"
+                          onClick={() => setShowPointsPanel(true)}
+                        >
+                          查看积分获取与激活规则
+                        </button>
                     </div>
                 </div>
                 
@@ -339,9 +333,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                     </div>
                 </div>
 
-                {!isDealer && (
-                  <>
-                  <section id="loyalty-points" className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <section id="loyalty-points" className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
                       <div className="flex items-start justify-between gap-4 mb-4">
                         <div>
@@ -560,17 +552,13 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                       </div>
                     </div>
                   </section>
-                  </>
-                )}
             </div>
         </div>
 
         <div className="flex border-b border-gray-200">
             {[
                 { id: 'devices' as ProfileTabId, name: '设备仪表盘', icon: <Printer size={18} /> },
-                ...(isDealer ? [] : [
-                  { id: 'orders' as ProfileTabId, name: '订单记录', icon: <Truck size={18} /> }
-                ]),
+                { id: 'orders' as ProfileTabId, name: '订单记录', icon: <Truck size={18} /> }
             ].map((tab: { id: ProfileTabId; name: string; icon: React.ReactNode }) => (
                 <button
                     key={tab.id}

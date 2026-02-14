@@ -29,6 +29,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   const [showInbox, setShowInbox] = React.useState(false);
+  const [activeContentRoot, setActiveContentRoot] = React.useState<'solutions' | 'wiki' | null>(null);
   const hoverTimeoutRef = React.useRef<number | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -70,11 +71,6 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   ];
 
   const unreadCount = inboxMessages.filter(m => m.unread).length;
-  const canUseEshop =
-    !user?.role ||
-    user.role === UserRole.VISITOR ||
-    user.role === UserRole.CUSTOMER ||
-    user.role === UserRole.SALES;
 
   const navItems: NavItem[] = [
     { 
@@ -83,88 +79,48 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       id: 'FHM',
       icon: <LayoutDashboard size={18} />
     },
-    { 
-      name: '解决方案', 
-      path: '/solutions/industry', 
-      id: 'FSL',
-      icon: <Briefcase size={18} />,
-      children: [
-        {
-          id: 'FSL01',
-          name: '行业解决方案',
-          path: '/solutions/industry'
-        },
-        {
-          id: 'FSL02',
-          name: '案例库',
-          path: '/solutions/cases'
-        },
-        {
-          id: 'FSL03',
-          name: 'OS 中心',
-          path: '/solutions/os-center'
-        }
-      ]
-    },
-    { 
-      name: '客户百科', 
-      path: '/customer-wiki', 
-      id: 'FCKB',
+    {
+      name: '内容中心',
+      path: '/solutions/industry',
+      id: 'FCC',
       icon: <BookOpen size={18} />,
       children: [
         {
-          id: 'FCKB01',
-          name: '智能选型',
-          path: '/customer-wiki/selection'
+          id: 'FCC-SOL',
+          name: '解决方案',
+          path: '/solutions/industry'
         },
         {
-          id: 'FCKB02',
-          name: '产品列表',
-          path: '/customer-wiki/products'
-        },
-        {
-          id: 'FCKB03',
-          name: '用户指南',
-          path: '/customer-wiki/guides'
-        },
-        {
-          id: 'FCKB04',
-          name: '经销商查找',
-          path: '/solutions/dealers'
+          id: 'FCC-WIKI',
+          name: '客户百科',
+          path: '/customer-wiki'
         }
       ]
     },
-    ...(canUseEshop
-      ? [{
-          name: '在线商城', 
-          path: '/eshop', 
-          id: 'FES',
-          icon: <ShoppingCart size={18} />,
-          children: [
-            {
-              id: 'FES01',
-              name: '热销中',
-              path: '/eshop'
-            },
-            {
-              id: 'FES06',
-              name: '全部商品',
-              path: '/eshop/products'
-            }
-          ]
-        }]
-      : []),
-    ...((!user?.role ||
-        user.role === UserRole.VISITOR ||
-        user.role === UserRole.CUSTOMER ||
-        user.role === UserRole.SALES)
-      ? [{
-          name: '服务与支持',
-          path: '/service#device-warranty',
-          id: 'FSV',
-          icon: <Wrench size={18} />
-        }]
-      : []),
+    {
+      name: '在线商城',
+      path: '/eshop',
+      id: 'FES',
+      icon: <ShoppingCart size={18} />,
+      children: [
+        {
+          id: 'FES01',
+          name: '热销中',
+          path: '/eshop'
+        },
+        {
+          id: 'FES06',
+          name: '全部商品',
+          path: '/eshop/products'
+        }
+      ]
+    },
+    {
+      name: '服务与支持',
+      path: '/service#device-warranty',
+      id: 'FSV',
+      icon: <Wrench size={18} />
+    },
     {
       name: '联系理光',
       path: '/contact/dealer',
@@ -187,7 +143,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
         },
         {
           id: 'FCT03',
-          name: '保修申请表',
+          name: '报修申请表',
           path: '/contact/warranty'
         },
         {
@@ -225,14 +181,12 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
           ]
         }]
       : []),
-    ...((user?.role === UserRole.CUSTOMER || user?.role === UserRole.SALES)
-      ? [{
-          name: '个人中心', 
-          path: '/profile', 
-          id: 'FMP',
-          icon: <Settings size={18} />
-        }]
-      : []),
+    {
+      name: '个人中心',
+      path: '/profile',
+      id: 'FMP',
+      icon: <Settings size={18} />
+    },
   ];
 
   React.useEffect(() => {
@@ -306,18 +260,106 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                       <span className="whitespace-nowrap">{item.name}</span>
                     </NavLink>
                     {item.children && item.children.length > 0 && openMenuId === item.id && (
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px] z-50">
-                        <div className="space-y-2">
-                          {item.children.map((child) => (
-                            <NavLink
-                              key={child.id}
-                              to={child.path || item.path}
-                              className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                            >
-                              {child.name}
-                            </NavLink>
-                          ))}
-                        </div>
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50">
+                        {item.id === 'FCC' ? (
+                          <div className="flex gap-3">
+                            <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[160px]">
+                              <div className="space-y-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveContentRoot('solutions')}
+                                  className={`block w-full text-left rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors ${
+                                    activeContentRoot === 'solutions'
+                                      ? 'bg-red-500 text-white'
+                                      : 'bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red'
+                                  }`}
+                                >
+                                  解决方案
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveContentRoot('wiki')}
+                                  className={`block w-full text-left rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors ${
+                                    activeContentRoot === 'wiki'
+                                      ? 'bg-red-500 text-white'
+                                      : 'bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red'
+                                  }`}
+                                >
+                                  客户百科
+                                </button>
+                              </div>
+                            </div>
+                            {activeContentRoot && (
+                              <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px]">
+                                <div className="space-y-2">
+                                  {activeContentRoot === 'solutions' ? (
+                                    <>
+                                      <NavLink
+                                        to="/solutions/industry"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        行业解决方案
+                                      </NavLink>
+                                      <NavLink
+                                        to="/solutions/cases"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        案例库
+                                      </NavLink>
+                                      <NavLink
+                                        to="/solutions/os-center"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        OS 中心
+                                      </NavLink>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <NavLink
+                                        to="/customer-wiki/selection"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        智能选型
+                                      </NavLink>
+                                      <NavLink
+                                        to="/customer-wiki/products"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        产品列表
+                                      </NavLink>
+                                      <NavLink
+                                        to="/customer-wiki/guides"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        用户指南
+                                      </NavLink>
+                                      <NavLink
+                                        to="/solutions/dealers"
+                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                      >
+                                        经销商查找
+                                      </NavLink>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px]">
+                            <div className="space-y-2">
+                              {item.children.map((child) => (
+                                <NavLink
+                                  key={child.id}
+                                  to={child.path || item.path}
+                                  className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                >
+                                  {child.name}
+                                </NavLink>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -326,18 +368,22 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
             </div>
             
             <div className="hidden md:flex items-center space-x-6">
-              {canUseEshop && (
-                <NavLink 
-                  to="/eshop/cart"
-                  className={({ isActive }) => `relative p-2 transition-colors ${isActive ? 'text-ricoh-red' : 'text-gray-600 hover:text-ricoh-red'}`} 
-                  title="购物车"
-                >
-                  <ShoppingCart size={20} />
-                  {cartCount > 0 && (
-                    <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">{cartCount}</span>
-                  )}
-                </NavLink>
-              )}
+              <NavLink
+                to="/eshop/cart"
+                className={({ isActive }) =>
+                  `relative p-2 transition-colors ${
+                    isActive ? 'text-ricoh-red' : 'text-gray-600 hover:text-ricoh-red'
+                  }`
+                }
+                title="购物车"
+              >
+                <ShoppingCart size={20} />
+                {cartCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-ricoh-red text-white text-[10px] rounded-full px-1.5 py-0.5 leading-none shadow-sm">
+                    {cartCount}
+                  </span>
+                )}
+              </NavLink>
               <button
                 onClick={() => setShowInbox(true)}
                 className="relative p-2 text-gray-600 hover:text-ricoh-red transition-colors"
@@ -358,26 +404,28 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                 <Handshake size={20} />
               </button>
               <div className="flex items-center gap-4 border-l pl-6 border-gray-200 h-8">
-                 <NavLink
-                   to={
-                     user?.role === UserRole.CUSTOMER || user?.role === UserRole.NB || user?.role === UserRole.SALES
-                       ? '/profile'
-                       : (user?.role === UserRole.DISTRIBUTOR || user?.role === UserRole.PARTNER_SI
-                           ? '/partner#partner-zone'
-                           : '/')
-                   }
-                   className="flex items-center gap-3 group"
-                 >
-                   <div className="text-right hidden lg:block">
-                      <div className="text-sm font-bold text-gray-800 group-hover:text-ricoh-red transition-colors">{user?.name || '访客'}</div>
-                      <div className="text-[10px] text-gray-500 uppercase tracking-wide">{getRoleName(user?.role || '')}</div>
-                   </div>
-                   <img src={user?.avatar || 'https://www.ricoh.com.cn/images/common/logo.png'} alt="User" className="w-9 h-9 rounded-full border-2 border-white shadow-sm object-cover group-hover:border-ricoh-red transition-all" />
-
-                 </NavLink>
-                 <button onClick={onLogout} className="ml-3 text-gray-400 hover:text-ricoh-red transition-colors" title="退出登录">
-                   <LogOut size={18} />
-                 </button>
+                <NavLink to="/profile" className="flex items-center gap-3 group">
+                  <div className="text-right hidden lg:block">
+                    <div className="text-sm font-bold text-gray-800 group-hover:text-ricoh-red transition-colors">
+                      {user?.name || '访客'}
+                    </div>
+                    <div className="text-[10px] text-gray-500 uppercase tracking-wide">
+                      {getRoleName(user?.role || '')}
+                    </div>
+                  </div>
+                  <img
+                    src={user?.avatar || 'https://www.ricoh.com.cn/images/common/logo.png'}
+                    alt="User"
+                    className="w-9 h-9 rounded-full border-2 border-white shadow-sm object-cover group-hover:border-ricoh-red transition-all"
+                  />
+                </NavLink>
+                <button
+                  onClick={onLogout}
+                  className="ml-3 text-gray-400 hover:text-ricoh-red transition-colors"
+                  title="退出登录"
+                >
+                  <LogOut size={18} />
+                </button>
               </div>
             </div>
             
@@ -487,19 +535,23 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
           <Mail size={18} />
           <span className="text-[10px] mt-1 font-bold whitespace-nowrap">消息</span>
         </button>
-        {user?.role === UserRole.CUSTOMER && (
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-                isActive ? 'text-ricoh-red' : 'text-gray-400'
-              }`
-            }
-          >
-            <img src={user.avatar} alt="" className={`w-5 h-5 rounded-full border ${location.pathname === '/profile' ? 'border-ricoh-red' : 'border-transparent'}`} />
-            <span className="text-[10px] mt-1 font-bold whitespace-nowrap">我的</span>
-          </NavLink>
-        )}
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+              isActive ? 'text-ricoh-red' : 'text-gray-400'
+            }`
+          }
+        >
+          <img
+            src={user.avatar}
+            alt=""
+            className={`w-5 h-5 rounded-full border ${
+              location.pathname === '/profile' ? 'border-ricoh-red' : 'border-transparent'
+            }`}
+          />
+          <span className="text-[10px] mt-1 font-bold whitespace-nowrap">我的</span>
+        </NavLink>
       </div>
 
       {showInbox && (

@@ -1166,9 +1166,7 @@ const App: React.FC = () => {
                 element={
                   currentUser.role === UserRole.VISITOR
                     ? <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
-                    : currentUser.role === UserRole.CUSTOMER || currentUser.role === UserRole.SALES
-                      ? <Profile user={currentUser} />
-                      : <Navigate to={currentUser.role === UserRole.DISTRIBUTOR || currentUser.role === UserRole.PARTNER_SI || currentUser.role === UserRole.NB ? '/partner#partner-zone' : '/'} replace />
+                    : <Profile user={currentUser} />
                 }
               />
               

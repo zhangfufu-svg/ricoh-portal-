@@ -65,6 +65,76 @@ interface CustomerWikiProps {
   initialView?: 'selection' | 'products' | 'guides';
 }
 
+const OP_WIZARD_STEPS = [
+  {
+    key: 'industry',
+    title: '您所在的行业',
+    description: '请选择您所在的行业（单选）',
+    columns: 3,
+    options: [
+      '金融行业',
+      '制造行业',
+      '教育行业',
+      '物流行业',
+      '政府机关',
+      '广告设计',
+      '文印印刷',
+      '贸易销售',
+      'IT及互联网',
+      '酒店旅游',
+      '其他行业',
+      '超市行业',
+      '建筑行业'
+    ]
+  },
+  {
+    key: 'volume',
+    title: '企业规模与印量',
+    description: '请选择企业规模与月打印量（单选）',
+    columns: 3,
+    options: [
+      { label: '小型企业 · < 1,000 页', value: '< 1,000 页' },
+      { label: '中型企业 · 1,000 - 5,000 页', value: '1,000 - 5,000 页' },
+      { label: '大型企业 · > 5,000 页', value: '> 5,000 页' }
+    ]
+  },
+  {
+    key: 'media',
+    title: '您要打印的介质',
+    description: '请选择主要打印的介质类型（单选）',
+    columns: 3,
+    options: ['普通办公文档', '宣传彩页/照片', '厚纸/标签', '信封/异形介质', '混合类型']
+  },
+  {
+    key: 'function',
+    title: '您需要的功能',
+    description: '请选择设备的主要功能（单选）',
+    columns: 3,
+    options: [
+      { label: '仅打印', value: '仅打印' },
+      { label: '多功能 (打印/扫描/复印)', value: '多功能 (打印/扫描/复印)' },
+      { label: '专业生产型', value: '专业生产型' }
+    ]
+  }
+];
+
+const OS_WIZARD_STEPS = [
+  {
+    key: 'workflow',
+    title: '您的数字化诉求',
+    description: '请选择当前优先解决的数字化工作流需求（单选）',
+    columns: 3,
+    options: ['文档管理', '安全打印', '移动办公']
+  },
+  {
+    key: 'industry',
+    title: '所属行业',
+    description: '请选择所属行业（单选）',
+    columns: 3,
+    options: ['制造业', '医疗卫生', '专业服务']
+  }
+];
+
 const buildWizardBundles = (mode: 'OP' | 'OS', selection: any): Product[] => {
   const printer = PRODUCTS.find((p) => p.category === 'PRINTER');
   const consumable = PRODUCTS.find((p) => p.category === 'CONSUMABLE');
@@ -74,9 +144,9 @@ const buildWizardBundles = (mode: 'OP' | 'OS', selection: any): Product[] => {
   const bundles: Product[] = [];
 
   if (mode === 'OP') {
-    if (selection.color === '彩色 + 黑白' && printer) bundles.push(printer);
+    if (printer) bundles.push(printer);
     if (selection.volume === '> 5,000 页' && consumable) bundles.push(consumable);
-    if (selection.volume !== '> 5,000 页' && rentals[0]) bundles.push(rentals[0]);
+    if ((!selection.volume || selection.volume === '< 1,000 页') && rentals[0]) bundles.push(rentals[0]);
   } else {
     if (software) bundles.push(software);
     if (rentals[0]) bundles.push(rentals[0]);
@@ -215,15 +285,17 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
   };
 
   const handleSelect = (field: string, value: string) => {
-    const next = { ...selection, [field]: value };
-    setSelection(next);
-    if (mode === 'OP') {
-      if (field === 'volume') setStep(1);
-      else if (field === 'color') setStep(2);
-      else if (field === 'function') setShowResult(true);
+    setSelection((prev: any) => ({ ...prev, [field]: value }));
+  };
+
+  const stepsConfig = mode === 'OP' ? OP_WIZARD_STEPS : OS_WIZARD_STEPS;
+  const maxStepIndex = stepsConfig.length - 1;
+
+  const handleConfirmStep = () => {
+    if (step < maxStepIndex) {
+      setStep(step + 1);
     } else {
-      if (field === 'workflow') setStep(1);
-      else if (field === 'industry') setShowResult(true);
+      setShowResult(true);
     }
   };
 
@@ -283,99 +355,71 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                 </div>
                 <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">智能选型引擎</span>
               </div>
+              {!showResult && (
+                <div className="px-10 pt-6 pb-4 bg-white border-b border-gray-100">
+                  <div className="flex items-center justify-between gap-4">
+                    {stepsConfig.map((s, index) => (
+                      <div key={s.key} className="flex-1 flex items-center">
+                        <div
+                          className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
+                            index === step ? 'bg-ricoh-red text-white' : 'bg-gray-200 text-gray-500'
+                          }`}
+                        >
+                          {index + 1}
+                        </div>
+                        <span
+                          className={`ml-2 text-xs font-semibold ${
+                            index === step ? 'text-ricoh-red' : 'text-gray-500'
+                          }`}
+                        >
+                          {s.title}
+                        </span>
+                        {index < stepsConfig.length - 1 && <div className="flex-1 h-px mx-2 bg-gray-200" />}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="p-8">
                 {!showResult ? (
-                  <div className="max-w-xl mx-auto">
-                    {mode === 'OP' && step === 0 && (
-                      <div>
-                        <h3 className="text-xl font-bold mb-6 text-center">您的月打印量大约是多少？</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                          {['< 1,000 页', '1,000 - 5,000 页', '> 5,000 页'].map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => handleSelect('volume', opt)}
-                              className="p-4 rounded-xl border-2 border-gray-100 hover:border-ricoh-red hover:bg-red-50 transition-all text-sm font-medium text-gray-700"
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {mode === 'OP' && step === 1 && (
-                      <div>
-                        <h3 className="text-xl font-bold mb-6 text-center">您是否需要彩色打印？</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          {['仅黑白', '彩色 + 黑白'].map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => handleSelect('color', opt)}
-                              className="p-4 rounded-xl border-2 border-gray-100 hover:border-ricoh-red hover:bg-red-50 transition-all text-sm font-medium text-gray-700"
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {mode === 'OP' && step === 2 && (
-                      <div>
-                        <h3 className="text-xl font-bold mb-6 text-center">您需要的主要功能是什么？</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                          {['仅打印', '多功能 (打印/扫描/复印)', '专业生产型'].map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => handleSelect('function', opt)}
-                              className="p-4 rounded-xl border-2 border-gray-100 hover:border-ricoh-red hover:bg-red-50 transition-all text-sm font-medium text-gray-700"
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {mode === 'OS' && step === 0 && (
-                      <div>
-                        <h3 className="text-xl font-bold mb-6 text-center">您主要的工作流需求是什么？</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                          {['文档管理', '安全打印', '移动办公'].map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => handleSelect('workflow', opt)}
-                              className="p-4 rounded-xl border-2 border-gray-100 hover:border-ricoh-red hover:bg-red-50 transition-all text-sm font-medium text-gray-700"
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {mode === 'OS' && step === 1 && (
-                      <div>
-                        <h3 className="text-xl font-bold mb-6 text-center">所属行业</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                          {['制造业', '医疗卫生', '专业服务'].map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => handleSelect('industry', opt)}
-                              className="p-4 rounded-xl border-2 border-gray-100 hover:border-ricoh-red hover:bg-red-50 transition-all text-sm font-medium text-gray-700"
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-8 flex justify-center gap-2">
-                      {(mode === 'OP' ? [0, 1, 2] : [0, 1]).map((i) => (
+                  <div className="max-w-3xl mx-auto">
+                    {stepsConfig[step] && (
+                      <>
+                        <h3 className="text-xl font-bold mb-2 text-left">{stepsConfig[step].title}</h3>
+                        <p className="text-gray-500 text-sm mb-6">{stepsConfig[step].description}</p>
                         <div
-                          key={i}
-                          className={`h-2 w-2 rounded-full ${i === step ? 'bg-ricoh-red' : 'bg-gray-200'}`}
-                        />
-                      ))}
-                    </div>
+                          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${
+                            stepsConfig[step].columns || 3
+                          } gap-4`}
+                        >
+                          {stepsConfig[step].options.map((opt: any) => {
+                            const optionValue = typeof opt === 'string' ? opt : opt.value;
+                            const optionLabel = typeof opt === 'string' ? opt : opt.label;
+                            const active = selection[stepsConfig[step].key] === optionValue;
+                            return (
+                              <button
+                                key={optionLabel}
+                                type="button"
+                                onClick={() => handleSelect(stepsConfig[step].key, optionValue)}
+                                className={`flex items-center justify-between px-5 py-3 rounded-md border text-sm font-medium ${
+                                  active
+                                    ? 'border-ricoh-red bg-red-50 text-ricoh-red'
+                                    : 'border-gray-200 text-gray-700 hover:border-ricoh-red hover:bg-red-50'
+                                } transition-all`}
+                              >
+                                <span>{optionLabel}</span>
+                                <span
+                                  className={`w-4 h-4 rounded-sm border ${
+                                    active ? 'bg-ricoh-red border-ricoh-red' : 'border-gray-300'
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col md:flex-row gap-8 items-center">
@@ -387,8 +431,7 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                       {mode === 'OP' ? (
                         <>
                           <p className="text-gray-600 mt-4">
-                            基于您对 <span className="font-semibold">{selection.volume}</span> 和{' '}
-                            <span className="font-semibold">{selection.color}</span> 的办公打印需求推荐。
+                            基于您选择的行业、企业规模与打印需求，为您推荐的示例组合。
                           </p>
                           <ul className="mt-4 space-y-2">
                             <li className="flex items-center gap-2 text-sm text-gray-700">
@@ -452,6 +495,25 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                   </div>
                 )}
               </div>
+
+              {!showResult && (
+                <div className="px-8 py-4 bg-gray-50 border-t border-gray-200 flex justify-end gap-4">
+                  <button
+                    type="button"
+                    onClick={resetSelection}
+                    className="px-8 py-2 rounded-full bg-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-300 transition-colors"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmStep}
+                    className="px-8 py-2 rounded-full bg-ricoh-red text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+                  >
+                    确认
+                  </button>
+                </div>
+              )}
 
               {showBrochures && showResult && (
                 <div className="bg-gray-50 p-8 border-t border-gray-200">

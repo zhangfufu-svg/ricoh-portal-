@@ -28,7 +28,7 @@ const ContactWarrantyRequest: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="space-y-3">
-        <h1 className="text-2xl md:text-3xl font-black text-gray-900">保修申请表</h1>
+        <h1 className="text-2xl md:text-3xl font-black text-gray-900">报修申请表</h1>
         <p className="text-sm text-gray-600">
           用于示意在保设备的维修与支持申请。正式环境中可接入理光服务系统，生成服务工单并派单到对应服务网点。
         </p>
@@ -152,7 +152,7 @@ const ContactWarrantyRequest: React.FC = () => {
               type="submit"
               className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700"
             >
-              提交保修申请
+              提交报修申请
             </button>
           </div>
         </form>
@@ -173,7 +173,7 @@ const ContactWarrantyRequest: React.FC = () => {
           </div>
           {submitted && (
             <div className="bg-green-50 border border-green-200 text-green-800 text-xs rounded-2xl px-4 py-3">
-              已模拟提交保修申请，实际环境中可继续串联工单查询与进度通知。
+              已模拟提交报修申请，实际环境中可继续串联工单查询与进度通知。
             </div>
           )}
         </div>
@@ -183,4 +183,3 @@ const ContactWarrantyRequest: React.FC = () => {
 };
 
 export default ContactWarrantyRequest;
-

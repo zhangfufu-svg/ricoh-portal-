@@ -284,11 +284,11 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             <p className="text-xs tracking-[0.3em] uppercase text-gray-400 mb-3">RICOH SERVICE CENTER</p>
             <h1 className="text-3xl md:text-4xl font-bold mb-4">理光企业服务与支持中心</h1>
             <p className="text-sm md:text-base text-gray-300 mb-6">
-              聚焦自助服务，覆盖防伪验证与保修查询。
+              聚焦自助服务，提供防伪验证入口。
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <Link
-                to="/service#device-warranty"
+                to="/service#anti-fake-qr"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
                   section === 'device'
                     ? 'bg-white text-gray-900'
@@ -296,7 +296,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 }`}
               >
                 <ShieldCheck size={16} className="text-ricoh-red" />
-                <span>自助服务</span>
+                <span>防伪验证</span>
               </Link>
             </div>
           </div>
@@ -308,67 +308,23 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
             <div className="flex-1">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                     <ShieldCheck className="text-ricoh-red" /> 
-                    正品查验与保修
+                    正品查验
                 </h2>
-                <div className="mb-4 grid grid-cols-2 gap-3 text-[11px] text-gray-600">
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 flex flex-col gap-1">
-                    <span className="font-bold text-gray-900">防伪验证</span>
-                    <span className="text-gray-500">核验设备或耗材序列号真伪，避免使用非原厂产品。</span>
-                  </div>
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 flex flex-col gap-1">
-                    <span className="font-bold text-gray-900">保修查询</span>
-                    <span className="text-gray-500">查询保修起止日期与状态，为维保与续保提供依据。</span>
+                <div className="mb-4 flex flex-col items-center justify-center gap-3 text-[11px] text-gray-600">
+                  <div
+                    id="anti-fake-qr"
+                    className="flex flex-col items-center justify-center gap-3"
+                  >
+                    <img
+                      src="/image copy.png"
+                      alt="理光防伪鉴定服务小程序二维码"
+                      className="w-32 h-32 md:w-40 md:h-40 rounded-lg object-cover"
+                    />
+                    <p className="text-xs md:text-sm text-gray-600">
+                      使用微信扫一扫识别二维码，进入“理光防伪鉴定服务”小程序完成防伪验证。
+                    </p>
                   </div>
                 </div>
-                <p className="text-gray-500 mb-6">输入您的设备或耗材序列号，验证真伪并查询保修状态。</p>
-                <div className="flex gap-2">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                        <input 
-                            type="text" 
-                            value={serial}
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {setSerial(e.target.value); setVerificationResult('idle')}}
-                            className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ricoh-red"
-                            placeholder="例如：SN-12345678"
-                        />
-                    </div>
-                    <button 
-                        onClick={handleCheck}
-                        className="bg-ricoh-dark text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800"
-                    >
-                        查询
-                    </button>
-                </div>
-                {verificationResult === 'valid' && (
-                    <div className="mt-6 p-5 bg-green-50 border border-green-100 rounded-xl">
-                        <div className="flex items-start gap-4">
-                            <div className="bg-green-600 p-2 rounded-full text-white">
-                                <CheckCircle2 size={24} />
-                            </div>
-                            <div className="flex-1">
-                                <div className="flex justify-between items-start">
-                                    <h4 className="font-bold text-green-800 text-lg mb-1">查验通过：正品理光设备</h4>
-                                    <button className="text-xs bg-white text-green-700 border border-green-200 px-3 py-1 rounded-full font-bold hover:bg-green-100 transition-colors">查看电子证书</button>
-                                </div>
-                                <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-green-700 mt-4">
-                                    <p><span className="opacity-70">产品型号:</span> IM C2000</p>
-                                    <p><span className="opacity-70">生产日期:</span> 2023-11-15</p>
-                                    <p><span className="opacity-70">保修状态:</span> <span className="font-bold bg-green-200 px-2 py-0.5 rounded text-[10px] ml-1">在保修期内</span></p>
-                                    <p><span className="opacity-70">到期日期:</span> 2025-11-14</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-                {verificationResult === 'invalid' && (
-                    <div className="mt-4 p-4 bg-red-50 border border-red-100 text-red-700 rounded-xl text-sm flex items-center gap-3">
-                        <AlertCircle className="text-red-600" size={20} /> 
-                        <div>
-                            <p className="font-bold">查验失败</p>
-                            <p className="opacity-80">无法识别该序列号，请核对后重试或联系客服。</p>
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
         </section>
