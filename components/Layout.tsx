@@ -71,6 +71,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   ];
 
   const unreadCount = inboxMessages.filter(m => m.unread).length;
+  const [searchType, setSearchType] = React.useState<'NAV' | 'PRODUCT' | 'FORM' | 'CASE'>('NAV');
 
   const navItems: NavItem[] = [
     { 
@@ -442,33 +443,58 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
 
           <div className="hidden md:block pb-4">
             <form
-              className="mt-2 flex items-center gap-3 bg-gray-50 rounded-2xl border border-gray-100 px-4 py-2"
+              className="mt-2 flex flex-col gap-2 bg-gray-50 rounded-2xl border border-gray-100 px-4 py-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 const input = e.currentTarget.elements.namedItem('global-search') as HTMLInputElement | null;
                 const value = input?.value.trim() || '';
-                navigate(`/search?q=${encodeURIComponent(value)}`);
+                navigate(`/search?q=${encodeURIComponent(value)}&type=${searchType}`);
               }}
             >
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-                <Search size={16} className="text-gray-400" />
-                <span className="font-semibold text-gray-700">全局搜索</span>
-                <span className="hidden lg:inline text-[11px] text-gray-400">
-                  支持按产品、解决方案等关键字快速检索
-                </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <Search size={16} className="text-gray-400" />
+                  <span className="font-semibold text-gray-700">全局搜索</span>
+                  <span className="hidden lg:inline text-[11px] text-gray-400">
+                    支持按导航、商品、表单、案例等关键字快速检索
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 text-[11px] font-bold">
+                  {[
+                    { id: 'NAV' as const, label: '导航' },
+                    { id: 'PRODUCT' as const, label: '商品' },
+                    { id: 'FORM' as const, label: '表单' },
+                    { id: 'CASE' as const, label: '案例' },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setSearchType(t.id)}
+                      className={`px-2.5 py-1 rounded-full border text-[11px] ${
+                        searchType === t.id
+                          ? 'bg-red-600 border-red-600 text-white'
+                          : 'bg-white border-gray-200 text-gray-600 hover:border-red-400 hover:text-red-600'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <input
-                name="global-search"
-                type="search"
-                placeholder="请输入要搜索的产品名称、解决方案或关键字"
-                className="flex-1 text-sm rounded-xl border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors whitespace-nowrap"
-              >
-                搜索
-              </button>
+              <div className="flex items-center gap-3">
+                <input
+                  name="global-search"
+                  type="search"
+                  placeholder="请输入要搜索的关键字"
+                  className="flex-1 text-sm rounded-xl border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors whitespace-nowrap"
+                >
+                  搜索
+                </button>
+              </div>
             </form>
           </div>
         </div>

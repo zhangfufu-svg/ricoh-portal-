@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, CheckCircle2, User, Users, Wrench, HelpCircle, Settings, PlayCircle } from 'lucide-react';
 import { UserRole } from '../types';
 
+const antiFakeQr = new URL('../image copy.png', import.meta.url).href;
+
 interface ServiceProps {
   userRole: UserRole;
 }
@@ -316,7 +318,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                     className="flex flex-col items-center justify-center gap-3"
                   >
                     <img
-                      src="/image copy.png"
+                      src={antiFakeQr}
                       alt="理光防伪鉴定服务小程序二维码"
                       className="w-32 h-32 md:w-40 md:h-40 rounded-lg object-cover"
                     />

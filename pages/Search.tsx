@@ -5,7 +5,9 @@ import { PRODUCTS, SOLUTIONS_DATA } from '../constants';
 const useQuery = () => new URLSearchParams(useLocation().search);
 
 const Search: React.FC = () => {
-  const q = useQuery().get('q')?.trim().toLowerCase() || '';
+  const query = useQuery();
+  const q = query.get('q')?.trim().toLowerCase() || '';
+  const type = (query.get('type') || 'NAV').toUpperCase();
   const IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23f3f4f6%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22system-ui,sans-serif%22 font-weight=%22bold%22 font-size=%2224%22 fill=%22%239ca3af%22%3ERICOH%3C/text%3E%3C/svg%3E';
 
   const productMatches = PRODUCTS.filter(p =>

@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User, UserRole } from '../types';
-import { MY_DEVICES, ORDERS_DATA } from '../constants';
+import { ORDERS_DATA } from '../constants';
 import { BarChart } from 'recharts';
-import { Printer, AlertTriangle, CheckCircle, Camera, Edit2, Save, X, Award, FileText, Truck, Bell, MessageSquare, Clock, Settings } from 'lucide-react';
+import { Printer, Camera, Edit2, Save, X, Award, FileText, Truck, Bell, MessageSquare, Clock, Settings } from 'lucide-react';
 
 interface ProfileProps {
-    user: User;
+  user: User;
 }
 
-type ProfileTabId = 'devices' | 'orders';
+type ProfileTabId = 'orders';
 
 const Profile: React.FC<ProfileProps> = ({ user }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState<ProfileTabId>(user.role === UserRole.DISTRIBUTOR ? 'orders' : 'devices');
+  const [activeTab, setActiveTab] = useState<ProfileTabId>('orders');
   const [isEditing, setIsEditing] = useState(false);
   const [showPointsPanel, setShowPointsPanel] = useState(false);
   const [showSettingsPanel, setShowSettingsPanel] = useState(false);
@@ -29,8 +29,6 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const [loyaltyHint, setLoyaltyHint] = useState<string | null>(null);
   const [lastLogin] = useState('2025-12-20');
-  const [showBuybackDialog, setShowBuybackDialog] = useState(false);
-  const [buybackDevice, setBuybackDevice] = useState<(typeof MY_DEVICES)[number] | null>(null);
   type ShippingAddress = {
     id: string;
     consignee: string;
@@ -62,9 +60,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const rawTab = params.get('tab');
-    if (rawTab === 'devices' || rawTab === 'orders') {
-      setActiveTab(rawTab);
-    } else if (rawTab === 'workorders') {
+    if (rawTab === 'orders' || rawTab === 'devices' || rawTab === 'workorders') {
       setActiveTab('orders');
     }
   }, [location.search]);
@@ -172,11 +168,6 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   const isDistributor = user.role === UserRole.DISTRIBUTOR;
   const isPartner = user.role === UserRole.PARTNER_SI;
   const isDealer = isDistributor || isPartner;
-
-  const totalDevices = MY_DEVICES.length;
-  const normalDevices = MY_DEVICES.filter(dev => dev.status === '正常').length;
-  const warningDevices = MY_DEVICES.filter(dev => dev.status !== '正常').length;
-  const accountUUID = user.id;
 
   const loyaltyTier =
     points >= 5000 ? '钻石' :
@@ -556,125 +547,21 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
         </div>
 
         <div className="flex border-b border-gray-200">
-            {[
-                { id: 'devices' as ProfileTabId, name: '设备仪表盘', icon: <Printer size={18} /> },
-                { id: 'orders' as ProfileTabId, name: '订单记录', icon: <Truck size={18} /> }
-            ].map((tab: { id: ProfileTabId; name: string; icon: React.ReactNode }) => (
-                <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${
-                        activeTab === tab.id
-                            ? 'border-red-600 text-red-600'
-                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'
-                    }`}
-                >
-                    {tab.icon}
-                    {tab.name}
-                </button>
-            ))}
+          <button
+            type="button"
+            onClick={() => setActiveTab('orders')}
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all border-b-2 ${
+              activeTab === 'orders'
+                ? 'border-red-600 text-red-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'
+            }`}
+          >
+            <Truck size={18} />
+            订单记录
+          </button>
         </div>
 
         <div className="animate-fade-in">
-            {activeTab === 'devices' && (
-                <div id="devices-section" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 space-y-8">
-                        <section className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-5">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <h2 className="text-xl font-bold flex items-center gap-2">
-                                  <Printer className="text-red-600" /> 设备仪表盘
-                                </h2>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  当前账号 UUID 下的设备列表，仅展示已绑定设备
-                                </p>
-                                <p className="text-[11px] text-gray-400 mt-1 font-mono">
-                                  账号 UUID: {accountUUID}
-                                </p>
-                              </div>
-                              <div className="flex gap-2">
-                                <span className="px-2 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold rounded">
-                                  已绑定: {totalDevices} 台
-                                </span>
-                                <span className="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded">
-                                  正常: {normalDevices} 台
-                                </span>
-                                <span className="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded">
-                                  预警: {warningDevices} 台
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {MY_DEVICES.map(dev => (
-                                    <div key={dev.id} className="p-5 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-md transition-all">
-                                        <div className="flex justify-between items-start mb-4">
-                                            <div>
-                                                <h3 className="font-bold text-gray-900">{dev.name}</h3>
-                                                <p className="text-xs text-gray-400 font-mono mt-0.5">S/N: {dev.sn}</p>
-                                            </div>
-                                            <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                                                dev.status === '正常' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700 animate-pulse'
-                                            }`}>
-                                                {dev.status}
-                                            </span>
-                                        </div>
-                                        
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between text-xs">
-                                                <span className="text-gray-500">黑色墨粉 (K)</span>
-                                                <span className="font-bold">{dev.toner.black}%</span>
-                                            </div>
-                                            <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                                                <div className={`h-full transition-all duration-1000 ${dev.toner.black < 10 ? 'bg-red-600' : 'bg-black'}`} style={{width: `${dev.toner.black}%`}} />
-                                            </div>
-                                        </div>
-                                        
-                                        {dev.alerts.length > 0 && (
-                                            <div className="mt-4 p-2 bg-red-50 rounded-lg flex items-center gap-2 text-xs text-red-600 font-medium">
-                                                <AlertTriangle size={14} /> {dev.alerts[0]}
-                                            </div>
-                                        )}
-
-                                        <div className="mt-4 flex items-center justify-between gap-3">
-                                          {isDealer ? (
-                                            <button
-                                              onClick={() => {
-                                                setBuybackDevice(dev);
-                                                setShowBuybackDialog(true);
-                                              }}
-                                              className="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors"
-                                            >
-                                              申请回购（客户）
-                                            </button>
-                                          ) : (
-                                            <>
-                                              <button
-                                                onClick={() => {
-                                                  setBuybackDevice(dev);
-                                                  setShowBuybackDialog(true);
-                                                }}
-                                                className="flex-1 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors"
-                                              >
-                                                申请回购
-                                              </button>
-                                              <button
-                                                onClick={() => navigate(`/eshop?q=${encodeURIComponent(dev.name)}%20墨粉`)}
-                                                className="flex-1 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-bold hover:border-red-200 hover:text-red-600 transition-colors"
-                                              >
-                                                去商城补货
-                                              </button>
-                                            </>
-                                          )}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-                    </div>
-                </div>
-            )}
-
             {activeTab === 'orders' && (
                 <div id="orders-section" className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <h2 className="text-2xl font-bold mb-6">{isDealer ? '渠道订单' : '我的订单'}</h2>
@@ -1034,82 +921,6 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
-        )}
-        {showBuybackDialog && buybackDevice && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="absolute inset-0 bg-black/40"
-              onClick={() => {
-                setShowBuybackDialog(false);
-                setBuybackDevice(null);
-              }}
-            />
-            <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-                    设备回购申请
-                  </div>
-                  <div className="text-lg font-bold text-gray-900 mt-1">
-                    {buybackDevice.name}
-                  </div>
-                  <div className="text-[11px] text-gray-500 font-mono mt-1">
-                    S/N: {buybackDevice.sn}
-                  </div>
-                </div>
-                <button
-                  className="text-xs font-bold text-gray-400 hover:text-gray-600"
-                  onClick={() => {
-                    setShowBuybackDialog(false);
-                    setBuybackDevice(null);
-                  }}
-                >
-                  关闭
-                </button>
-              </div>
-              <div className="space-y-3 text-xs text-gray-700">
-                <div>
-                  <div className="mb-1 font-bold text-gray-500">期望回购时间</div>
-                  <input
-                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
-                    placeholder="例如：本月内 / 1 周内上门评估"
-                  />
-                </div>
-                <div>
-                  <div className="mb-1 font-bold text-gray-500">补充说明（选填）</div>
-                  <textarea
-                    rows={3}
-                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-ricoh-red focus:border-ricoh-red"
-                    placeholder="简单说明设备使用年限、当前状况或回购原因，便于渠道或理光评估。"
-                  />
-                </div>
-                <p className="text-[11px] text-gray-400">
-                  本示例仅为回购意向收集界面，真实环境下会将您的请求提交给负责的渠道伙伴或理光销售代表，并在个人中心显示进度。
-                </p>
-              </div>
-              <div className="flex justify-end gap-3 pt-1">
-                <button
-                  className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50"
-                  onClick={() => {
-                    setShowBuybackDialog(false);
-                    setBuybackDevice(null);
-                  }}
-                >
-                  取消
-                </button>
-                <button
-                  className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700"
-                  onClick={() => {
-                    alert('已提交设备回购申请（演示），后续由渠道或理光跟进。');
-                    setShowBuybackDialog(false);
-                    setBuybackDevice(null);
-                  }}
-                >
-                  提交回购申请（示意）
-                </button>
-              </div>
             </div>
           </div>
         )}

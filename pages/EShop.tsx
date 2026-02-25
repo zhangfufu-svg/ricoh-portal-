@@ -1103,43 +1103,11 @@ const replenishmentReminders = [
       : 'text-white/80 opacity-60';
   };
 
-  const handleSearch = () => {
-    setSearchQuery(searchInput.trim());
-  };
-
   return (
     <div className="min-h-screen bg-gray-50/50 flex flex-col">
       <div className="border-b border-gray-100 bg-white">
         {activeType !== 'MANAGEMENT' && (
           <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col items-center gap-4">
-            <div id="search-products" className="w-full md:max-w-xl">
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                    size={16}
-                  />
-                  <input
-                    type="text"
-                    placeholder="按型号 / 关键字 / 场景搜索商城产品"
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleSearch();
-                      }
-                    }}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-ricoh-red focus:ring-1 focus:ring-ricoh-red/20 bg-gray-50"
-                  />
-                </div>
-                <button
-                  onClick={handleSearch}
-                  className="px-4 py-2.5 rounded-full bg-ricoh-red text-white text-sm font-bold hover:bg-red-700 whitespace-nowrap"
-                >
-                  搜索
-                </button>
-              </div>
-            </div>
             {!isAllProductsPage && (
               <div className="inline-flex rounded-full bg-gray-100/80 p-1 border border-gray-200/80 text-xs md:text-sm font-black text-gray-600">
                 <button

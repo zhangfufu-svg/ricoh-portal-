@@ -347,10 +347,6 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete, initialRole }) => {
     if (!form.contactPhone.trim()) missing.push('联系人手机');
     if (!form.contactEmail.trim()) missing.push('联系人邮箱');
     if (!form.role) missing.push('客户类型');
-    if (form.role === UserRole.DISTRIBUTOR && !form.isSecondaryDealer) {
-      if (!form.primaryDealerName?.trim()) missing.push('一级经销商名称');
-      if (!form.primaryDealerCode?.trim()) missing.push('一级经销商编号');
-    }
     if (missing.length) {
       setError(`请完整填写：${missing.join('、')}`);
       return false;
@@ -517,6 +513,47 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete, initialRole }) => {
                       <div className="mt-2 text-[11px] text-slate-500">
                         身份已在上一步选择，当前表单仅需填写贵司和联系人的基础信息。
                       </div>
+                      {form.role === UserRole.DISTRIBUTOR && (
+                        <div className="mt-3 space-y-3 border-t border-dashed border-slate-200 pt-3">
+                          <div className="text-xs font-semibold text-slate-800">
+                            经销商补充信息（选填）
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                              <div className="text-xs font-semibold text-slate-800 mb-1">
+                                一级经销商名称
+                              </div>
+                              <input
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                                value={form.primaryDealerName ?? ''}
+                                onChange={e =>
+                                  setForm(prev => ({
+                                    ...prev,
+                                    primaryDealerName: e.target.value
+                                  }))
+                                }
+                                placeholder="请输入贵司作为一级经销商登记的名称"
+                              />
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold text-slate-800 mb-1">
+                                一级经销商编号 / 代码
+                              </div>
+                              <input
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                                value={form.primaryDealerCode ?? ''}
+                                onChange={e =>
+                                  setForm(prev => ({
+                                    ...prev,
+                                    primaryDealerCode: e.target.value.toUpperCase()
+                                  }))
+                                }
+                                placeholder="示例：RC-DEALER-001"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </>
                   ) : (
                     <>
