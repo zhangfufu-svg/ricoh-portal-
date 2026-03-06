@@ -39,6 +39,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
   const [shippingPhone, setShippingPhone] = useState('');
   const [shippingDetail, setShippingDetail] = useState('');
   const [shippingError, setShippingError] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'online' | 'offline'>('online');
 
   type ShippingAddress = {
     id: string;
@@ -114,7 +115,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
       return;
     }
     if (checkoutStep === 3) {
-      alert('订单已提交（演示）。您可以在“交易中心”查看订单、电子合同与电子发票。');
+      alert(`订单已提交（演示）。\n支付方式：${paymentMethod === 'online' ? '在线支付' : '线下对公转账'}\n您可以在“交易中心”查看订单、电子合同与电子发票。`);
       navigate('/eshop?view=management&tab=orders');
     }
   };
@@ -428,9 +429,51 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
                       />
                     </div>
                   </div>
-                  <p className="text-[10px] text-gray-400">
-                    该收货信息仅用于本次演示订单，真实环境中将同步到您的“收货地址管理”中供下次复用。
-                  </p>
+                  {checkoutStep === 2 && (
+                    <p className="text-[10px] text-gray-400">
+                      该收货信息仅用于本次演示订单，真实环境中将同步到您的“收货地址管理”中供下次复用。
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {checkoutStep === 3 && (
+                <div className="mb-8 p-6 bg-gray-50 rounded-[2rem] border border-gray-100 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="flex items-center gap-2 mb-2">
+                    <CreditCard size={18} className="text-ricoh-red" />
+                    <span className="text-xs font-black text-gray-900 uppercase tracking-widest">支付方式</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    <button
+                      onClick={() => setPaymentMethod('online')}
+                      className={`relative p-4 rounded-xl border-2 text-left transition-all ${
+                        paymentMethod === 'online'
+                          ? 'border-ricoh-red bg-white shadow-md'
+                          : 'border-transparent bg-white/50 hover:bg-white hover:border-gray-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-gray-900 text-sm">在线支付</span>
+                        {paymentMethod === 'online' && <CheckCircle2 size={16} className="text-ricoh-red" />}
+                      </div>
+                      <p className="text-[10px] text-gray-500">支持微信支付、支付宝、银联快捷支付</p>
+                    </button>
+
+                    <button
+                      onClick={() => setPaymentMethod('offline')}
+                      className={`relative p-4 rounded-xl border-2 text-left transition-all ${
+                        paymentMethod === 'offline'
+                          ? 'border-ricoh-red bg-white shadow-md'
+                          : 'border-transparent bg-white/50 hover:bg-white hover:border-gray-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-gray-900 text-sm">线下对公转账</span>
+                        {paymentMethod === 'offline' && <CheckCircle2 size={16} className="text-ricoh-red" />}
+                      </div>
+                      <p className="text-[10px] text-gray-500">上传银行转账凭证，财务审核后发货</p>
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -439,7 +482,7 @@ const Cart: React.FC<CartProps> = ({ items, onRemove, onClear, onUpdateQty, onAd
                   onClick={handleCheckout}
                   className="w-full py-5 bg-ricoh-red text-white rounded-2xl text-sm font-black hover:bg-red-700 transition-all shadow-xl shadow-red-200 flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
-                  {checkoutStep === 1 ? '确认并继续' : checkoutStep === 2 ? '下一步：设置收货信息' : '提交订单并前往交易中心'}
+                  {checkoutStep === 1 ? '确认并继续' : checkoutStep === 2 ? '确认收货信息' : '提交订单并前往交易中心'}
                   <ArrowRight size={20} />
                 </button>
                 <p className="text-[10px] text-center text-gray-400 font-medium">

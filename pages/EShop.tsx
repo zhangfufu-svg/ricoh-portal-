@@ -113,6 +113,8 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showInvoiceProfileDialog, setShowInvoiceProfileDialog] = useState(false);
   const [showAddressBookDialog, setShowAddressBookDialog] = useState(false);
+  const [showTradeTabs, setShowTradeTabs] = useState(false);
+  const [tradeActiveTab, setTradeActiveTab] = useState<'ALL' | 'CENTER'>('ALL');
   const [addressBook, setAddressBook] = useState<ShippingAddress[]>(() => loadInitialAddressBook());
   const [addressDraft, setAddressDraft] = useState<{ consignee: string; phone: string; detail: string }>({
     consignee: '',
@@ -344,29 +346,63 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
 
   React.useEffect(() => {
     const search = location.search;
-    if (!search) return;
+    const pathname = location.pathname;
+
+    if (!search) {
+      setShowTradeTabs(false);
+      setTradeActiveTab('ALL');
+      return;
+    }
+
     const params = new URLSearchParams(search);
     const view = params.get('view');
     const tab = params.get('tab');
     const tracking = params.get('tracking');
     const q = params.get('q');
     const category = params.get('category');
+
+    if (view === 'promo') {
+      setShowTradeTabs(false);
+      setActiveType('BUY');
+      setActiveCategory('ALL');
+      setActiveHotTab('PROMO');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (view === 'management' && pathname.startsWith('/eshop/products')) {
+      setShowTradeTabs(true);
+      setTradeActiveTab('ALL');
+      setActiveType('BUY');
+      setActiveCategory('ALL');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (view === 'management') {
+      setShowTradeTabs(false);
       if (!user?.role || user.role === UserRole.VISITOR) {
         setShowLoginDialog(true);
         return;
       }
-      setActiveType('MANAGEMENT');
+      setActiveType('MANAGEMENT'); // Do not hide top section
       if (tab === 'orders' || tab === 'contracts' || tab === 'logistics' || tab === 'invoices') {
         setActiveTab(tab);
       }
       if (tracking) {
         setLogisticsTracking(tracking);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Scroll to management section
+      setTimeout(() => {
+        const el = document.getElementById('management-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
       return;
     }
+
     if (category) {
+      setShowTradeTabs(false);
+      setTradeActiveTab('ALL');
       if (category === 'PRINTER' || category === 'OP') {
         setActiveType('BUY');
         setActiveCategory('OP');
@@ -383,13 +419,16 @@ const EShop: React.FC<EShopProps> = ({ user, onAddToCart }) => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+
     if (q) {
+      setShowTradeTabs(false);
+      setTradeActiveTab('ALL');
       setActiveType('BUY');
       setActiveCategory('ALL');
       setSearchQuery(q);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [location.search, user.role]);
+  }, [location.search, location.pathname, user.role]);
 
   React.useEffect(() => {
     if (!location.hash) return;
@@ -1103,6 +1142,28 @@ const replenishmentReminders = [
       : 'text-white/80 opacity-60';
   };
 
+  const handleToggleCompare = (product: Product) => {
+    const exists = compareList.find(p => p.id === product.id);
+    if (exists) {
+      setCompareList(compareList.filter(p => p.id !== product.id));
+      return;
+    }
+    if (compareList.length === 0) {
+      setCompareList([product]);
+      return;
+    }
+    const base = compareList[0];
+    if (base.category !== product.category) {
+      alert('只能选择同一类别的产品进行对比');
+      return;
+    }
+    if (compareList.length >= 3) {
+      alert('最多同时对比 3 款产品');
+      return;
+    }
+    setCompareList([...compareList, product]);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50/50 flex flex-col">
       <div className="border-b border-gray-100 bg-white">
@@ -1186,7 +1247,57 @@ const replenishmentReminders = [
       </div>
 
       <div className="flex-1 max-w-7xl mx-auto px-6 py-10 w-full overflow-visible pb-32 md:pb-40">
-        {activeType === 'BUY' && !isAllProductsPage && (
+        {activeType === 'BUY' && (
+          <div className="flex justify-center mb-8">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchQuery(searchInput.trim());
+              }}
+              className="w-full max-w-2xl flex items-center gap-3"
+            >
+              <div className="flex-1">
+                <div className="flex items-center bg-white rounded-full px-5 py-3 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                  <Search size={18} className="text-gray-400 mr-2" />
+                  <input
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="按型号 / 关键字 / 场景搜索商城产品"
+                    className="flex-1 text-sm text-gray-700 placeholder:text-gray-400 bg-transparent border-none outline-none"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="px-8 py-3 rounded-full bg-ricoh-red text-white text-sm font-black shadow-sm hover:bg-red-700 transition-colors"
+              >
+                搜索
+              </button>
+            </form>
+          </div>
+        )}
+
+        {showTradeTabs && (
+          <div className="flex flex-col gap-6 mb-8">
+            <div className="inline-flex rounded-full bg-gray-100/80 p-1 border border-gray-200/80 text-xs md:text-sm font-black text-gray-600 self-start">
+              <button
+                onClick={() => {
+                  setTradeActiveTab('ALL');
+                  setActiveType('BUY');
+                  setActiveCategory('ALL');
+                }}
+                className={`px-5 py-1.5 rounded-full transition-all ${
+                  tradeActiveTab === 'ALL'
+                    ? 'bg-white text-ricoh-red shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                所有商品
+              </button>
+            </div>
+          </div>
+        )}
+        {activeType === 'BUY' && (
           <div id="member-packages" className="mb-10 space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
@@ -1210,17 +1321,6 @@ const replenishmentReminders = [
                   ))}
                 </div>
               </div>
-              <button
-                onClick={() => {
-                  setActiveType('BUY');
-                  setActiveCategory('ALL');
-                  navigate('/eshop/products');
-                }}
-                className="self-start md:self-auto text-[11px] font-bold text-gray-500 hover:text-ricoh-red flex items-center gap-1"
-              >
-                全部商品
-                <ExternalLink size={14} />
-              </button>
             </div>
             <div className="mt-4 space-y-4">
               {activeHotTab === 'PROMO' && (
@@ -1396,7 +1496,7 @@ const replenishmentReminders = [
           </div>
         )}
 
-        {activeType === 'MANAGEMENT' ? (
+        {/* Management moved below */ false ? (
           /* 沉浸式交易管理看板 */
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between mb-10">
@@ -1655,8 +1755,8 @@ const replenishmentReminders = [
           </div>
         )}
 
-        {/* 产品网格：仅在全部商品页面展示，按销量/上架时间排序 */}
-        {activeType === 'BUY' && isAllProductsPage && (
+        {/* 产品网格：展示所有商品 */}
+        {activeType === 'BUY' && (
           <div id="products-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {sortedProducts.map(product => (
               <div 
@@ -1674,11 +1774,7 @@ const replenishmentReminders = [
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (compareList.find(p => p.id === product.id)) {
-                        setCompareList(compareList.filter(p => p.id !== product.id));
-                      } else if (compareList.length < 3) {
-                        setCompareList([...compareList, product]);
-                      }
+                      handleToggleCompare(product);
                     }}
                     className={`w-6 h-6 rounded border-2 transition-all flex items-center justify-center ${
                       compareList.find(p => p.id === product.id)
@@ -1725,22 +1821,35 @@ const replenishmentReminders = [
                 
                 <p className="text-xs text-gray-500 mb-4 font-medium line-clamp-2 leading-relaxed">{product.description}</p>
                 
-                <div className="mt-auto flex items-center justify-between">
+                <div className="mt-auto flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">Starting From</p>
                     <p className="text-xl font-black text-gray-900">¥{product.price.toLocaleString()}</p>
                   </div>
-                  <button 
-                    onClick={() => product.status !== 'COMING_SOON' && onAddToCart(product)}
-                    disabled={product.status === 'COMING_SOON'}
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all shadow-lg active:scale-90 ${
-                      product.status === 'COMING_SOON'
-                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
-                        : 'bg-gray-900 text-white hover:bg-ricoh-red hover:shadow-ricoh-red/20'
-                    }`}
-                  >
-                    <ShoppingCart size={20} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCompare(product)}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${
+                        compareList.find(p => p.id === product.id)
+                          ? 'border-ricoh-red text-ricoh-red bg-red-50'
+                          : 'border-gray-200 text-gray-600 hover:border-ricoh-red hover:text-ricoh-red'
+                      }`}
+                    >
+                      加入对比
+                    </button>
+                    <button 
+                      onClick={() => product.status !== 'COMING_SOON' && onAddToCart(product)}
+                      disabled={product.status === 'COMING_SOON'}
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all shadow-lg active:scale-90 ${
+                        product.status === 'COMING_SOON'
+                          ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                          : 'bg-gray-900 text-white hover:bg-ricoh-red hover:shadow-ricoh-red/20'
+                      }`}
+                    >
+                      <ShoppingCart size={20} />
+                    </button>
+                  </div>
                 </div>
               </div>
               </div>
@@ -1748,6 +1857,54 @@ const replenishmentReminders = [
           </div>
         )}
         </>
+        )}
+
+        {/* 交易流程 (Trade Flow) - Integrated at bottom */}
+        {activeType === 'MANAGEMENT' && (
+        <div id="management-section" className="mt-16 pt-16 border-t border-gray-200">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center justify-between mb-10">
+              <div>
+                <h1 className="text-3xl font-black text-gray-900 tracking-tight">交易管理中心</h1>
+                <p className="text-gray-500 mt-2 font-medium">管理您的所有订单、合同、物流及发票资产</p>
+              </div>
+              <div className="flex gap-3">
+                <button className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-bold hover:bg-gray-800 transition-all">
+                  <Download size={18} />
+                  导出报表
+                </button>
+              </div>
+            </div>
+
+            {/* 功能切换 Tab */}
+            <div className="flex gap-4 mb-8">
+              {[
+                { id: 'orders', name: '历史订单', icon: <Package size={18} /> },
+                { id: 'contracts', name: '我的合同', icon: <ShieldCheck size={18} /> },
+                { id: 'logistics', name: '物流追踪', icon: <Truck size={18} /> },
+                { id: 'invoices', name: '发票管理', icon: <CreditCard size={18} /> },
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex items-center gap-2.5 px-6 py-3 rounded-2xl text-sm font-bold transition-all ${
+                    activeTab === tab.id 
+                      ? 'bg-ricoh-red text-white shadow-lg shadow-ricoh-red/20' 
+                      : 'bg-white text-gray-500 hover:bg-gray-50 border border-gray-100'
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.name}
+                </button>
+              ))}
+            </div>
+
+            {/* 看板内容区域 */}
+            <div className="grid grid-cols-1 gap-6">
+              {renderOrderPanelContent()}
+            </div>
+          </div>
+        </div>
         )}
       </div>
 

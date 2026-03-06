@@ -366,7 +366,6 @@ export const QUICK_LINKS = {
     { id: 'QL_PRE_DEALER', name: '查找经销商', icon: 'MapPin', path: '/solutions/dealers' },
     { id: 'QL_POST_ORDERS', name: '查询电商订单', icon: 'ShoppingCart', path: '/eshop?view=management&tab=orders' },
     { id: 'QL_POST_CONSUMABLES', name: '增补耗材', icon: 'ShoppingCart', path: '/eshop?q=%E8%80%97%E6%9D%90' },
-    { id: 'QL_POST_SELF_DIAG', name: '自主排障', icon: 'Wrench', path: '/service/knowledge' },
     { id: 'QL_POST_REPAIR', name: '提交报修', icon: 'Wrench', path: '/service/repair#repair-center' },
     { id: 'QL_POST_DOWNLOADS', name: '下载用户手册和驱动', icon: 'Download', path: '/customer-wiki/guides?topic=manual' },
     { id: 'QL_POST_WARRANTY', name: '查询机器/保修状态', icon: 'ShieldCheck', path: '/service#device-warranty' },
@@ -403,6 +402,7 @@ export interface CatalogueProduct {
   id: string;
   name: string;
   subtitle: string;
+  category: string;
   isNew?: boolean;
   image: string;
   functions: string[];
@@ -414,6 +414,7 @@ export const BW_MFP_PRODUCTS: CatalogueProduct[] = [
     id: 'M2510',
     name: 'M 2510',
     subtitle: 'A3黑白数码复合机',
+    category: 'A3_BW_MFP',
     isNew: true,
     image: '/products/image.png',
     functions: ['复印', '打印', '扫描', '传真（选购）'],
@@ -428,6 +429,7 @@ export const BW_MFP_PRODUCTS: CatalogueProduct[] = [
     id: 'M2310N',
     name: 'M 2310N',
     subtitle: 'A3黑白数码复合机',
+    category: 'A3_BW_MFP',
     isNew: true,
     image: '/products/image.png',
     functions: ['复印', '打印', '扫描', '传真（选购）'],
@@ -442,6 +444,7 @@ export const BW_MFP_PRODUCTS: CatalogueProduct[] = [
     id: 'M2810N',
     name: 'M 2810N',
     subtitle: 'A3黑白数码复合机',
+    category: 'A3_BW_MFP',
     isNew: true,
     image: '/products/image.png',
     functions: ['复印', '打印', '扫描', '传真（选购）'],
@@ -843,6 +846,79 @@ export const MANAGED_PRINT_SOLUTIONS: ManagedPrintSolution[] = [
     image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1600&auto=format&fit=crop',
     detailUrl: 'https://www.ricoh.com.cn/products/managed-print-solution/local-secure-printing-solution',
     industries: ['制造业', '通用行业']
+  }
+];
+
+export const PRODUCT_VIDEOS = [
+  {
+    id: 'imc-series-overview',
+    title: 'IM C 系列产品概览：选型与关键卖点',
+    duration: '04:10',
+    category: '产品概览',
+    audience: '新客户/已签约客户/合作伙伴',
+    summary: '覆盖 IM C 系列核心参数差异、典型场景与选型建议，帮助快速理解定位与卖点。',
+    highlights: ['核心参数差异与场景建议', '常见配置组合与扩展选项', '部署要点与运维建议'],
+  },
+  {
+    id: 'smart-workflow-demo',
+    title: '智能工作流演示：扫描到云端与权限控制',
+    duration: '03:35',
+    category: '解决方案演示',
+    audience: '已签约客户/合作伙伴',
+    summary: '模拟演示从扫描、OCR、权限管控到归档的完整链路，适配政企与大型组织流程。',
+    highlights: ['扫描到云端与归档', '权限与审计追踪', '端到端流程示例'],
+  },
+  {
+    id: 'maintenance-basics',
+    title: '基础维护：耗材更换与日常保养要点',
+    duration: '05:05',
+    category: '维护要点',
+    audience: '新客户/合作伙伴',
+    summary: '聚焦耗材更换、常规清洁与常见故障预防，降低停机与重复报修概率。',
+    highlights: ['耗材更换关键步骤', '日常清洁与预防', '常见故障快速排查'],
+  },
+];
+
+export const RICOH_CERTIFICATIONS = [
+  {
+    id: 'ISO9001',
+    title: 'ISO 9001 质量管理体系认证',
+    issuer: 'ISO (International Organization for Standardization)',
+    year: '2025',
+    image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=600&auto=format&fit=crop',
+    description: '理光始终坚持以客户为中心，通过持续改进产品和服务质量，满足客户需求。'
+  },
+  {
+    id: 'ISO14001',
+    title: 'ISO 14001 环境管理体系认证',
+    issuer: 'ISO (International Organization for Standardization)',
+    year: '2025',
+    image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb7d5fa5?q=80&w=600&auto=format&fit=crop',
+    description: '理光致力于环境保护，在产品设计、生产、回收全生命周期中贯彻绿色环保理念。'
+  },
+  {
+    id: 'ISO27001',
+    title: 'ISO 27001 信息安全管理体系认证',
+    issuer: 'ISO (International Organization for Standardization)',
+    year: '2025',
+    image: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?q=80&w=600&auto=format&fit=crop',
+    description: '理光高度重视信息安全，建立完善的信息安全管理体系，保障客户数据安全。'
+  },
+  {
+    id: 'BLI_AWARDS',
+    title: 'BLI 年度最佳产品线奖',
+    issuer: 'Keypoint Intelligence - Buyers Lab',
+    year: '2024',
+    image: 'https://images.unsplash.com/photo-1531545514256-b1400bc00f31?q=80&w=600&auto=format&fit=crop',
+    description: '理光凭借卓越的产品性能和可靠性，多次荣获 BLI 年度大奖。'
+  },
+  {
+    id: 'ENERGY_STAR',
+    title: '能源之星 (Energy Star) 认证',
+    issuer: 'U.S. Environmental Protection Agency',
+    year: '2025',
+    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=600&auto=format&fit=crop',
+    description: '理光多款产品通过能源之星认证，具有出色的节能特性，降低办公能耗。'
   }
 ];
 

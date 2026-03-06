@@ -1,7 +1,21 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Product } from '../types';
-import { PRODUCTS, SOLUTIONS_DATA, MANAGED_PRINT_SOLUTIONS, BW_MFP_PRODUCTS } from '../constants';
-import { Sliders, Check, Download, FileText, Image as ImageIcon, Video, ChevronRight } from 'lucide-react';
+import { PRODUCTS, SOLUTIONS_DATA, MANAGED_PRINT_SOLUTIONS, BW_MFP_PRODUCTS, CatalogueProduct, PRODUCT_VIDEOS, RICOH_CERTIFICATIONS } from '../constants';
+import {
+  Sliders,
+  Check,
+  Download,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  ChevronRight,
+  X,
+  Plus,
+  RefreshCcw,
+  Layers,
+  PlayCircle,
+  Award
+} from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 
 interface ScenarioBundleBase {
@@ -16,6 +30,26 @@ interface ScenarioBundleBase {
 
 interface ScenarioBundle extends Omit<ScenarioBundleBase, 'productId'> {
   product: Product;
+}
+
+interface ScenarioRecommendation {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  tags: string[];
+  industry: string;
+  devices: {
+    id: string;
+    name: string;
+    description: string;
+  }[];
+  services: {
+    id: string;
+    name: string;
+    description: string;
+    link?: string;
+  }[];
 }
 
 const SCENARIO_BUNDLE_CONFIGS: ScenarioBundleBase[] = [
@@ -61,8 +95,88 @@ const SCENARIO_BUNDLES: ScenarioBundle[] = SCENARIO_BUNDLE_CONFIGS.map((cfg) => 
   };
 });
 
+const SCENARIO_RECOMMENDATIONS: ScenarioRecommendation[] = [
+  {
+    id: 'bank-compliance-archive',
+    badge: '高合规影像归档场景推荐',
+    title: '大型银行合规影像归档与电子凭证中心',
+    description:
+      '面向总行及分行海量票据、合同与业务影像资料，打通采集、审核、归档与调阅流程，实现电子凭证集中管理与合规留痕。',
+    tags: ['合规', '影像管理'],
+    industry: '金融业',
+    devices: [
+      {
+        id: 'bank-archive-devices',
+        name: '理光合规影像归档设备组合',
+        description:
+          '在柜面和后台部署多台具备高速双面扫描能力的智能复合机，支持身份证、票据等多种原件高效采集。'
+      }
+    ],
+    services: [
+      {
+        id: 'streamline-nx-management-bank',
+        name: 'RICOH Streamline NX 设备管理方案',
+        description:
+          '集中管理网点设备的打印与扫描策略，提供细粒度审计报表，满足金融行业合规检查要求。',
+        link: '/solutions/industry#managed-print-solutions'
+      },
+      {
+        id: 'streamline-nx-secure-print',
+        name: 'RICOH Streamline NX 安全打印方案',
+        description:
+          '通过用户认证与安全打印队列，降低敏感凭证误取、漏取风险，强化凭证输出环节安全。'
+      }
+    ]
+  },
+  {
+    id: 'manufacturing-central-print',
+    badge: '制造业业务场景推荐',
+    title: '华东制造集团智慧工厂文印集中管控',
+    description:
+      '针对多工厂、多产线的现场文印需求，将分散设备纳入统一平台，实现集中计费、策略管控与成本优化。',
+    tags: ['集中管控', '成本优化'],
+    industry: '制造业',
+    devices: [
+      {
+        id: 'im-c3000-office-bundle',
+        name: '理光 IM C3000 智慧办公出图组合',
+        description:
+          '部署于厂区办公室与管理中心的彩色多功能设备，适合日常报告、流程文件与图纸输出。'
+      },
+      {
+        id: 'im-c3000-high-volume',
+        name: '理光 IM C3000 高速彩色多功能机',
+        description:
+          '面向高印量生产文档和工艺说明，兼顾输出速度、耐久性与彩色表现。'
+      },
+      {
+        id: 'im-c2000-branches',
+        name: '理光 IM C2000/C2500 机型组合',
+        description:
+          '适合车间与分厂的基础文印点位，覆盖日常打印与复印需求，同时便于集中管理。'
+      }
+    ],
+    services: [
+      {
+        id: 'streamline-nx-mps',
+        name: 'RICOH Streamline NX 设备管理方案',
+        description:
+          '集中监控设备状态与使用量，帮助工厂优化设备布局、运维计划与耗材补给。',
+        link: '/solutions/industry#managed-print-solutions'
+      },
+      {
+        id: 'doctraker-is-v3-manufacturing',
+        name: 'DocTraker IS V3 作业影像追溯安全方案',
+        description:
+          '对关键工艺文档输出进行影像留痕，支持审计追踪，减少图纸与工艺信息泄露风险。',
+        link: '/solutions/industry#managed-print-solutions'
+      }
+    ]
+  }
+];
+
 interface CustomerWikiProps {
-  initialView?: 'selection' | 'products' | 'guides';
+  initialView?: 'selection' | 'products' | 'guides' | 'scenarios' | 'videos' | 'qualifications';
 }
 
 const OP_WIZARD_STEPS = [
@@ -263,6 +377,11 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
     document: false
   });
   const [selectedFeatureTags, setSelectedFeatureTags] = useState<string[]>([]);
+  const [scenarioFilter, setScenarioFilter] = useState<string>('全部');
+  const [compareList, setCompareList] = useState<CatalogueProduct[]>([]);
+  const [showCompareBoard, setShowCompareBoard] = useState(false);
+  const [videoCategory, setVideoCategory] = useState<string>('全部');
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
 
   const navigate = useNavigate();
 
@@ -275,6 +394,28 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
     { id: 'T3', name: '行业应用案例集', type: 'PPT', size: '12.8MB', icon: <ImageIcon size={18} /> },
     { id: 'T4', name: '设备操作演示视频', type: 'MP4', size: '45.2MB', icon: <Video size={18} /> }
   ];
+
+  const handleToggleCompare = (product: CatalogueProduct) => {
+    const exists = compareList.find((p) => p.id === product.id);
+    if (exists) {
+      setCompareList(compareList.filter((p) => p.id !== product.id));
+      return;
+    }
+    if (compareList.length === 0) {
+      setCompareList([product]);
+      return;
+    }
+    const base = compareList[0];
+    if (base.category !== product.category) {
+      alert('只能选择同一类别的产品进行对比');
+      return;
+    }
+    if (compareList.length >= 3) {
+      alert('最多同时对比 3 款产品');
+      return;
+    }
+    setCompareList([...compareList, product]);
+  };
 
   const resetSelection = () => {
     setSelection({});
@@ -308,7 +449,7 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
-      {(view === 'selection' || !initialView) && (
+      {view === 'selection' && (
         <section id="selection-guide" className="space-y-8">
           <div className="text-center max-w-2xl mx-auto">
             <h1 className="mt-3 text-3xl font-bold text-gray-900">专属于您的选型向导</h1>
@@ -591,7 +732,7 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                   )}
                 </div>
               </div>
-              <div className="space-y-6">
+              <div id="scenario-bundles" className="space-y-6">
                 {SCENARIO_BUNDLES.filter((bundle) =>
                   selectedFeatureTags.length === 0
                     ? true
@@ -663,6 +804,140 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
               </div>
             </div>
           )}
+        </section>
+      )}
+
+      {view === 'scenarios' && (
+        <section className="space-y-8">
+          <div className="space-y-3">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              典型业务场景推荐
+            </h1>
+            <p className="text-sm md:text-base text-gray-500 max-w-3xl">
+              针对不同行业与业务诉求，预先梳理典型的文印与文档场景，
+              为您匹配合适的设备组合与服务方案，作为项目沟通与方案设计的参考。
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-[11px] md:text-xs">
+            {['全部', '制造业', '金融业', '教育行业', '混合办公', '集中管控', '成本优化'].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => setScenarioFilter(tag)}
+                className={`px-3 py-1 rounded-full border font-semibold transition-all ${
+                  scenarioFilter === tag
+                    ? 'bg-ricoh-red text-white border-ricoh-red'
+                    : 'bg-white text-gray-600 border-gray-200 hover:border-ricoh-red hover:text-ricoh-red'
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-8">
+            {SCENARIO_RECOMMENDATIONS.filter((scenario) => {
+              if (scenarioFilter === '全部') return true;
+              if (scenario.industry.includes(scenarioFilter)) return true;
+              return scenario.tags.includes(scenarioFilter);
+            }).map((scenario) => (
+              <article
+                key={scenario.id}
+                className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 md:p-8 space-y-6"
+              >
+                <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-[11px] font-semibold text-red-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                      <span>{scenario.badge}</span>
+                    </div>
+                    <h2 className="text-lg md:text-xl font-bold text-gray-900">
+                      {scenario.title}
+                    </h2>
+                    <p className="text-xs md:text-sm text-gray-600 leading-relaxed max-w-2xl">
+                      {scenario.description}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {scenario.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-full bg-gray-50 text-gray-600 text-[10px] font-semibold"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-right text-xs md:text-sm text-gray-500">
+                    <div>所属行业</div>
+                    <div className="mt-1 inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-800 font-semibold">
+                      {scenario.industry}
+                    </div>
+                  </div>
+                </header>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                      <span className="w-2 h-2 rounded-full bg-ricoh-red" />
+                      适合的设备
+                    </div>
+                    <div className="space-y-3">
+                      {scenario.devices.map((device) => (
+                        <div
+                          key={device.id}
+                          className="bg-white rounded-2xl border border-gray-100 px-4 py-3 flex flex-col gap-1"
+                        >
+                          <div className="text-xs font-bold text-gray-900">
+                            {device.name}
+                          </div>
+                          <div className="text-[11px] text-gray-500 line-clamp-2">
+                            {device.description}
+                          </div>
+                          <button
+                            className="mt-1 text-[11px] font-bold text-ricoh-red hover:underline self-start"
+                            onClick={() => navigate('/eshop#products-grid')}
+                          >
+                            查看设备详情
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                      <span className="w-2 h-2 rounded-full bg-ricoh-red" />
+                      适合的服务方案
+                    </div>
+                    <div className="space-y-3">
+                      {scenario.services.map((service) => (
+                        <div
+                          key={service.id}
+                          className="bg-white rounded-2xl border border-gray-100 px-4 py-3 flex flex-col gap-1"
+                        >
+                          <div className="text-xs font-bold text-gray-900">
+                            {service.name}
+                          </div>
+                          <div className="text-[11px] text-gray-500 line-clamp-2">
+                            {service.description}
+                          </div>
+                          <button
+                            className="mt-1 text-[11px] font-bold text-ricoh-red hover:underline self-start"
+                            onClick={() =>
+                              navigate(service.link || '/solutions/industry#managed-print-solutions')
+                            }
+                          >
+                            查看方案详情
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       )}
 
@@ -866,6 +1141,19 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                         <li key={line}>{line}</li>
                       ))}
                     </ul>
+                    <div className="mt-auto flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCompare(product)}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${
+                          compareList.find((p) => p.id === product.id)
+                            ? 'border-ricoh-red text-ricoh-red bg-red-50'
+                            : 'border-gray-200 text-gray-600 hover:border-ricoh-red hover:text-ricoh-red'
+                        }`}
+                      >
+                        加入对比
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -968,6 +1256,314 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
             ))}
           </div>
         </section>
+      )}
+
+      {view === 'qualifications' && (
+        <section id="qualifications" className="space-y-8">
+          <div className="space-y-3">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              理光企业资质与认证
+            </h1>
+            <p className="text-sm md:text-base text-gray-500 max-w-3xl">
+              理光始终致力于提供高品质的产品与服务，并积极履行社会责任。以下是理光获得的主要企业资质与认证证书。
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {RICOH_CERTIFICATIONS.map((cert) => (
+              <div
+                key={cert.id}
+                className="bg-white rounded-2xl border border-gray-100 p-6 flex items-start gap-5 shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="w-24 h-32 bg-gray-50 rounded-lg shrink-0 overflow-hidden border border-gray-200">
+                  <img
+                    src={cert.image}
+                    alt={cert.title}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.style.display = 'none';
+                      target.parentElement!.classList.add('flex', 'items-center', 'justify-center');
+                      target.parentElement!.innerHTML = '<span class="text-gray-300"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></span>';
+                    }}
+                  />
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h3 className="text-lg font-bold text-gray-900">{cert.title}</h3>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full font-medium">
+                      {cert.year}
+                    </span>
+                    <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                      {cert.issuer}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed pt-1">
+                    {cert.description}
+                  </p>
+                  <button className="text-xs font-bold text-ricoh-red hover:underline flex items-center gap-1 mt-2">
+                    <Download size={14} />
+                    下载证书副本
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {view === 'videos' && (
+        <section id="video-library" className="space-y-8">
+          <div className="space-y-3">
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              视频中心
+            </h1>
+            <p className="text-sm md:text-base text-gray-500 max-w-3xl">
+              汇集产品演示、操作指南与维护教程，通过视频快速了解理光设备与解决方案。
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-[11px] md:text-xs">
+            {['全部', '产品概览', '解决方案演示', '维护要点'].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => setVideoCategory(tag)}
+                className={`px-3 py-1 rounded-full border font-semibold transition-all ${
+                  videoCategory === tag
+                    ? 'bg-ricoh-red text-white border-ricoh-red'
+                    : 'bg-white text-gray-600 border-gray-200 hover:border-ricoh-red hover:text-ricoh-red'
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PRODUCT_VIDEOS.filter((v) =>
+              videoCategory === '全部' ? true : v.category === videoCategory
+            ).map((video) => (
+              <div
+                key={video.id}
+                className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow group cursor-pointer"
+                onClick={() => setPlayingVideoId(video.id)}
+              >
+                <div className="relative aspect-video bg-gray-900 flex items-center justify-center group-hover:opacity-90 transition-opacity">
+                  <PlayCircle className="w-12 h-12 text-white/80 group-hover:text-white group-hover:scale-110 transition-all" />
+                  <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-medium">
+                    {video.duration}
+                  </span>
+                </div>
+                <div className="p-5 space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-[10px] text-ricoh-red font-bold uppercase tracking-wider">
+                      <span>{video.category}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-gray-900 line-clamp-2 group-hover:text-ricoh-red transition-colors">
+                      {video.title}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
+                    {video.summary}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-gray-50">
+                    {video.highlights.slice(0, 2).map((h) => (
+                      <span
+                        key={h}
+                        className="px-2 py-0.5 rounded-full bg-gray-50 text-gray-500 text-[10px]"
+                      >
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {playingVideoId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-5xl aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10">
+            <button
+              onClick={() => setPlayingVideoId(null)}
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-white/20 transition-colors"
+            >
+              <X size={24} />
+            </button>
+            <div className="w-full h-full flex items-center justify-center text-white">
+              <div className="text-center space-y-4">
+                <p className="text-lg font-bold">此处播放视频 ID: {playingVideoId}</p>
+                <p className="text-sm text-gray-400">（演示模式：实际项目中此处嵌入视频播放器）</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {compareList.length > 0 && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-10 duration-500">
+          <div className="bg-white/80 backdrop-blur-xl border border-white shadow-2xl rounded-3xl p-4 flex items-center gap-6">
+            <div className="flex -space-x-4">
+              {compareList.map((p) => (
+                <div
+                  key={p.id}
+                  className="w-14 h-14 bg-white rounded-2xl p-2 border border-gray-100 shadow-sm relative group"
+                >
+                  {p.image ? (
+                    <img src={p.image} alt={p.name} className="w-full h-full object-contain" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
+                      无图
+                    </div>
+                  )}
+                  <button
+                    onClick={() => setCompareList((prev) => prev.filter((x) => x.id !== p.id))}
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-gray-900 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+              {compareList.length < 3 && (
+                <div className="w-14 h-14 border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center text-gray-300">
+                  <Plus size={20} />
+                </div>
+              )}
+            </div>
+            <div className="h-10 w-px bg-gray-200" />
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-black text-gray-900">{compareList.length}/3 已选对比</span>
+              <button
+                disabled={compareList.length < 2}
+                onClick={() => setShowCompareBoard(true)}
+                className="px-6 py-2.5 bg-ricoh-red text-white rounded-xl text-sm font-bold hover:bg-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-red-200"
+              >
+                开始参数对比
+              </button>
+              <button
+                onClick={() => setCompareList([])}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <RefreshCcw size={18} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showCompareBoard && (
+        <div className="fixed inset-0 z-[80] bg-gray-900/95 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
+          <div className="max-w-6xl mx-auto px-6 py-10">
+            <div className="flex items-center justify-between mb-10">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-ricoh-red rounded-2xl flex items-center justify-center text-white">
+                  <Layers size={24} />
+                </div>
+                <div>
+                  <h2 className="text-3xl font-black text-white tracking-tight">产品对比</h2>
+                  <p className="text-gray-400 text-sm mt-1">
+                    横向对比同一类别的多款设备，帮您快速做决策。
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowCompareBoard(false)}
+                className="w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-4 gap-px bg-white/10 rounded-[2.5rem] overflow-hidden border border-white/10">
+              <div className="bg-white/5 p-8 space-y-10">
+                <div className="h-40 flex items-end">
+                  <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">对比要点</p>
+                </div>
+                {['设备类别', '主要功能', '推荐卖点'].map((label, idx) => (
+                  <div
+                    key={label}
+                    className="pt-8 border-t border-white/10 h-[88px] flex items-center"
+                  >
+                    <div>
+                      <p className="text-sm font-black text-white">{label}</p>
+                      <p className="text-[10px] text-white/40 font-bold mt-1 uppercase">
+                        {idx === 0 ? 'Category' : idx === 1 ? 'Functions' : 'Highlights'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {compareList.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white/5 p-8 space-y-10 group hover:bg-white/[0.08] transition-colors"
+                >
+                  <div className="h-40 flex flex-col items-center text-center">
+                    {p.image && (
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        className="w-28 h-28 object-contain mb-4 group-hover:scale-110 transition-transform duration-500"
+                      />
+                    )}
+                    <h4 className="text-lg font-black text-white line-clamp-1">{p.name}</h4>
+                    <p className="text-[11px] text-white/60 mt-1 line-clamp-1">{p.subtitle}</p>
+                    <p className="text-[10px] text-ricoh-red font-black mt-1 uppercase tracking-wider">
+                      {p.category}
+                    </p>
+                  </div>
+
+                  <div className="pt-8 border-t border-white/10 h-[88px] flex items-center">
+                    <p className="text-sm text-white/80 leading-relaxed line-clamp-2">
+                      {p.subtitle || p.category}
+                    </p>
+                  </div>
+                  <div className="pt-8 border-t border-white/10 h-[88px] flex items-center">
+                    <div className="flex flex-wrap gap-2">
+                      {p.functions.map((fn) => (
+                        <span
+                          key={fn}
+                          className="px-2 py-1 rounded-full bg-white/10 text-[11px] text-white/80"
+                        >
+                          {fn}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pt-8 border-t border-white/10 h-[88px] flex items-center">
+                    <p className="text-sm text-white/80 leading-relaxed line-clamp-3">
+                      {p.bullets.join('；')}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+              {[...Array(3 - compareList.length)].map((_, index) => (
+                <div
+                  key={index}
+                  className="bg-white/5 p-8 flex flex-col items-center justify-center"
+                >
+                  <div className="w-20 h-20 border-2 border-dashed border-white/10 rounded-3xl flex items-center justify-center text-white/10 mb-4">
+                    <Plus size={32} />
+                  </div>
+                  <p className="text-xs text-white/20 font-black">添加产品对比</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-10 flex justify-center">
+              <button
+                onClick={() => setShowCompareBoard(false)}
+                className="px-10 py-4 bg-white/10 text-white rounded-2xl text-sm font-black hover:bg-white/20 transition-all border border-white/10"
+              >
+                返回产品列表
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

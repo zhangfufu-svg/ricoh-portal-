@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SOLUTIONS_DATA, PRODUCTS, MANAGED_PRINT_SOLUTIONS } from '../constants';
-import { Check, ChevronRight, Sliders, Download, FileText, Image as ImageIcon, Video, Star, MapPin, X, MessageSquare, Phone, Calendar, ArrowRight } from 'lucide-react';
+import { Check, ChevronRight, Sliders, Download, FileText, Image as ImageIcon, Video, Star, MapPin, X, MessageSquare, Phone, Calendar, ArrowRight, Filter } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserRole, Product } from '../types';
 
@@ -168,6 +168,17 @@ const Solutions: React.FC<SolutionsProps> = ({ userRole, view = 'wizard' }) => {
     const timer = setTimeout(() => setShowSmsTip(false), 6000);
     return () => clearTimeout(timer);
   }, [showSmsTip]);
+
+  const [caseIndustry, setCaseIndustry] = useState('全部');
+  const [caseTag, setCaseTag] = useState('全部');
+
+  const filteredCases = CASES_DATA.filter(c => {
+    const matchIndustry = caseIndustry === '全部' || c.industry === caseIndustry;
+    const matchTag = caseTag === '全部' || c.tags.includes(caseTag);
+    return matchIndustry && matchTag;
+  });
+
+  const allCaseTags = Array.from(new Set(CASES_DATA.flatMap(c => c.tags)));
 
   const handleSelect = (key: string, value: string) => {
     setSelection({ ...selection, [key]: value });
@@ -624,35 +635,120 @@ const Solutions: React.FC<SolutionsProps> = ({ userRole, view = 'wizard' }) => {
           style={{ scrollMarginTop: '72px' }}
           className="space-y-6"
         >
+          <div className="flex flex-col md:flex-row gap-6 items-start justify-between bg-gray-50 p-6 rounded-2xl border border-gray-100">
+            <div className="space-y-4 flex-1 w-full">
+              <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                <Filter size={18} className="text-ricoh-red" />
+                <span>筛选案例</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setCaseIndustry('全部')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${
+                    caseIndustry === '全部'
+                      ? 'bg-ricoh-red text-white border-ricoh-red'
+                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  全部行业
+                </button>
+                {['制造业', '金融业', '教育行业', '通用行业'].map((ind) => (
+                  <button
+                    key={ind}
+                    onClick={() => setCaseIndustry(ind)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${
+                      caseIndustry === ind
+                        ? 'bg-ricoh-red text-white border-ricoh-red'
+                        : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    {ind}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-4 flex-1 w-full md:border-l md:border-gray-200 md:pl-6">
+              <div className="text-sm font-bold text-gray-900">热门标签</div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setCaseTag('全部')}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    caseTag === '全部'
+                      ? 'bg-gray-800 text-white'
+                      : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                  }`}
+                >
+                  全部
+                </button>
+                {allCaseTags.map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => setCaseTag(tag)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                      caseTag === tag
+                        ? 'bg-gray-800 text-white'
+                        : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900">全部成功案例</h2>
+            <h2 className="text-2xl font-bold text-gray-900">
+              共找到 {filteredCases.length} 个成功案例
+            </h2>
             <span className="text-xs font-bold text-gray-400">按时间倒序展示</span>
           </div>
+
           <div className="space-y-4">
-            {CASES_DATA.map((c) => (
-              <div
-                key={c.id}
-                className="bg-white rounded-2xl border border-gray-100 p-5 md:p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => navigate(`/solutions/cases/${c.id}`)}
-              >
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700">
-                    {c.industry}
-                  </span>
-                  {c.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-ricoh-red"
-                    >
-                      {tag}
+            {filteredCases.length > 0 ? (
+              filteredCases.map((c) => (
+                <div
+                  key={c.id}
+                  className="bg-white rounded-2xl border border-gray-100 p-5 md:p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer group"
+                  onClick={() => navigate(`/solutions/cases/${c.id}`)}
+                >
+                  <div className="flex flex-wrap items-center gap-3 mb-3">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700">
+                      {c.industry}
                     </span>
-                  ))}
-                  <span className="ml-auto text-xs text-gray-400">{c.date}</span>
+                    {c.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-ricoh-red"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    <span className="ml-auto text-xs text-gray-400">{c.date}</span>
+                  </div>
+                  <div className="flex justify-between items-start gap-4">
+                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2 group-hover:text-ricoh-red transition-colors">
+                      {c.title}
+                    </h3>
+                    <ChevronRight className="text-gray-300 group-hover:text-ricoh-red transition-colors" size={20} />
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">{c.summary}</p>
                 </div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">{c.title}</h3>
-                <p className="text-sm text-gray-600 leading-relaxed">{c.summary}</p>
+              ))
+            ) : (
+              <div className="text-center py-20 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
+                <p className="text-gray-500 font-medium">未找到匹配的案例</p>
+                <button
+                  onClick={() => {
+                    setCaseIndustry('全部');
+                    setCaseTag('全部');
+                  }}
+                  className="mt-4 text-sm text-ricoh-red font-bold hover:underline"
+                >
+                  清除筛选条件
+                </button>
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}

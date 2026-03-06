@@ -34,6 +34,7 @@ import ContactRecycleRequest from './pages/ContactRecycleRequest';
 import CustomerWikiProductDetail from './pages/CustomerWikiProductDetail';
 import ActivityRegistration from './pages/ActivityRegistration';
 import EcoPartnerSupport from './pages/EcoPartnerSupport';
+import ProductComparePage from './pages/ProductComparePage';
 import Login from './components/Login';
 
 interface RequireLoginProps {
@@ -59,6 +60,28 @@ const RequireLogin: React.FC<RequireLoginProps> = ({ message }) => {
       </button>
     </div>
   );
+};
+
+type FrontendRole =
+  | 'VISITOR'
+  | 'REGISTERED_USER'
+  | 'UNVERIFIED_NB'
+  | 'DEALER_SI'
+  | 'INTERNAL_SALES';
+
+const deriveFrontendRole = (role: UserRole, isRegistered: boolean): FrontendRole => {
+  if (role === UserRole.VISITOR) return 'VISITOR';
+  if (role === UserRole.SALES) return 'INTERNAL_SALES';
+  if (role === UserRole.CUSTOMER) return 'REGISTERED_USER';
+  if (role === UserRole.NB && !isRegistered) return 'UNVERIFIED_NB';
+  if (
+    role === UserRole.NB ||
+    role === UserRole.DISTRIBUTOR ||
+    role === UserRole.PARTNER_SI
+  ) {
+    return 'DEALER_SI';
+  }
+  return 'REGISTERED_USER';
 };
 
 const MOCK_USERS: Record<UserRole, User> = {
@@ -998,8 +1021,18 @@ const App: React.FC = () => {
     (window as any).__addToCart = (p: Product) => handleAddToCart(p);
   }, []);
 
-  const handleRoleChange = (role: UserRole, companyNameOverride?: string) => {
+  const handleRoleChange = (
+    role: UserRole,
+    companyNameOverride?: string,
+    options?: { registeredOverride?: boolean }
+  ) => {
     localStorage.setItem('user_identity', role);
+    if (options && typeof options.registeredOverride === 'boolean') {
+      setIsRegistered(options.registeredOverride);
+      try {
+        localStorage.setItem('rc_onboarded', options.registeredOverride ? '1' : '0');
+      } catch {}
+    }
     const baseUser = MOCK_USERS[role] || MOCK_USERS[UserRole.VISITOR];
     setCurrentUser(
       companyNameOverride && role !== UserRole.VISITOR
@@ -1044,6 +1077,8 @@ const App: React.FC = () => {
       return next.filter(it => it.qty > 0);
     });
   };
+
+  const frontendRole = deriveFrontendRole(currentUser.role, isRegistered);
 
   return (
     <Router>
@@ -1092,7 +1127,12 @@ const App: React.FC = () => {
           )
         ) : (
           <>
-            <Layout user={currentUser} onLogout={handleLogout} cartCount={cartItems.reduce((s, it) => s + it.qty, 0)}>
+            <Layout
+              user={currentUser}
+              onLogout={handleLogout}
+              cartCount={cartItems.reduce((s, it) => s + it.qty, 0)}
+              frontRole={frontendRole}
+            >
               <Routes>
               <Route path="/" element={<Home user={currentUser} />} />
               <Route
@@ -1108,6 +1148,7 @@ const App: React.FC = () => {
               <Route path="/solutions/managed-print/:id" element={<ManagedPrintSolutionDetail />} />
               <Route path="/solutions/cases/:id" element={<SolutionCaseDetail />} />
               <Route path="/solutions/dealers" element={<DealerLocator />} />
+              <Route path="/solutions/product-compare" element={<ProductComparePage />} />
               <Route path="/eshop" element={<EShop user={currentUser} onAddToCart={handleAddToCart} />} />
               <Route path="/eshop/products" element={<EShop user={currentUser} onAddToCart={handleAddToCart} />} />
               <Route path="/marketing/:id" element={<EshopMarketingDetail />} />
@@ -1116,9 +1157,12 @@ const App: React.FC = () => {
               <Route path="/eshop/cart" element={<Cart items={cartItems} onRemove={handleRemoveFromCart} onClear={handleClearCart} onUpdateQty={handleUpdateQty} onAddToCart={handleAddToCart} />} />
               <Route path="/customer-wiki" element={<CustomerWiki />} />
               <Route path="/customer-wiki/selection" element={<CustomerWiki initialView="selection" />} />
+              <Route path="/customer-wiki/scenarios" element={<CustomerWiki initialView="scenarios" />} />
               <Route path="/customer-wiki/products" element={<CustomerWiki initialView="products" />} />
               <Route path="/customer-wiki/products/:id" element={<CustomerWikiProductDetail />} />
               <Route path="/customer-wiki/guides" element={<CustomerWiki initialView="guides" />} />
+              <Route path="/customer-wiki/videos" element={<CustomerWiki initialView="videos" />} />
+              <Route path="/customer-wiki/qualifications" element={<CustomerWiki initialView="qualifications" />} />
               <Route path="/contact/dealer" element={<ContactDealerApplication />} />
               <Route path="/contact/product" element={<ContactProductInquiry />} />
               <Route path="/contact/warranty" element={<ContactWarrantyRequest />} />
@@ -1178,10 +1222,7 @@ const App: React.FC = () => {
               <Route
                 path="/partner"
                 element={
-                  currentUser.role === UserRole.PARTNER_SI ||
-                  currentUser.role === UserRole.DISTRIBUTOR ||
-                  currentUser.role === UserRole.NB ||
-                  currentUser.role === UserRole.SALES
+                  frontendRole === 'DEALER_SI'
                     ? <PartnerZone userRole={currentUser.role} />
                     : <Navigate to="/" replace />
                 }
@@ -1189,10 +1230,7 @@ const App: React.FC = () => {
               <Route
                 path="/partner/learning"
                 element={
-                  currentUser.role === UserRole.PARTNER_SI ||
-                  currentUser.role === UserRole.DISTRIBUTOR ||
-                  currentUser.role === UserRole.NB ||
-                  currentUser.role === UserRole.SALES
+                  frontendRole === 'DEALER_SI'
                     ? <LearningCenter />
                     : <Navigate to="/" replace />
                 }
@@ -1201,9 +1239,15 @@ const App: React.FC = () => {
               <Route
                 path="/profile"
                 element={
-                  currentUser.role === UserRole.VISITOR
-                    ? <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
-                    : <Profile user={currentUser} />
+                  frontendRole === 'VISITOR'
+                    ? (
+                      <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
+                    )
+                    : frontendRole === 'INTERNAL_SALES'
+                      ? (
+                        <RequireLogin message="内部销售视角下暂不开放个人中心入口，请切换其他角色体验。" />
+                      )
+                      : <Profile user={currentUser} />
                 }
               />
               
@@ -1214,7 +1258,10 @@ const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>
-          <RoleSwitcher currentRole={currentUser.role} onChange={role => handleRoleChange(role)} />
+          <RoleSwitcher
+            currentRole={currentUser.role}
+            onChange={(role, opts) => handleRoleChange(role, undefined, opts)}
+          />
           </>
         )}
         {isLoggedIn && <GeminiAssistant userRole={currentUser.role} />}

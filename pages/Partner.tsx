@@ -313,8 +313,8 @@ const Partner: React.FC = () => {
                             <Package size={20} />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-gray-900">O2O 活动支持</h2>
-                            <p className="text-xs text-gray-500">申请市场活动物料</p>
+                            <h2 className="text-lg font-bold text-gray-900">线下展厅预约</h2>
+                            <p className="text-xs text-gray-500">预约参观理光线下展厅</p>
                         </div>
                     </div>
                     <EventMaterialForm />

@@ -18,14 +18,22 @@ type NavItem = {
   children?: NavSubItem[];
 };
 
+type FrontRole =
+  | 'VISITOR'
+  | 'REGISTERED_USER'
+  | 'UNVERIFIED_NB'
+  | 'DEALER_SI'
+  | 'INTERNAL_SALES';
+
 interface LayoutProps {
   children: React.ReactNode;
   user: User;
   onLogout: () => void;
   cartCount?: number;
+  frontRole?: FrontRole;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0 }) => {
+const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0, frontRole }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   const [showInbox, setShowInbox] = React.useState(false);
@@ -73,6 +81,28 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   const unreadCount = inboxMessages.filter(m => m.unread).length;
   const [searchType, setSearchType] = React.useState<'NAV' | 'PRODUCT' | 'FORM' | 'CASE'>('NAV');
 
+  const effectiveFrontRole: FrontRole = React.useMemo(() => {
+    if (frontRole) return frontRole;
+    if (user.role === UserRole.VISITOR) return 'VISITOR';
+    if (user.role === UserRole.SALES) return 'INTERNAL_SALES';
+    if (user.role === UserRole.CUSTOMER) return 'REGISTERED_USER';
+    if (
+      user.role === UserRole.NB ||
+      user.role === UserRole.DISTRIBUTOR ||
+      user.role === UserRole.PARTNER_SI
+    ) {
+      return 'DEALER_SI';
+    }
+    return 'REGISTERED_USER';
+  }, [frontRole, user.role]);
+
+  const showServiceSupport = effectiveFrontRole !== 'VISITOR';
+  const showPartnerZone = effectiveFrontRole === 'DEALER_SI';
+  const showProfileNav =
+    effectiveFrontRole === 'REGISTERED_USER' ||
+    effectiveFrontRole === 'UNVERIFIED_NB' ||
+    effectiveFrontRole === 'DEALER_SI';
+
   const navItems: NavItem[] = [
     { 
       name: '首页', 
@@ -81,19 +111,62 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       icon: <LayoutDashboard size={18} />
     },
     {
+      name: '选择理光',
+      path: '/solutions/industry',
+      id: 'FCR',
+      icon: <Briefcase size={18} />,
+      children: [
+        {
+          id: 'FCR02',
+          name: '智能选型',
+          path: '/customer-wiki/selection'
+        },
+        {
+          id: 'FCR05',
+          name: '产品对比',
+          path: '/solutions/product-compare'
+        },
+        {
+          id: 'FCR01',
+          name: '解决方案',
+          path: '/solutions/industry'
+        },
+        {
+          id: 'FCR03',
+          name: '经销商查找',
+          path: '/solutions/dealers'
+        },
+        {
+          id: 'FCR04',
+          name: '联系理光',
+          path: '/contact/dealer'
+        }
+      ]
+    },
+    {
       name: '内容中心',
       path: '/solutions/industry',
       id: 'FCC',
       icon: <BookOpen size={18} />,
       children: [
         {
+          id: 'FCC-SCENE',
+          name: '场景推荐',
+          path: '/customer-wiki/scenarios'
+        },
+        {
           id: 'FCC-SOL',
           name: '解决方案',
           path: '/solutions/industry'
         },
         {
+          id: 'FCC-PROD',
+          name: '产品列表',
+          path: '/customer-wiki/products'
+        },
+        {
           id: 'FCC-WIKI',
-          name: '客户百科',
+          name: '资料库',
           path: '/customer-wiki'
         }
       ]
@@ -102,92 +175,77 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       name: '在线商城',
       path: '/eshop',
       id: 'FES',
-      icon: <ShoppingCart size={18} />,
-      children: [
-        {
-          id: 'FES01',
-          name: '热销中',
-          path: '/eshop'
-        },
-        {
-          id: 'FES06',
-          name: '全部商品',
-          path: '/eshop/products'
-        }
-      ]
+      icon: <ShoppingCart size={18} />
     },
-    {
-      name: '服务与支持',
-      path: '/service#device-warranty',
-      id: 'FSV',
-      icon: <Wrench size={18} />
-    },
-    {
-      name: '联系理光',
-      path: '/contact/dealer',
-      id: 'FCT',
-      icon: <Wrench size={18} />,
-      children: [
-        ...(user?.role === UserRole.NB
-          ? [
+    ...(showServiceSupport
+      ? [
+          {
+            name: '服务与支持',
+            path: '/service#device-warranty',
+            id: 'FSV',
+            icon: <Wrench size={18} />,
+            children: [
               {
-                id: 'FCT01',
-                name: '二级经销商申请表',
-                path: '/contact/dealer'
+                id: 'FSV01',
+                name: '防伪验证',
+                path: '/service#device-warranty'
+              },
+              {
+                id: 'FSV04',
+                name: '状态查询',
+                path: '/service?action=status_query'
+              },
+              {
+                id: 'FSV02',
+                name: '保修申请表',
+                path: '/service#warranty'
+              },
+              {
+                id: 'FSV03',
+                name: '回收与ESG',
+                path: '/service#recycle'
               }
             ]
-          : []),
-        {
-          id: 'FCT02',
-          name: '产品咨询申请表',
-          path: '/contact/product'
-        },
-        {
-          id: 'FCT03',
-          name: '报修申请表',
-          path: '/contact/warranty'
-        },
-        {
-          id: 'FCT04',
-          name: '回收申请表',
-          path: '/contact/recycle'
-        }
-      ]
-    },
-    ...((user?.role === UserRole.NB ||
-        user?.role === UserRole.DISTRIBUTOR ||
-        user?.role === UserRole.PARTNER_SI ||
-        user?.role === UserRole.SALES)
-      ? [{
-          name: '伙伴专区',
-          path: '/partner#partner-zone',
-          id: 'FDT',
-          icon: <UserIcon size={18} />,
-          children: [
-            {
-              id: 'FDT01',
-              name: '业务支持',
-              path: '/partner#partner-zone'
-            },
-            {
-              id: 'FDT02',
-              name: '学习中心',
-              path: '/partner/learning#dealer-academy'
-            },
-            {
-              id: 'FDT03',
-              name: '生态合作伙伴',
-              path: '/partner/eco-partner'
-            }
-          ]
-        }]
+          }
+        ]
       : []),
-    {
-      name: '个人中心',
-      path: '/profile',
-      id: 'FMP',
-      icon: <Settings size={18} />
-    },
+    ...(showPartnerZone
+      ? [
+          {
+            name: '伙伴专区',
+            path: '/partner#partner-zone',
+            id: 'FDT',
+            icon: <UserIcon size={18} />,
+            children: [
+              {
+                id: 'FDT01',
+                name: '业务支持',
+                path: '/partner#partner-zone'
+              },
+              {
+                id: 'FDT02',
+                name: '学习中心',
+                path: '/partner/learning#dealer-academy'
+              },
+              {
+                id: 'FDT03',
+                name: '生态合作伙伴',
+                path: '/partner/eco-partner'
+              }
+            ]
+          }
+        ]
+      : []),
+    ...(showProfileNav
+      ? [
+          {
+            name: '个人中心',
+            path: '/profile',
+            id: 'FMP',
+            icon: <Settings size={18} />
+          }
+        ]
+      : []),
   ];
 
   React.useEffect(() => {
@@ -198,16 +256,20 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
     };
   }, []);
 
-  const getRoleName = (role: string) => {
-    switch(role) {
-      case UserRole.NB: return '二级经销商';
-      case UserRole.CUSTOMER: return '大客户';
-      case UserRole.DISTRIBUTOR: return '一级经销商';
-      case UserRole.PARTNER_SI: return '系统集成商';
-      case UserRole.SALES: return '销售';
-      case UserRole.VISITOR:
+  const getRoleName = (role: FrontRole) => {
+    switch (role) {
+      case 'VISITOR':
+        return '游客';
+      case 'REGISTERED_USER':
+        return '注册用户';
+      case 'UNVERIFIED_NB':
+        return '未认证二级代理商';
+      case 'DEALER_SI':
+        return '一/二级代理商、SI';
+      case 'INTERNAL_SALES':
+        return '内部销售';
       default:
-        return '访客';
+        return '游客';
     }
   };
 
@@ -263,88 +325,64 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                     {item.children && item.children.length > 0 && openMenuId === item.id && (
                       <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50">
                         {item.id === 'FCC' ? (
-                          <div className="flex gap-3">
-                            <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[160px]">
-                              <div className="space-y-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveContentRoot('solutions')}
-                                  className={`block w-full text-left rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors ${
-                                    activeContentRoot === 'solutions'
-                                      ? 'bg-red-500 text-white'
-                                      : 'bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red'
-                                  }`}
-                                >
-                                  解决方案
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveContentRoot('wiki')}
-                                  className={`block w-full text-left rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors ${
-                                    activeContentRoot === 'wiki'
-                                      ? 'bg-red-500 text-white'
-                                      : 'bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red'
-                                  }`}
-                                >
-                                  客户百科
-                                </button>
-                              </div>
+                          <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-4 px-4 space-y-3 min-w-[220px]">
+                            <NavLink
+                              to="/customer-wiki/scenarios"
+                              className="block rounded-[24px] px-4 py-3 text-[13px] font-medium bg-red-50/60 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                            >
+                              场景推荐
+                            </NavLink>
+
+                            <div className="rounded-[24px] bg-red-50/80 px-4 py-3 space-y-1.5">
+                              <div className="text-[13px] font-bold text-gray-900">解决方案</div>
+                              <NavLink
+                                to="/solutions/industry"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                行业解决方案
+                              </NavLink>
+                              <NavLink
+                                to="/solutions/os-center"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                数字化服务
+                              </NavLink>
                             </div>
-                            {activeContentRoot && (
-                              <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px]">
-                                <div className="space-y-2">
-                                  {activeContentRoot === 'solutions' ? (
-                                    <>
-                                      <NavLink
-                                        to="/solutions/industry"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        行业解决方案
-                                      </NavLink>
-                                      <NavLink
-                                        to="/solutions/cases"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        案例库
-                                      </NavLink>
-                                      <NavLink
-                                        to="/solutions/os-center"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        OS 中心
-                                      </NavLink>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <NavLink
-                                        to="/customer-wiki/selection"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        智能选型
-                                      </NavLink>
-                                      <NavLink
-                                        to="/customer-wiki/products"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        产品列表
-                                      </NavLink>
-                                      <NavLink
-                                        to="/customer-wiki/guides"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        用户指南
-                                      </NavLink>
-                                      <NavLink
-                                        to="/solutions/dealers"
-                                        className="block w-full rounded-2xl px-4 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                      >
-                                        经销商查找
-                                      </NavLink>
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                            )}
+
+                            <NavLink
+                              to="/customer-wiki/products"
+                              className="block rounded-[24px] px-4 py-3 text-[13px] font-medium bg-red-50/60 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                            >
+                              产品列表
+                            </NavLink>
+
+                            <div className="rounded-[24px] bg-red-50/50 px-4 py-3 space-y-1.5">
+                              <div className="text-[13px] font-bold text-gray-900">资料库</div>
+                              <NavLink
+                                to="/solutions/cases"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                案例库
+                              </NavLink>
+                              <NavLink
+                                to="/customer-wiki/videos"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                视频库
+                              </NavLink>
+                              <NavLink
+                                to="/customer-wiki/guides#user-guides"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                使用小贴士
+                              </NavLink>
+                              <NavLink
+                                to="/customer-wiki/qualifications"
+                                className="block text-[12px] text-gray-700 hover:text-ricoh-red"
+                              >
+                                理光资质
+                              </NavLink>
+                            </div>
                           </div>
                         ) : (
                           <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px]">
@@ -411,7 +449,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                       {user?.name || '访客'}
                     </div>
                     <div className="text-[10px] text-gray-500 uppercase tracking-wide">
-                      {getRoleName(user?.role || '')}
+                      {getRoleName(effectiveFrontRole)}
                     </div>
                   </div>
                   <img
