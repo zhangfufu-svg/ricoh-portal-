@@ -197,7 +197,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
               },
               {
                 id: 'FSV02',
-                name: '保修申请表',
+                name: '报修申请表',
                 path: '/service#warranty'
               },
               {

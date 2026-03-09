@@ -399,7 +399,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 }`}
               >
                 <FileText size={16} className="text-ricoh-red" />
-                <span>保修申请表</span>
+                <span>报修申请表</span>
               </Link>
               <Link
                 to="/service#recycle"
