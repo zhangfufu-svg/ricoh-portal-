@@ -4,7 +4,7 @@ import { ShieldCheck, Search, FileText, AlertCircle, Phone, Tag, ChevronRight, C
 import { UserRole } from '../types';
 import { PRODUCT_VIDEOS } from '../constants';
 
-const antiFakeQr = new URL('../image copy.png', import.meta.url).href;
+const antiFakeQr = new URL('../public/brand/ricoh-service-qr.png', import.meta.url).href;
 
 interface ServiceProps {
   userRole: UserRole;

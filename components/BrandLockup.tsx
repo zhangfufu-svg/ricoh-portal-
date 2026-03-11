@@ -25,27 +25,27 @@ const BrandLockup: React.FC<BrandLockupProps> = ({ className, x, variant = 'red'
   }, [x]);
 
   const X = rx;
-  const colorWordmark = variant === 'red' ? 'text-ricoh-red' : variant === 'black' ? 'text-black' : 'text-white';
-  const colorHan = colorWordmark;
-  const colorTagline = variant === 'white' ? 'text-white' : 'text-ricoh-tagline';
+  const logoSrc = '/brand/ricoh-logo-cn-header.png';
+  const logoStyle: React.CSSProperties = {
+    height: Math.max(40, X * 1.6),
+    width: 'auto',
+    maxWidth: Math.max(240, X * 9),
+    objectFit: 'contain',
+    display: 'block',
+    filter: variant === 'white' ? 'brightness(0) invert(1)' : undefined
+  };
 
   const style: React.CSSProperties = {
-    paddingLeft: X * 0.6,
-    paddingRight: X * 0.6,
-    paddingTop: X * 0.6,
-    paddingBottom: X * 0.6,
+    paddingLeft: X * 0.5,
+    paddingRight: X * 0.5,
+    paddingTop: X * 0.5,
+    paddingBottom: X * 0.5,
     whiteSpace: 'nowrap'
   };
 
   return (
     <NavLink to="/" aria-label="Ricoh 理光" className={`select-none ${className ?? ''}`} style={style}>
-      <div className="flex items-baseline leading-none" style={{ columnGap: X * 0.15 }}>
-        <span className={`font-sans font-bold ${colorWordmark}`} style={{ fontSize: X, lineHeight: 1 }}>RICOH</span>
-        <span className={`font-sans font-bold ${colorHan}`} style={{ fontSize: X * 0.75, lineHeight: 1 }}>理光</span>
-      </div>
-      <div style={{ marginTop: X * 0.28 }}>
-        <span className={`font-medium ${colorTagline}`} style={{ fontSize: Math.max(10, X * 0.34), lineHeight: 1.1 }}>imagine. change.</span>
-      </div>
+      <img src={logoSrc} alt="RICOH 理光" style={logoStyle} />
     </NavLink>
   );
 };
