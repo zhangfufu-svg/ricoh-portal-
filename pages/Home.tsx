@@ -82,6 +82,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   };
   const [showShowroomBooking, setShowShowroomBooking] = useState(false);
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
+  const [allowActivityRegister, setAllowActivityRegister] = useState(true);
   const [marketingIndex, setMarketingIndex] = useState(0);
   const [eshopPromoIndex, setEshopPromoIndex] = useState(0);
   const [promoView, setPromoView] = useState<'campaign' | 'eshop'>('campaign');
@@ -530,137 +531,171 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         </div>
       </section>
 
-      {/* 新闻、市场与活动 (角色化业务逻辑重构) */}
       <section className="pt-8 border-t border-gray-100">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          <div className="lg:col-span-2 space-y-8">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-black text-gray-900 flex items-center gap-3">
-                  <Calendar className="text-red-600" size={28} /> 市场活动
-                </h2>
-                <p className="text-sm text-gray-500 mt-1">查看活动详情并报名参加，了解理光最新市场与行业动向。</p>
-              </div>
-              {user && user.role !== UserRole.VISITOR && (
-                <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-full border border-gray-100 shrink-0">
-                  <button
-                    onClick={() => setActivityFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
-                      activityFilter === 'ALL' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                    }`}
-                  >
-                    全部
-                  </button>
-                  <button
-                    onClick={() => setActivityFilter('REGIONAL_LOCAL')}
-                    className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
-                      activityFilter === 'REGIONAL_LOCAL' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                    }`}
-                  >
-                    区域联动 · {user.city || '所在城市'}
-                  </button>
-                </div>
-              )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-black text-gray-900">新闻与市场活动</h2>
             </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {visibleActivities.map((act) => {
-                  const status = registrations[act.id] || act.status;
-                  const registered = status === '已预约' || status === '已参加';
-
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-900">理光新闻</h3>
+              </div>
+              <div className="bg-gray-50 rounded-[40px] p-8 space-y-8">
+                {filteredNews.map((news) => (
+                  <div key={news.id} className="group cursor-pointer">
+                    <div className="flex items-center gap-3 mb-3">
+                      <span className="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{news.category}</span>
+                      <span className="text-[10px] font-medium text-gray-300 ml-auto">{news.date}</span>
+                    </div>
+                    <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-relaxed">
+                      {news.title}
+                    </h4>
+                    <p className="text-xs text-gray-500 mt-2 line-clamp-2 font-medium">
+                      {news.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
+                  更多 <ArrowRight size={12} />
+                </Link>
+              </div>
+            </div>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <Calendar className="text-red-600" size={22} /> 市场活动
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1">查看活动详情与通知更新，了解理光最新市场与行业动向。</p>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-3xl p-6 space-y-4">
+                {visibleActivities.slice(0, 3).map((act) => {
+                  const statusLabel = '活动通知';
                   return (
                     <div
                       key={act.id}
-                      onClick={() => setActiveActivity(act)}
-                      className={`group relative p-6 rounded-[32px] border transition-all hover:shadow-2xl hover:-translate-y-1 cursor-pointer ${
-                        act.scope === 'HQ' ? 'bg-white border-gray-100' : 'bg-blue-50/30 border-blue-100/50'
-                      }`}
+                      onClick={() => {
+                        setAllowActivityRegister(false);
+                        setActiveActivity(act);
+                      }}
+                      className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-red-200 hover:shadow-md transition-all cursor-pointer"
                     >
-                      <div className="flex items-start justify-between mb-6">
-                        <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${
-                            act.scope === 'HQ' ? 'bg-red-600 text-white' : 'bg-blue-600 text-white'
-                          }`}
-                        >
-                          {act.scope === 'HQ' ? '总部直办' : `区域联动 · ${act.city || '本地'}`}
-                        </span>
-                        <div className="text-right">
-                          <div className="text-xs font-black text-gray-900">{act.date}</div>
-                          <div className="text-[10px] text-gray-400 font-medium mt-1">{act.location}</div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-bold text-gray-400">
+                            活动通知 · {act.date}
+                          </div>
+                          <div className="text-sm font-bold text-gray-900 line-clamp-2">
+                            {act.title}
+                          </div>
+                          <div className="text-[11px] text-gray-500">{act.location}</div>
                         </div>
-                      </div>
-
-                      <h3 className="text-lg font-bold text-gray-900 mb-4 group-hover:text-red-600 transition-colors leading-snug">
-                        {act.title}
-                      </h3>
-
-                      <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100/50">
-                        <span
-                          className={`text-xs px-3 py-1 rounded-full font-bold ${
-                            registered ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {status}
-                        </span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveActivity(act);
-                          }}
-                          className={`flex items-center gap-1 text-xs font-black transition-all ${
-                            registered
-                              ? 'text-green-700'
-                              : act.status === '已截止'
-                                ? 'text-gray-400 cursor-not-allowed'
-                                : 'text-red-600 group-hover:gap-2'
-                          }`}
-                          disabled={act.status === '已截止'}
-                        >
-                          {registered ? (
-                            <>
-                              <CheckCircle2 size={14} /> 查看详情
-                            </>
-                          ) : act.status === '已截止' ? (
-                            '报名已截止'
-                          ) : (
-                            <>
-                              查看详情并报名 <ArrowRight size={14} />
-                            </>
-                          )}
-                        </button>
+                        <div className="flex flex-col items-end gap-2">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap">
+                            {statusLabel}
+                          </span>
+                          <span className="text-[11px] font-bold text-ricoh-red flex items-center gap-1 whitespace-nowrap">
+                            查看详情 <ArrowRight size={12} />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   );
                 })}
-              </div>
-              {isDealer && activityFilter === 'REGIONAL_LOCAL' && localRegionalActivities.length === 0 && (
-                <div className="bg-blue-50/30 border border-blue-100/50 rounded-[32px] p-6 text-sm text-gray-700">
-                  暂无 {user?.city || '本地'} 区域联动活动，可切换回“全部”查看总部活动
+                <div>
+                  <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
+                    更多 <ArrowRight size={12} />
+                  </Link>
                 </div>
-              )}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-black text-gray-900">最新动态</h2>
-              <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600">查看全部</Link>
+              <h2 className="text-2xl font-black text-gray-900">线下展厅预约</h2>
             </div>
-            <div className="bg-gray-50 rounded-[40px] p-8 space-y-8">
-              {filteredNews.map((news) => (
-                <div key={news.id} className="group cursor-pointer">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{news.category}</span>
-                    <span className="text-[10px] font-medium text-gray-300 ml-auto">{news.date}</span>
-                  </div>
-                  <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-relaxed">
-                    {news.title}
-                  </h4>
-                  <p className="text-xs text-gray-500 mt-2 line-clamp-2 font-medium">
-                    {news.summary}
-                  </p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <MapPin className="text-blue-600" size={22} /> 展厅预约
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1">亲临理光线下数字化展厅，体验前沿办公技术与创新方案。</p>
                 </div>
-              ))}
+                {user && user.role !== UserRole.VISITOR && (
+                  <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-full border border-gray-100 shrink-0">
+                    <button
+                      onClick={() => setActivityFilter('ALL')}
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
+                        activityFilter === 'ALL' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      全部
+                    </button>
+                    <button
+                      onClick={() => setActivityFilter('REGIONAL_LOCAL')}
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
+                        activityFilter === 'REGIONAL_LOCAL' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      区域联动
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="bg-gray-50 rounded-3xl p-6 space-y-4">
+                {visibleActivities.slice(0, 4).map((act) => {
+                  const statusLabel = '活动通知';
+                  return (
+                    <div
+                      key={act.id}
+                      onClick={() => {
+                        setAllowActivityRegister(true);
+                        setActiveActivity(act);
+                      }}
+                      className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-bold text-gray-400">
+                            活动通知 · {act.date}
+                          </div>
+                          <div className="text-sm font-bold text-gray-900 line-clamp-2">
+                            {act.title}
+                          </div>
+                          <div className="text-[11px] text-gray-500">{act.location}</div>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                            act.scope === 'HQ' ? 'bg-gray-100 text-gray-600' : 'bg-blue-50 text-blue-600'
+                          }`}>
+                            {statusLabel}
+                          </span>
+                          <span className="text-[11px] font-bold text-blue-600 flex items-center gap-1 whitespace-nowrap">
+                            查看详情 <ArrowRight size={12} />
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {isDealer && activityFilter === 'REGIONAL_LOCAL' && localRegionalActivities.length === 0 && (
+                  <div className="bg-blue-50/30 border border-blue-100/50 rounded-2xl p-4 text-[11px] text-gray-700">
+                    暂无 {user?.city || '本地'} 区域联动活动，可切换回“全部”查看总部活动
+                  </div>
+                )}
+                <div>
+                  <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
+                    更多 <ArrowRight size={12} />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -670,6 +705,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
           onRegister={(id) => handleRegister(id)}
           isRegistered={activeActivity ? (registrations[activeActivity.id] || activeActivity.status) === '已预约' : false}
           userRole={identity}
+          allowRegister={allowActivityRegister}
         />
       </section>
       <ShowroomBooking

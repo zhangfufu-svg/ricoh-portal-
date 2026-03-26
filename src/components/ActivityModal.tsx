@@ -9,9 +9,17 @@ interface ActivityModalProps {
   onRegister: (id: string) => void;
   isRegistered: boolean;
   userRole: UserRole;
+  allowRegister?: boolean;
 }
 
-const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose, onRegister, isRegistered, userRole }) => {
+const ActivityModal: React.FC<ActivityModalProps> = ({
+  activity,
+  onClose,
+  onRegister,
+  isRegistered,
+  userRole,
+  allowRegister = true
+}) => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -102,111 +110,127 @@ const ActivityModal: React.FC<ActivityModalProps> = ({ activity, onClose, onRegi
                 </ul>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <h3 className="text-lg font-bold text-gray-900">报名信息</h3>
-                <div className="grid md:grid-cols-2 gap-4 text-sm">
-                  <div className="space-y-1">
-                    <div className="text-xs font-medium text-gray-700">联系人姓名 *</div>
-                    <input
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
-                      placeholder="请输入您的姓名"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-xs font-medium text-gray-700">公司名称</div>
-                    <input
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
-                      placeholder="请输入公司名称（选填）"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-xs font-medium text-gray-700">联系电话 *</div>
-                    <input
-                      value={mobile}
-                      onChange={(e) => setMobile(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
-                      placeholder="请输入手机号，便于活动前通知"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-xs font-medium text-gray-700">后续联系方式偏好</div>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setContactPreference('PHONE')}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                          contactPreference === 'PHONE'
-                            ? 'bg-red-600 text-white border-red-600'
-                            : 'bg-gray-50 text-gray-600 border-gray-200'
-                        }`}
-                      >
-                        电话/短信
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setContactPreference('EMAIL')}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                          contactPreference === 'EMAIL'
-                            ? 'bg-red-600 text-white border-red-600'
-                            : 'bg-gray-50 text-gray-600 border-gray-200'
-                        }`}
-                      >
-                        邮件
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setContactPreference('WECHAT')}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
-                          contactPreference === 'WECHAT'
-                            ? 'bg-red-600 text-white border-red-600'
-                            : 'bg-gray-50 text-gray-600 border-gray-200'
-                        }`}
-                      >
-                        微信/公众号
-                      </button>
+              {allowRegister ? (
+                <>
+                  <div className="space-y-4 mb-8">
+                    <h3 className="text-lg font-bold text-gray-900">报名信息</h3>
+                    <div className="grid md:grid-cols-2 gap-4 text-sm">
+                      <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-700">联系人姓名 *</div>
+                        <input
+                          value={contactName}
+                          onChange={(e) => setContactName(e.target.value)}
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                          placeholder="请输入您的姓名"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-700">公司名称</div>
+                        <input
+                          value={companyName}
+                          onChange={(e) => setCompanyName(e.target.value)}
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                          placeholder="请输入公司名称（选填）"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-700">联系电话 *</div>
+                        <input
+                          value={mobile}
+                          onChange={(e) => setMobile(e.target.value)}
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/60 focus:border-red-500"
+                          placeholder="请输入手机号，便于活动前通知"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-700">后续联系方式偏好</div>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setContactPreference('PHONE')}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                              contactPreference === 'PHONE'
+                                ? 'bg-red-600 text-white border-red-600'
+                                : 'bg-gray-50 text-gray-600 border-gray-200'
+                            }`}
+                          >
+                            电话/短信
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setContactPreference('EMAIL')}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                              contactPreference === 'EMAIL'
+                                ? 'bg-red-600 text-white border-red-600'
+                                : 'bg-gray-50 text-gray-600 border-gray-200'
+                            }`}
+                          >
+                            邮件
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setContactPreference('WECHAT')}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                              contactPreference === 'WECHAT'
+                                ? 'bg-red-600 text-white border-red-600'
+                                : 'bg-gray-50 text-gray-600 border-gray-200'
+                            }`}
+                          >
+                            微信/公众号
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="flex items-center justify-between pt-6 border-t border-gray-100">
-                <div className="text-xs text-gray-400">
-                  报名信息仅用于本次活动通知与后续经销商/理光联系，不会用于其他商业用途。
-                </div>
-                
-                {isRegistered ? (
-                  <button
-                    onClick={() => setShowSuccess(true)}
-                    className="px-8 py-3 bg-green-50 text-green-700 rounded-xl font-bold flex items-center gap-2"
-                  >
-                    <CheckCircle2 size={18} />
-                    已报名成功，查看签到指引
-                  </button>
-                ) : (
-                  <div className="flex flex-col items-end gap-2">
-                    <button 
-                      onClick={handleRegister}
-                      disabled={isSubmitting || activity.status === '已截止'}
-                      className={`px-8 py-3 rounded-xl font-bold text-white transition-all shadow-lg hover:shadow-xl active:scale-95 ${
-                        activity.status === '已截止' 
-                          ? 'bg-gray-300 cursor-not-allowed' 
-                          : 'bg-red-600 hover:bg-red-700'
-                      }`}
-                    >
-                      {isSubmitting ? '正在提交...' : (activity.status === '已截止' ? '报名已截止' : '立即报名参加')}
-                    </button>
-                    {showLoginPrompt && userRole === UserRole.VISITOR && (
-                      <div className="text-[11px] text-red-500">
-                        当前为访客身份，请登录后再报名活动。
+                  <div className="flex items-center justify-between pt-6 border-t border-gray-100">
+                    <div className="text-xs text-gray-400">
+                      报名信息仅用于本次活动通知与后续经销商/理光联系，不会用于其他商业用途。
+                    </div>
+                    
+                    {isRegistered ? (
+                      <button
+                        onClick={() => setShowSuccess(true)}
+                        className="px-8 py-3 bg-green-50 text-green-700 rounded-xl font-bold flex items-center gap-2"
+                      >
+                        <CheckCircle2 size={18} />
+                        已报名成功，查看签到指引
+                      </button>
+                    ) : (
+                      <div className="flex flex-col items-end gap-2">
+                        <button 
+                          onClick={handleRegister}
+                          disabled={isSubmitting || activity.status === '已截止'}
+                          className={`px-8 py-3 rounded-xl font-bold text-white transition-all shadow-lg hover:shadow-xl active:scale-95 ${
+                            activity.status === '已截止' 
+                              ? 'bg-gray-300 cursor-not-allowed' 
+                              : 'bg-red-600 hover:bg-red-700'
+                          }`}
+                        >
+                          {isSubmitting ? '正在提交...' : (activity.status === '已截止' ? '报名已截止' : '立即报名参加')}
+                        </button>
+                        {showLoginPrompt && userRole === UserRole.VISITOR && (
+                          <div className="text-[11px] text-red-500">
+                            当前为访客身份，请登录后再报名活动。
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
+                </>
+              ) : (
+                <div className="flex items-center justify-between pt-6 border-t border-gray-100">
+                  <div className="text-xs text-gray-400">
+                    该活动为通知发布，仅供查看详情，不开放报名。
+                  </div>
+                  <button
+                    onClick={onClose}
+                    className="px-6 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-bold hover:bg-gray-200"
+                  >
+                    关闭
+                  </button>
+                </div>
+              )}
             </div>
           </>
         ) : (

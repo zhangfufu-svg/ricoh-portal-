@@ -41,27 +41,27 @@ export const NEWS_DATA: NewsItem[] = [
 export const ACTIVITIES_DATA: Activity[] = [
   {
     id: 'ACT_HQ_01',
-    title: '理光 2026 全球数字化转型研讨会 (上海站)',
+    title: '理光活动通知：2026 数字化办公趋势发布会',
     status: '报名中',
-    type: '总部研讨会',
+    type: '总部活动通知',
     date: '2026-02-15',
     location: '上海总部展示中心',
     scope: 'HQ'
   },
   {
     id: 'ACT_HQ_02',
-    title: '理光 ESG 绿色办公全国巡展',
-    status: '已预约',
-    type: '总部展会',
+    title: '理光活动通知：ESG 绿色办公巡展开幕',
+    status: '报名中',
+    type: '总部活动通知',
     date: '2026-01-20',
     location: '全国主要城市同步',
     scope: 'HQ'
   },
   {
     id: 'ACT_REG_01',
-    title: '【上海】理光核心经销商 - 数字化办公沙龙',
+    title: '理光活动通知（上海）：数字化办公交流会',
     status: '报名中',
-    type: '区域经销商活动',
+    type: '区域活动通知',
     date: '2026-01-25',
     location: '上海静安区授权中心',
     scope: 'REGIONAL',
@@ -69,9 +69,9 @@ export const ACTIVITIES_DATA: Activity[] = [
   },
   {
     id: 'ACT_REG_02',
-    title: '【深圳】理光核心经销商 - 智能办公体验日',
+    title: '理光活动通知（深圳）：智能办公体验日',
     status: '报名中',
-    type: '区域经销商活动',
+    type: '区域活动通知',
     date: '2026-02-05',
     location: '深圳南山区授权中心',
     scope: 'REGIONAL',
@@ -79,9 +79,9 @@ export const ACTIVITIES_DATA: Activity[] = [
   },
   {
     id: 'ACT_REG_03',
-    title: '【北京】理光核心经销商 - 数字化办公沙龙',
+    title: '理光活动通知（北京）：行业客户沙龙',
     status: '报名中',
-    type: '区域经销商活动',
+    type: '区域活动通知',
     date: '2026-03-10',
     location: '北京朝阳区授权中心',
     scope: 'REGIONAL',

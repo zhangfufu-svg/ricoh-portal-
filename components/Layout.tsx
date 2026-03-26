@@ -712,40 +712,47 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       <footer className="bg-white border-t border-gray-200 mt-auto">
         <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-             <div>
+             <div className="space-y-4">
                 <BrandLockup />
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <p className="text-xs text-gray-400 leading-relaxed max-w-[200px]">
                    理光集团致力于通过创新的技术和服务，助力客户实现数字化工作场所的变革。
                 </p>
+                <div className="pt-4">
+                  <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-3">联系我们</h4>
+                  <p className="text-xs text-gray-600 font-bold">全国服务热线: 400-888-XXXX</p>
+                </div>
              </div>
              <div>
-               <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">产品与服务</h4>
+               <h4 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+                 <span className="w-1 h-3 bg-red-600 rounded-full"></span> 首页
+               </h4>
                <ul className="space-y-2 text-sm text-gray-500">
-                 <li><a href="#" className="hover:text-ricoh-red">办公打印设备</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">商业印刷</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">工业喷墨</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">软件解决方案</a></li>
+                 {navItems.filter(item => item.name !== '首页').map(item => (
+                   <li key={item.id}>
+                     <NavLink to={item.path} className="hover:text-ricoh-red transition-colors">{item.name}</NavLink>
+                   </li>
+                 ))}
                </ul>
              </div>
              <div>
-               <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">关于理光</h4>
+               <h4 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+                 <span className="w-1 h-3 bg-red-600 rounded-full"></span> 服务与支持
+               </h4>
                <ul className="space-y-2 text-sm text-gray-500">
-                 <li><a href="#" className="hover:text-ricoh-red">企业概况</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">可持续发展 (ESG)</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">新闻中心</a></li>
-                 <li><a href="#" className="hover:text-ricoh-red">招贤纳士</a></li>
+                 <li><NavLink to="/service#device-warranty" className="hover:text-ricoh-red transition-colors">防伪验证</NavLink></li>
+                 <li><NavLink to="/service?action=status_query" className="hover:text-ricoh-red transition-colors">状态查询</NavLink></li>
+                 <li><NavLink to="/service#warranty" className="hover:text-ricoh-red transition-colors">报修申请表</NavLink></li>
+                 <li><NavLink to="/service#recycle" className="hover:text-ricoh-red transition-colors">回收与ESG</NavLink></li>
                </ul>
              </div>
              <div>
-               <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">联系我们</h4>
+               <h4 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+                 <span className="w-1 h-3 bg-red-600 rounded-full"></span> 关于门户
+               </h4>
                <ul className="space-y-2 text-sm text-gray-500">
-                 <li>全国服务热线: 400-888-XXXX</li>
-                 <li>工作时间: 周一至周五 9:00-18:00</li>
-                 <li className="flex gap-4 mt-4">
-                    {/* Social Placeholders */}
-                    <div className="w-8 h-8 bg-gray-200 rounded-full hover:bg-ricoh-red cursor-pointer transition-colors"></div>
-                    <div className="w-8 h-8 bg-gray-200 rounded-full hover:bg-ricoh-red cursor-pointer transition-colors"></div>
-                 </li>
+                 <li><NavLink to="/sitemap" className="hover:text-ricoh-red transition-colors">门户概况</NavLink></li>
+                 <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">新闻与市场活动</NavLink></li>
+                 <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">线下展厅预约</NavLink></li>
                </ul>
              </div>
           </div>

@@ -159,10 +159,10 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
   const zoneName = userRole === UserRole.PARTNER_SI ? '合作伙伴专区' : '经销商专区';
   const zoneBadgeLabel = userRole === UserRole.PARTNER_SI ? '合作伙伴标识' : '经销商标识';
   const zoneBadgeValue = userRole === UserRole.PARTNER_SI ? '金牌合作伙伴' : '金牌经销商';
-  const [activeTab, setActiveTab] = useState<'leads' | 'materials' | 'tools' | 'o2o'>(() => {
+  const [activeTab, setActiveTab] = useState<'leads' | 'materials' | 'o2o'>(() => {
     const params = new URLSearchParams(location.search);
     const tab = params.get('tab');
-    if (tab === 'leads' || tab === 'materials' || tab === 'tools' || tab === 'o2o') {
+    if (tab === 'leads' || tab === 'materials' || tab === 'o2o') {
       return tab;
     }
     return 'leads';
@@ -257,8 +257,8 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
   React.useEffect(() => {
     const params = new URLSearchParams(location.search);
     const tab = params.get('tab');
-    if (tab === 'leads' || tab === 'materials' || tab === 'tools' || tab === 'o2o') {
-      setActiveTab(tab as 'leads' | 'materials' | 'tools' | 'o2o');
+    if (tab === 'leads' || tab === 'materials' || tab === 'o2o') {
+      setActiveTab(tab as 'leads' | 'materials' | 'o2o');
     }
   }, [location.search]);
 
@@ -305,7 +305,6 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
         {[
           { id: 'leads', name: '商机报备', icon: <Plus size={18} /> },
           { id: 'materials', name: '竞标物料', icon: <Download size={18} /> },
-          { id: 'tools', name: '销售工具', icon: <Filter size={18} /> },
           { id: 'o2o', name: 'O2O 活动支持', icon: <Package size={18} /> },
         ].map((tab) => (
           <button
@@ -415,67 +414,6 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
           </div>
         )}
 
-        {activeTab === 'tools' && (
-          <div className="p-8">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold">竞标小工具与销售助手</h3>
-              <span className="text-[11px] text-gray-400 font-bold">包含竞标报价、ROI 估算与竞品对比等工具入口</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 flex flex-col justify-between">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
-                    <Filter size={24} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">竞标小工具 · ROI 估算</h4>
-                    <p className="text-xs text-gray-500">帮助快速评估方案 ROI，用于投标报价策略制定。</p>
-                  </div>
-                </div>
-                <button
-                  className="w-full py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold hover:bg-gray-50"
-                  onClick={() => alert('此处为“竞标小工具·ROI 估算”入口，演示环境仅以弹窗提示，真实系统中可输入采购成本、运维成本等参数生成投标建议。')}
-                >
-                  打开竞标小工具
-                </button>
-              </div>
-              <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 flex flex-col justify-between">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-orange-100 text-orange-600 rounded-xl">
-                    <FileText size={24} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">产品对比工具</h4>
-                    <p className="text-xs text-gray-500">一键生成理光与竞品的参数对比表，支持导出。</p>
-                  </div>
-                </div>
-                <button
-                  className="w-full py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold hover:bg-gray-50"
-                  onClick={() => alert('此处为产品对比工具入口，真实环境中会根据选型结果生成可下载的对比表。')}
-                >
-                  开始对比
-                </button>
-              </div>
-              <div className="bg-gray-900 text-white p-6 rounded-2xl border border-gray-900 flex flex-col justify-between">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-3 bg-white/10 text-white rounded-xl">
-                    <Briefcase size={24} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold">渠道报价小助手</h4>
-                    <p className="text-xs text-white/80">根据伙伴级别与项目类型给出参考折扣区间。</p>
-                  </div>
-                </div>
-                <button
-                  className="w-full py-3 bg-white/10 border border-white/20 rounded-xl text-sm font-bold hover:bg-white/15"
-                  onClick={() => alert('演示“渠道报价小助手”入口，未来可接入总部价格政策引擎，按伙伴等级和项目属性给出参考折扣区间。')}
-                >
-                  模拟生成报价建议
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {activeTab === 'o2o' && (
           <div

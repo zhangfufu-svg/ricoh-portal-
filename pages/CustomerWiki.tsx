@@ -73,7 +73,7 @@ const SCENARIO_BUNDLE_CONFIGS: ScenarioBundleBase[] = [
   },
   {
     id: 'starter-team',
-    scenario: '初创/小团队起步',
+    scenario: '初创/小团队起步阶段',
     title: '入门级租赁组合套餐',
     desc: '适合预算有限、但希望拥有稳定打印输出的小团队或分支机构。',
     highlight: '以较低月租获得设备与基础维护服务，便于试运行。',
@@ -181,9 +181,94 @@ interface CustomerWikiProps {
 
 const OP_WIZARD_STEPS = [
   {
+    key: 'budget',
+    title: '您的采购预算是？',
+    description: '请选择采购预算范围（单选）',
+    columns: 3,
+    options: [
+      '4,000元以下',
+      '4,000-10,000元',
+      '10,001-40,000元',
+      '40,001-80,000元',
+      '80,000-200,000元',
+      '200,000元以上'
+    ]
+  },
+  {
+    key: 'volume',
+    title: '平均月印量是？',
+    description: '请选择最大月印量范围（单选）',
+    columns: 3,
+    options: [
+      '最大月印量2K张以下',
+      '最大月印量2K-3K张',
+      '最大月印量3K-5K张',
+      '最大月印量5K-10K张',
+      '最大月印量10K-20K张',
+      '最大月印量20K张以上'
+    ]
+  },
+  {
+    key: 'baseFunction',
+    title: '基本功能要哪些？',
+    description: '可多选，选择常用输出与连接能力',
+    columns: 3,
+    multi: true,
+    options: [
+      '仅需黑白打印',
+      '需要彩色打印',
+      '需要可选或标配送稿器，可支持连续扫描',
+      '希望支持手机等智能终端的打印扫描',
+      '需要网络打印功能（标配或选购）',
+      '需要支持无线网络',
+      '有传真',
+      '有装订需求',
+      '需要支持大容量供纸',
+      '需要支持文印管控软件',
+      '空间有限，需要桌面放置',
+      '支持文印管控软件（支持解决方案）'
+    ]
+  },
+  {
+    key: 'scanSpecial',
+    title: '扫描 & 特殊打印需求',
+    description: '可多选，选择扫描与特殊介质需求',
+    columns: 3,
+    multi: true,
+    options: [
+      '长纸打印',
+      '300克（含）以上厚纸连续打印需求',
+      '例如试卷或通知等，单页内容的多份印刷',
+      '需要支持彩色扫描',
+      '连续高速扫描（100页/分钟以上）',
+      '收据、支票等小尺寸纸型扫描'
+    ]
+  },
+  {
+    key: 'extra',
+    title: '您需要哪些附加功能？',
+    description: '可多选，选择节能与安全等能力',
+    columns: 3,
+    multi: true,
+    options: [
+      '需要满足节能的能效产品',
+      '满足碳中和采购要求的产品',
+      '需要有身份验证、满足高度信息安全的产品',
+      '需要有10.1英寸大操作面板的产品',
+      '需要有智能化操作界面的产品'
+    ]
+  },
+  {
+    key: 'companyScale',
+    title: '您的企业规模',
+    description: '请选择企业规模（单选）',
+    columns: 2,
+    options: ['大型单体企业（总部/单处所）', '小型企业/成长型企业']
+  },
+  {
     key: 'industry',
-    title: '您所在的行业',
-    description: '请选择您所在的行业（单选）',
+    title: '您所处的行业',
+    description: '请选择所属行业（单选）',
     columns: 3,
     options: [
       '金融行业',
@@ -196,75 +281,20 @@ const OP_WIZARD_STEPS = [
       '贸易销售',
       'IT及互联网',
       '酒店旅游',
-      '其他行业',
-      '超市行业',
-      '建筑行业'
-    ]
-  },
-  {
-    key: 'volume',
-    title: '企业规模与印量',
-    description: '请选择企业规模与月打印量（单选）',
-    columns: 3,
-    options: [
-      { label: '小型企业 · < 1,000 页', value: '< 1,000 页' },
-      { label: '中型企业 · 1,000 - 5,000 页', value: '1,000 - 5,000 页' },
-      { label: '大型企业 · > 5,000 页', value: '> 5,000 页' }
-    ]
-  },
-  {
-    key: 'media',
-    title: '您要打印的介质',
-    description: '请选择主要打印的介质类型（单选）',
-    columns: 3,
-    options: ['普通办公文档', '宣传彩页/照片', '厚纸/标签', '信封/异形介质', '混合类型']
-  },
-  {
-    key: 'function',
-    title: '您需要的功能',
-    description: '请选择设备的主要功能（单选）',
-    columns: 3,
-    options: [
-      { label: '仅打印', value: '仅打印' },
-      { label: '多功能 (打印/扫描/复印)', value: '多功能 (打印/扫描/复印)' },
-      { label: '专业生产型', value: '专业生产型' }
+      '其他行业'
     ]
   }
 ];
 
-const OS_WIZARD_STEPS = [
-  {
-    key: 'workflow',
-    title: '您的数字化诉求',
-    description: '请选择当前优先解决的数字化工作流需求（单选）',
-    columns: 3,
-    options: ['文档管理', '安全打印', '移动办公']
-  },
-  {
-    key: 'industry',
-    title: '所属行业',
-    description: '请选择所属行业（单选）',
-    columns: 3,
-    options: ['制造业', '医疗卫生', '专业服务']
-  }
-];
-
-const buildWizardBundles = (mode: 'OP' | 'OS', selection: any): Product[] => {
+const buildWizardBundles = (selection: any): Product[] => {
   const printer = PRODUCTS.find((p) => p.category === 'PRINTER');
   const consumable = PRODUCTS.find((p) => p.category === 'CONSUMABLE');
   const rentals = PRODUCTS.filter((p) => p.category === 'RENTAL');
-  const software = PRODUCTS.find((p) => p.category === 'SOFTWARE');
 
   const bundles: Product[] = [];
-
-  if (mode === 'OP') {
-    if (printer) bundles.push(printer);
-    if (selection.volume === '> 5,000 页' && consumable) bundles.push(consumable);
-    if ((!selection.volume || selection.volume === '< 1,000 页') && rentals[0]) bundles.push(rentals[0]);
-  } else {
-    if (software) bundles.push(software);
-    if (rentals[0]) bundles.push(rentals[0]);
-  }
+  if (printer) bundles.push(printer);
+  if (selection.volume === '> 5,000 页' && consumable) bundles.push(consumable);
+  if ((!selection.volume || selection.volume === '< 1,000 页') && rentals[0]) bundles.push(rentals[0]);
 
   return bundles;
 };
@@ -364,11 +394,10 @@ const buildProductSpecBlocks = (product: Product): { title: string; items: strin
 const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
   const view = initialView ?? 'selection';
 
-  const [mode, setMode] = useState<'OP' | 'OS'>('OP');
   const [step, setStep] = useState(0);
   const [selection, setSelection] = useState<any>({});
   const [showResult, setShowResult] = useState(false);
-  const [showBrochures, setShowBrochures] = useState(false);
+  const [showAllRecommendations, setShowAllRecommendations] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({
     office: true,
@@ -385,15 +414,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
 
   const navigate = useNavigate();
 
-  const osResultImage =
-    SOLUTIONS_DATA.find((s) => s.category === '通用')?.image || SOLUTIONS_DATA[0]?.image || '';
-
-  const brochureTemplates = [
-    { id: 'T1', name: 'IM C2000 产品彩页', type: 'PDF', size: '2.4MB', icon: <FileText size={18} /> },
-    { id: 'T2', name: '数字化转型白皮书', type: 'PDF', size: '5.1MB', icon: <FileText size={18} /> },
-    { id: 'T3', name: '行业应用案例集', type: 'PPT', size: '12.8MB', icon: <ImageIcon size={18} /> },
-    { id: 'T4', name: '设备操作演示视频', type: 'MP4', size: '45.2MB', icon: <Video size={18} /> }
-  ];
 
   const handleToggleCompare = (product: CatalogueProduct) => {
     const exists = compareList.find((p) => p.id === product.id);
@@ -421,15 +441,23 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
     setSelection({});
     setStep(0);
     setShowResult(false);
-    setShowBrochures(false);
     setSelectedFeatureTags([]);
   };
 
-  const handleSelect = (field: string, value: string) => {
+  const handleSelect = (field: string, value: string, isMulti?: boolean) => {
+    if (isMulti) {
+      setSelection((prev: any) => {
+        const current = Array.isArray(prev[field]) ? prev[field] : [];
+        const exists = current.includes(value);
+        const next = exists ? current.filter((v: string) => v !== value) : [...current, value];
+        return { ...prev, [field]: next };
+      });
+      return;
+    }
     setSelection((prev: any) => ({ ...prev, [field]: value }));
   };
 
-  const stepsConfig = mode === 'OP' ? OP_WIZARD_STEPS : OS_WIZARD_STEPS;
+  const stepsConfig = OP_WIZARD_STEPS;
   const maxStepIndex = stepsConfig.length - 1;
 
   const handleConfirmStep = () => {
@@ -441,11 +469,16 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
   };
 
   const wizardBundles = React.useMemo(
-    () => (showResult ? buildWizardBundles(mode, selection) : []),
-    [mode, selection, showResult]
+    () => (showResult ? buildWizardBundles(selection) : []),
+    [selection, showResult]
   );
 
-  const printerProducts = PRODUCTS.filter((p) => p.category === 'PRINTER' && !p.name.includes('复合机'));
+  const printerProducts = PRODUCTS.filter((p) => p.category === 'PRINTER');
+  const recommendedProduct = printerProducts[0] ?? PRODUCTS[0];
+  const allAlternativeProducts = printerProducts.slice(1);
+  const visibleAlternativeProducts = showAllRecommendations
+    ? allAlternativeProducts
+    : allAlternativeProducts.slice(0, 3);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
@@ -456,29 +489,8 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
             <p className="text-gray-500 mt-3 text-sm leading-relaxed">
               结合您的业务场景与日常使用习惯，分步选择关键参数，系统将为您匹配更贴近真实需求的设备与服务组合。
             </p>
-            <div className="mt-6 inline-flex bg-gray-50 rounded-lg overflow-hidden p-1 mx-auto">
-              <button
-                onClick={() => {
-                  setMode('OP');
-                  resetSelection();
-                }}
-                className={`px-6 py-2 text-sm font-bold rounded-md transition-all ${
-                  mode === 'OP' ? 'bg-white text-ricoh-red shadow-sm' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                OP 办公打印
-              </button>
-              <button
-                onClick={() => {
-                  setMode('OS');
-                  resetSelection();
-                }}
-                className={`px-6 py-2 text-sm font-bold rounded-md transition-all ${
-                  mode === 'OS' ? 'bg-white text-ricoh-red shadow-sm' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                OS 数字化服务
-              </button>
+            <div className="mt-6 inline-flex bg-gray-50 rounded-lg px-4 py-2 text-xs font-semibold text-gray-500">
+              智能选型
             </div>
           </div>
 
@@ -490,9 +502,7 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
               <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sliders size={20} className="text-ricoh-red" />
-                  <h2 className="font-semibold text-gray-800">
-                    {mode === 'OP' ? 'OP 办公打印选型向导' : 'OS 数字化服务选型向导'}
-                  </h2>
+                  <h2 className="font-semibold text-gray-800">智能选型向导</h2>
                 </div>
                 <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">智能选型引擎</span>
               </div>
@@ -537,12 +547,15 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                           {stepsConfig[step].options.map((opt: any) => {
                             const optionValue = typeof opt === 'string' ? opt : opt.value;
                             const optionLabel = typeof opt === 'string' ? opt : opt.label;
-                            const active = selection[stepsConfig[step].key] === optionValue;
+                            const currentValue = selection[stepsConfig[step].key];
+                            const active = Array.isArray(currentValue)
+                              ? currentValue.includes(optionValue)
+                              : currentValue === optionValue;
                             return (
                               <button
                                 key={optionLabel}
                                 type="button"
-                                onClick={() => handleSelect(stepsConfig[step].key, optionValue)}
+                                onClick={() => handleSelect(stepsConfig[step].key, optionValue, stepsConfig[step].multi)}
                                 className={`flex items-center justify-between px-5 py-3 rounded-md border text-sm font-medium ${
                                   active
                                     ? 'border-ricoh-red bg-red-50 text-ricoh-red'
@@ -563,61 +576,99 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                     )}
                   </div>
                 ) : (
-                  <div className="flex flex-col md:flex-row gap-8 items-center">
+                  <div className="flex flex-col gap-8">
                     <div className="flex-1">
                       <span className="text-green-600 font-bold text-sm uppercase tracking-wide">最佳匹配方案</span>
-                      <h3 className="text-2xl font-bold text-gray-900 mt-2">
-                        {mode === 'OP' ? 'Ricoh IM C2000 智能复合机' : 'Ricoh Streamline NX 数字化工作流'}
-                      </h3>
-                      {mode === 'OP' ? (
-                        <>
-                          <p className="text-gray-600 mt-4">
-                            基于您选择的行业、企业规模与打印需求，为您推荐的示例组合。
-                          </p>
-                          <ul className="mt-4 space-y-2">
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 20 页/分钟 高速输出
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 10.1英寸 智能操作面板
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 支持 RICOH Smart Device Connector
-                            </li>
-                          </ul>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-gray-600 mt-4">
-                            针对您的 <span className="font-semibold">{selection.workflow}</span> 需求与{' '}
-                            <span className="font-semibold">{selection.industry}</span> 行业特点定制的数字化服务。
-                          </p>
-                          <ul className="mt-4 space-y-2">
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 全流程文档自动化管理
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 统一的安全打印与成本管控策略
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-700">
-                              <Check size={16} className="text-green-500" /> 深度集成行业应用接口
-                            </li>
-                          </ul>
-                        </>
-                      )}
+                      <h3 className="text-xl font-bold text-gray-900 mt-2">理光推荐机型</h3>
+                      <div className="mt-4 rounded-2xl border border-ricoh-red/30 bg-red-50/40 p-5">
+                        <div className="flex flex-col md:flex-row gap-4">
+                          <div className="w-full md:w-40 flex-shrink-0">
+                            <img
+                              src={recommendedProduct?.image}
+                              alt={recommendedProduct?.name}
+                              className="w-full h-28 object-cover rounded-lg border border-red-100 bg-white"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-semibold text-white bg-ricoh-red px-2 py-0.5 rounded-full">
+                                最佳推荐
+                              </span>
+                              <div className="text-lg font-bold text-gray-900">{recommendedProduct?.name}</div>
+                            </div>
+                            <p className="text-sm text-gray-600 mt-2">{recommendedProduct?.description}</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {(recommendedProduct?.tags ?? []).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="text-xs font-semibold text-ricoh-red bg-white border border-red-200 px-2.5 py-1 rounded-full"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                            <div className="mt-4">
+                              <Link
+                                to="/eshop?category=PRINTER#products-grid"
+                                className="inline-flex items-center text-sm font-semibold text-ricoh-red hover:text-red-700"
+                              >
+                                查看产品详情 <ChevronRight size={16} />
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-6">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-base font-bold text-gray-900">
+                            备选机型（{allAlternativeProducts.length} 台）
+                          </h4>
+                          <span className="text-xs text-gray-400">备选</span>
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          {visibleAlternativeProducts.map((product) => (
+                            <div key={product.id} className="rounded-xl border border-gray-200 bg-white p-4">
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                className="w-full h-24 object-cover rounded-lg border border-gray-100"
+                              />
+                              <div className="text-sm font-bold text-gray-900 mt-3">{product.name}</div>
+                              <p className="text-xs text-gray-600 mt-2 line-clamp-2">{product.description}</p>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {(product.tags ?? []).map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="text-[11px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                              <div className="mt-3">
+                                <Link
+                                  to="/eshop?category=PRINTER#products-grid"
+                                  className="text-xs font-semibold text-ricoh-red hover:text-red-700"
+                                >
+                                  查看详情
+                                </Link>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        {allAlternativeProducts.length > 3 && (
+                          <div className="mt-4 flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() => setShowAllRecommendations((prev) => !prev)}
+                              className="text-xs font-semibold text-ricoh-red hover:text-red-700"
+                            >
+                              {showAllRecommendations ? '收起' : '查看更多'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
                       <div className="mt-8 flex flex-wrap gap-4">
-                        <button
-                          onClick={() => navigate('/contact/product')}
-                          className="bg-ricoh-red text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors shadow-md"
-                        >
-                          立即咨询
-                        </button>
-                        <button
-                          onClick={() => setShowBrochures(!showBrochures)}
-                          className="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center gap-2"
-                        >
-                          <Download size={18} /> 下载彩页模板
-                        </button>
                         <button
                           onClick={resetSelection}
                           className="text-gray-500 font-medium hover:text-gray-800 px-4 py-2"
@@ -625,13 +676,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                           重新选择
                         </button>
                       </div>
-                    </div>
-                    <div className="flex-1 flex justify-center">
-                      <img
-                        src={mode === 'OP' ? PRODUCTS[0].image : osResultImage}
-                        alt="Recommended"
-                        className="rounded-lg shadow-xl border border-gray-100 max-w-xs"
-                      />
                     </div>
                   </div>
                 )}
@@ -656,39 +700,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                 </div>
               )}
 
-              {showBrochures && showResult && (
-                <div className="bg-gray-50 p-8 border-t border-gray-200">
-                  <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                    <Download className="text-ricoh-red" size={20} /> 可下载资源列表
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {brochureTemplates.map((template) => (
-                      <div
-                        key={template.id}
-                        className="bg-white p-4 rounded-xl border border-gray-200 flex items-center justify-between hover:shadow-md transition-all group"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 group-hover:text-ricoh-red transition-colors">
-                            {template.icon}
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold text-gray-900">{template.name}</p>
-                            <p className="text-[10px] text-gray-400 uppercase">
-                              {template.type} · {template.size}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => alert('正在准备下载：' + template.name)}
-                          className="p-2 text-gray-400 hover:text-ricoh-red transition-colors"
-                        >
-                          <Download size={18} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
@@ -737,70 +748,89 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                   selectedFeatureTags.length === 0
                     ? true
                     : bundle.featureTags?.some((tag) => selectedFeatureTags.includes(tag))
-                ).map((bundle) => (
+                ).map((bundle, index) => {
+                  const solution = MANAGED_PRINT_SOLUTIONS[index % MANAGED_PRINT_SOLUTIONS.length];
+                  const solutionLink = solution?.id
+                    ? `/solutions/managed-print/${solution.id}`
+                    : '/solutions/industry#managed-print-solutions';
+                  return (
                   <div
                     key={bundle.id}
                     className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 md:p-8 flex flex-col md:flex-row gap-6 md:items-stretch"
                   >
-                    <div className="md:w-2/5 space-y-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-[11px] font-semibold text-red-700">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                        <span>{bundle.scenario}</span>
-                      </div>
-                      <h2 className="text-lg md:text-xl font-bold text-gray-900">{bundle.title}</h2>
-                      <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{bundle.desc}</p>
-                      <p className="text-[11px] font-semibold text-ricoh-red">{bundle.highlight}</p>
-                    </div>
-                    <div className="md:w-3/5 flex flex-col justify-between gap-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="border border-gray-100 rounded-2xl p-4 bg-gray-50">
-                          <div className="text-[10px] text-gray-500 mb-1">
-                            {bundle.product.category === 'PRINTER'
-                              ? '主力设备'
-                              : bundle.product.category === 'RENTAL'
-                              ? '租赁套餐'
-                              : bundle.product.category === 'SOFTWARE'
-                              ? '软件/云服务'
-                              : '耗材/其他'}
-                          </div>
-                          <div className="text-sm font-bold text-gray-900 mb-1 line-clamp-2">
-                            {bundle.product.name}
-                          </div>
-                          <div className="text-xs text-gray-600 mb-3 line-clamp-3">{bundle.product.description}</div>
-                          <div className="flex items-baseline justify-between">
-                            <div>
-                              <div className="text-[10px] text-gray-400 uppercase">参考价格</div>
-                              <div className="text-lg font-bold text-gray-900">
-                                ¥{bundle.product.price.toLocaleString()}
-                              </div>
+                    <div className="md:w-1/2">
+                      <div className="h-full rounded-2xl border border-gray-100 bg-gray-50 p-5 flex flex-col gap-3">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-[11px] font-semibold text-red-700">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                          <span>{bundle.scenario}</span>
+                        </div>
+                        <h2 className="text-lg md:text-xl font-bold text-gray-900">{bundle.title}</h2>
+                        <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{bundle.desc}</p>
+                        <p className="text-[11px] font-semibold text-ricoh-red">{bundle.highlight}</p>
+                        <div className="grid grid-cols-1 gap-4 pt-1">
+                          <div className="border border-gray-100 rounded-2xl p-4 bg-white flex flex-col gap-3">
+                            <div className="text-[10px] text-gray-500">
+                              {bundle.product.category === 'PRINTER'
+                                ? '主力设备'
+                                : bundle.product.category === 'RENTAL'
+                                ? '租赁套餐'
+                                : bundle.product.category === 'SOFTWARE'
+                                ? '软件/云服务'
+                                : '耗材/其他'}
                             </div>
-                            {bundle.product.tags && bundle.product.tags.length > 0 && (
-                              <div className="px-2 py-1 rounded-full bg-white text-[10px] font-semibold text-gray-700">
+                            <div className="text-sm font-bold text-gray-900 line-clamp-2">{bundle.product.name}</div>
+                            <div className="text-xs text-gray-600 line-clamp-3">{bundle.product.description}</div>
+                            {bundle.product.tags &&
+                              bundle.product.tags.length > 0 &&
+                              bundle.product.tags[0] !== 'OS' && (
+                              <div className="inline-flex px-2 py-1 rounded-full bg-white text-[10px] font-semibold text-gray-700">
                                 {bundle.product.tags[0]}
                               </div>
                             )}
                           </div>
                         </div>
+                        <div className="pt-1 flex flex-wrap items-center gap-2">
+                          <Link
+                            to="/contact/product"
+                            className="inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-gray-200 text-[11px] font-semibold text-gray-700 hover:border-ricoh-red hover:text-ricoh-red transition-colors"
+                          >
+                            联系理光
+                          </Link>
+                        </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <button
-                          onClick={() => {
-                            (window as any).__addToCart?.(bundle.product);
-                          }}
-                          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-gray-900 text-white text-xs font-bold hover:bg-ricoh-red transition-colors"
-                        >
-                          一键加入购物车
-                        </button>
+                    </div>
+                    <div className="md:w-1/2">
+                      <div className="border border-gray-100 rounded-2xl p-4 bg-gray-50 flex flex-col gap-3 h-full">
+                        <div className="w-full h-28 rounded-xl overflow-hidden border border-gray-100 bg-white">
+                          <img
+                            src={solution?.image ?? bundle.product.image}
+                            alt={solution?.name ?? '理光解决方案'}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="text-[10px] text-gray-500">软件/云服务</div>
+                        <div className="text-sm font-bold text-gray-900 line-clamp-2">
+                          {solution?.name ?? '理光解决方案'}
+                        </div>
+                        <div className="text-xs text-gray-600 line-clamp-3">
+                          {solution?.description ?? '提供稳定的打印管理与安全输出能力。'}
+                        </div>
+                        {solution?.type && (
+                          <div className="inline-flex px-2 py-1 rounded-full bg-white text-[10px] font-semibold text-gray-700">
+                            {solution.type}
+                          </div>
+                        )}
                         <Link
-                          to="/eshop#products-grid"
-                          className="text-xs font-bold text-ricoh-red hover:underline md:hidden"
+                          to={solutionLink}
+                          className="inline-flex items-center text-xs font-semibold text-ricoh-red hover:text-red-700"
                         >
-                          在商城查看更多套餐
+                          查看解决方案 <ChevronRight size={14} />
                         </Link>
                       </div>
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
             </div>
           )}
