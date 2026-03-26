@@ -712,26 +712,22 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
       <footer className="bg-white border-t border-gray-200 mt-auto">
         <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-             <div className="space-y-4">
+             <div className="space-y-2">
                 <BrandLockup />
-                <p className="text-xs text-gray-400 leading-relaxed max-w-[200px]">
-                   理光集团致力于通过创新的技术和服务，助力客户实现数字化工作场所的变革。
-                </p>
-                <div className="pt-4">
-                  <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-3">联系我们</h4>
-                  <p className="text-xs text-gray-600 font-bold">全国服务热线: 400-888-XXXX</p>
+                <div className="pt-2">
+                  <p className="text-lg font-bold text-gray-700 tracking-wider">400 - 888 - 0022</p>
+                  <p className="text-xs font-medium text-gray-500 mt-1">全国售后技术服务热线</p>
                 </div>
              </div>
              <div>
                <h4 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
-                 <span className="w-1 h-3 bg-red-600 rounded-full"></span> 首页
+                 <span className="w-1 h-3 bg-red-600 rounded-full"></span> 快速导航
                </h4>
                <ul className="space-y-2 text-sm text-gray-500">
-                 {navItems.filter(item => item.name !== '首页').map(item => (
-                   <li key={item.id}>
-                     <NavLink to={item.path} className="hover:text-ricoh-red transition-colors">{item.name}</NavLink>
-                   </li>
-                 ))}
+                 <li><NavLink to="/solutions/industry" className="hover:text-ricoh-red transition-colors">选择理光</NavLink></li>
+                 <li><NavLink to="/customer-wiki/selection" className="hover:text-ricoh-red transition-colors">智能选型</NavLink></li>
+                 <li><NavLink to="/eshop" className="hover:text-ricoh-red transition-colors">在线商城</NavLink></li>
+                 <li><NavLink to="/service" className="hover:text-ricoh-red transition-colors">服务与支持</NavLink></li>
                </ul>
              </div>
              <div>
@@ -753,6 +749,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                  <li><NavLink to="/sitemap" className="hover:text-ricoh-red transition-colors">门户概况</NavLink></li>
                  <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">新闻与市场活动</NavLink></li>
                  <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">线下展厅预约</NavLink></li>
+                 <li><NavLink to="/about" className="hover:text-ricoh-red transition-colors">关于我们</NavLink></li>
                </ul>
              </div>
           </div>

@@ -27,7 +27,7 @@ const ContactDealerApplication: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="space-y-3">
-        <h1 className="text-2xl md:text-3xl font-black text-gray-900">二级经销商申请表</h1>
+        <h1 className="text-2xl md:text-3xl font-black text-gray-900">联系理光的申请表</h1>
         <p className="text-sm text-gray-600">
           本页用于示意潜在经销伙伴在线提交合作意向。正式环境中可接入渠道管理系统，由理光渠道团队统一审核与分配跟进。
         </p>
