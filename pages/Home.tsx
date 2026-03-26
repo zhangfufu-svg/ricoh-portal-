@@ -532,124 +532,121 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       </section>
 
       <section className="pt-8 border-t border-gray-100">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div className="space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-black text-gray-900">新闻与市场活动</h2>
+              <h3 className="text-xl font-bold text-gray-900">理光新闻</h3>
             </div>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-900">理光新闻</h3>
-              </div>
-              <div className="bg-gray-50 rounded-[40px] p-8 space-y-8">
-                {filteredNews.map((news) => (
-                  <div key={news.id} className="group cursor-pointer">
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{news.category}</span>
-                      <span className="text-[10px] font-medium text-gray-300 ml-auto">{news.date}</span>
-                    </div>
-                    <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-relaxed">
-                      {news.title}
-                    </h4>
-                    <p className="text-xs text-gray-500 mt-2 line-clamp-2 font-medium">
-                      {news.summary}
-                    </p>
+            <div className="bg-gray-50 rounded-[40px] p-8 space-y-8">
+              {filteredNews.map((news) => (
+                <div key={news.id} className="group cursor-pointer">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{news.category}</span>
+                    <span className="text-[10px] font-medium text-gray-300 ml-auto">{news.date}</span>
                   </div>
-                ))}
+                  <h4 className="font-bold text-gray-900 group-hover:text-red-600 transition-colors leading-relaxed">
+                    {news.title}
+                  </h4>
+                  <p className="text-xs text-gray-500 mt-2 line-clamp-2 font-medium">
+                    {news.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
+                更多 <ArrowRight size={12} />
+              </Link>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <Calendar className="text-red-600" size={22} /> 市场活动
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">查看活动详情与通知更新，了解理光最新市场与行业动向。</p>
               </div>
+            </div>
+            <div className="bg-gray-50 rounded-[40px] p-8 space-y-6">
+              {visibleActivities.slice(0, 3).map((act) => {
+                const statusLabel = '活动通知';
+                return (
+                  <div
+                    key={act.id}
+                    onClick={() => {
+                      setAllowActivityRegister(false);
+                      setActiveActivity(act);
+                    }}
+                    className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-red-200 hover:shadow-md transition-all cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="text-[10px] font-bold text-gray-400">
+                          活动通知 · {act.date}
+                        </div>
+                        <div className="text-sm font-bold text-gray-900 line-clamp-2">
+                          {act.title}
+                        </div>
+                        <div className="text-[11px] text-gray-500">{act.location}</div>
+                      </div>
+                      <div className="flex flex-col items-end gap-2">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap">
+                          {statusLabel}
+                        </span>
+                        <span className="text-[11px] font-bold text-ricoh-red flex items-center gap-1 whitespace-nowrap">
+                          查看详情 <ArrowRight size={12} />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
               <div>
                 <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
                   更多 <ArrowRight size={12} />
                 </Link>
               </div>
             </div>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                    <Calendar className="text-red-600" size={22} /> 市场活动
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">查看活动详情与通知更新，了解理光最新市场与行业动向。</p>
-                </div>
-              </div>
-              <div className="bg-gray-50 rounded-3xl p-6 space-y-4">
-                {visibleActivities.slice(0, 3).map((act) => {
-                  const statusLabel = '活动通知';
-                  return (
-                    <div
-                      key={act.id}
-                      onClick={() => {
-                        setAllowActivityRegister(false);
-                        setActiveActivity(act);
-                      }}
-                      className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-red-200 hover:shadow-md transition-all cursor-pointer"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="text-[10px] font-bold text-gray-400">
-                            活动通知 · {act.date}
-                          </div>
-                          <div className="text-sm font-bold text-gray-900 line-clamp-2">
-                            {act.title}
-                          </div>
-                          <div className="text-[11px] text-gray-500">{act.location}</div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap">
-                            {statusLabel}
-                          </span>
-                          <span className="text-[11px] font-bold text-ricoh-red flex items-center gap-1 whitespace-nowrap">
-                            查看详情 <ArrowRight size={12} />
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-                <div>
-                  <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
-                    更多 <ArrowRight size={12} />
-                  </Link>
-                </div>
-              </div>
-            </div>
           </div>
+        </div>
 
-          <div className="space-y-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-black text-gray-900">线下展厅预约</h2>
-            </div>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                    <MapPin className="text-blue-600" size={22} /> 展厅预约
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">亲临理光线下数字化展厅，体验前沿办公技术与创新方案。</p>
-                </div>
-                {user && user.role !== UserRole.VISITOR && (
-                  <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-full border border-gray-100 shrink-0">
-                    <button
-                      onClick={() => setActivityFilter('ALL')}
-                      className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
-                        activityFilter === 'ALL' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      全部
-                    </button>
-                    <button
-                      onClick={() => setActivityFilter('REGIONAL_LOCAL')}
-                      className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
-                        activityFilter === 'REGIONAL_LOCAL' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      区域联动
-                    </button>
-                  </div>
-                )}
+        <div className="space-y-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-black text-gray-900">线下展厅预约</h2>
+          </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <MapPin className="text-blue-600" size={22} /> 展厅预约
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">亲临理光线下数字化展厅，体验前沿办公技术与创新方案。</p>
               </div>
-              <div className="bg-gray-50 rounded-3xl p-6 space-y-4">
+              {user && user.role !== UserRole.VISITOR && (
+                <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-full border border-gray-100 shrink-0">
+                  <button
+                    onClick={() => setActivityFilter('ALL')}
+                    className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
+                      activityFilter === 'ALL' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    全部
+                  </button>
+                  <button
+                    onClick={() => setActivityFilter('REGIONAL_LOCAL')}
+                    className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-colors ${
+                      activityFilter === 'REGIONAL_LOCAL' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    区域联动
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="bg-gray-50 rounded-[40px] p-8 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {visibleActivities.slice(0, 4).map((act) => {
                   const statusLabel = '活动通知';
                   return (
@@ -659,22 +656,31 @@ const Home: React.FC<HomeProps> = ({ user }) => {
                         setAllowActivityRegister(true);
                         setActiveActivity(act);
                       }}
-                      className="bg-white border border-gray-100 rounded-2xl p-4 hover:border-blue-200 hover:shadow-md transition-all cursor-pointer"
+                      className="bg-white border border-gray-100 rounded-2xl overflow-hidden hover:border-blue-200 hover:shadow-lg transition-all cursor-pointer flex flex-col h-full"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="text-[10px] font-bold text-gray-400">
-                            活动通知 · {act.date}
-                          </div>
-                          <div className="text-sm font-bold text-gray-900 line-clamp-2">
-                            {act.title}
-                          </div>
-                          <div className="text-[11px] text-gray-500">{act.location}</div>
+                      <div className="h-32 bg-gray-100 overflow-hidden relative">
+                         <img 
+                           src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800" 
+                           alt="展厅" 
+                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                         />
+                         <div className="absolute top-3 left-3">
+                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-black tracking-widest uppercase shadow-sm ${
+                             act.scope === 'HQ' ? 'bg-red-600 text-white' : 'bg-blue-600 text-white'
+                           }`}>
+                             {act.scope === 'HQ' ? '总部直办' : '区域联动'}
+                           </span>
+                         </div>
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col">
+                        <div className="text-[10px] font-bold text-gray-400 mb-2">
+                          {act.date} · {act.location}
                         </div>
-                        <div className="flex flex-col items-end gap-2">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                            act.scope === 'HQ' ? 'bg-gray-100 text-gray-600' : 'bg-blue-50 text-blue-600'
-                          }`}>
+                        <h4 className="text-sm font-bold text-gray-900 line-clamp-2 mb-4 group-hover:text-blue-600 transition-colors">
+                          {act.title}
+                        </h4>
+                        <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 whitespace-nowrap">
                             {statusLabel}
                           </span>
                           <span className="text-[11px] font-bold text-blue-600 flex items-center gap-1 whitespace-nowrap">
@@ -685,16 +691,16 @@ const Home: React.FC<HomeProps> = ({ user }) => {
                     </div>
                   );
                 })}
-                {isDealer && activityFilter === 'REGIONAL_LOCAL' && localRegionalActivities.length === 0 && (
-                  <div className="bg-blue-50/30 border border-blue-100/50 rounded-2xl p-4 text-[11px] text-gray-700">
-                    暂无 {user?.city || '本地'} 区域联动活动，可切换回“全部”查看总部活动
-                  </div>
-                )}
-                <div>
-                  <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-red-600 flex items-center gap-1">
-                    更多 <ArrowRight size={12} />
-                  </Link>
+              </div>
+              {isDealer && activityFilter === 'REGIONAL_LOCAL' && localRegionalActivities.length === 0 && (
+                <div className="bg-blue-50/30 border border-blue-100/50 rounded-2xl p-4 text-[11px] text-gray-700 text-center">
+                  暂无 {user?.city || '本地'} 区域联动活动，可切换回“全部”查看总部活动
                 </div>
+              )}
+              <div className="pt-2">
+                <Link to="/home/news" className="text-xs font-bold text-gray-400 hover:text-blue-600 flex items-center justify-center gap-1">
+                  查看所有展厅预约 <ArrowRight size={12} />
+                </Link>
               </div>
             </div>
           </div>
