@@ -12,6 +12,7 @@ interface ProfileProps {
 type ProfileTabId = 'orders';
 
 const Profile: React.FC<ProfileProps> = ({ user }) => {
+  const SALES_CARD_URL = 'https://isupportondemand.contentour.com/questionnaire/questionnaire_view/questionnaire_id/691/invite/272';
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<ProfileTabId>('orders');
@@ -168,25 +169,26 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
   const isDistributor = user.role === UserRole.DISTRIBUTOR;
   const isPartner = user.role === UserRole.PARTNER_SI;
   const isDealer = isDistributor || isPartner;
+  const isSales = user.role === UserRole.SALES;
 
   const loyaltyTier =
-    points >= 5000 ? '钻石' :
-    points >= 2000 ? '金牌' :
-    points >= 500 ? '银牌' :
-    '成长中';
+    points >= 2000 ? '钻石' :
+    points >= 1000 ? '黄金' :
+    points >= 500 ? '白银' :
+    '青铜';
 
   let nextTierLabel = '';
   let nextTierGap: number | null = null;
 
   if (points < 500) {
-    nextTierLabel = '银牌';
+    nextTierLabel = '白银';
     nextTierGap = 500 - points;
+  } else if (points < 1000) {
+    nextTierLabel = '黄金';
+    nextTierGap = 1000 - points;
   } else if (points < 2000) {
-    nextTierLabel = '金牌';
-    nextTierGap = 2000 - points;
-  } else if (points < 5000) {
     nextTierLabel = '钻石';
-    nextTierGap = 5000 - points;
+    nextTierGap = 2000 - points;
   } else {
     nextTierGap = null;
   }
@@ -196,14 +198,14 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
       return 100;
     }
     const currentBase =
-      points >= 5000 ? 5000 :
       points >= 2000 ? 2000 :
+      points >= 1000 ? 1000 :
       points >= 500 ? 500 :
       0;
     const target =
-      points >= 5000 ? 5000 :
-      points >= 2000 ? 5000 :
-      points >= 500 ? 2000 :
+      points >= 2000 ? 2000 :
+      points >= 1000 ? 2000 :
+      points >= 500 ? 1000 :
       500;
     if (target === currentBase) {
       return 100;
@@ -251,6 +253,16 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                             <div className="flex gap-3 items-center">
                                 <h1 className="text-3xl font-bold text-gray-900">{profileData.name}</h1>
                                 <button onClick={() => setIsEditing(true)} className="text-gray-400 hover:text-red-600 transition-colors"><Edit2 size={18} /></button>
+                                {isSales && (
+                                  <a
+                                    href={SALES_CARD_URL}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center px-4 py-1.5 rounded bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors"
+                                  >
+                                    个人名片
+                                  </a>
+                                )}
                             </div>
                         )}
                         <p className="text-lg text-gray-500 flex items-center gap-2 mt-1">
@@ -610,7 +622,7 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
             />
             <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl p-6 space-y-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-lg font-bold text-gray-900">积分与激活体系示意</h3>
+                <h3 className="text-lg font-bold text-gray-900">积分规则与等级体系</h3>
                 <button
                   className="text-xs font-bold text-gray-400 hover:text-gray-600"
                   onClick={() => {
@@ -623,16 +635,16 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-gray-600">
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-3">
-                  <div className="font-bold text-gray-500">积分获取途径与入口</div>
+                  <div className="font-bold text-gray-500">积分获取规则</div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <div className="font-bold text-gray-900 text-xs">每日登录签到</div>
-                        <div className="text-[11px] text-gray-500">登录后在个人中心积分区点击签到入口。</div>
+                        <div className="text-[11px] text-gray-500">每日登录 +5 积分</div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleLoyaltyAction('checkin', 10, '每日登录签到')}
+                        onClick={() => handleLoyaltyAction('checkin', 5, '每日登录签到')}
                         disabled={completedTasks.includes('checkin')}
                         className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
                           completedTasks.includes('checkin')
@@ -640,53 +652,57 @@ const Profile: React.FC<ProfileProps> = ({ user }) => {
                             : 'bg-red-600 text-white hover:bg-red-700'
                         }`}
                       >
-                        {completedTasks.includes('checkin') ? '今日已签到' : '模拟签到 +10 分'}
+                        {completedTasks.includes('checkin') ? '今日已签到' : '模拟签到 +5 分'}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-gray-900 text-xs">完善企业资料</div>
-                        <div className="text-[11px] text-gray-500">在账号信息区域补充公司、地址等基础信息。</div>
+                        <div className="font-bold text-gray-900 text-xs">连续登录 7 天</div>
+                        <div className="text-[11px] text-gray-500">连续登录 7 天 +50 积分</div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleLoyaltyAction('profile-complete', 20, '完善企业资料')}
-                        disabled={completedTasks.includes('profile-complete')}
+                        onClick={() => handleLoyaltyAction('login-7', 50, '连续登录 7 天')}
+                        disabled={completedTasks.includes('login-7')}
                         className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
-                          completedTasks.includes('profile-complete')
+                          completedTasks.includes('login-7')
                             ? 'bg-gray-200 text-gray-400 cursor-default'
                             : 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100'
                         }`}
                       >
-                        {completedTasks.includes('profile-complete') ? '已完成资料完善' : '模拟资料完善 +20 分'}
+                        {completedTasks.includes('login-7') ? '已领取' : '模拟领取 +50 分'}
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-gray-900 text-xs">报名并参加官方活动</div>
-                        <div className="text-[11px] text-gray-500">在活动详情页完成报名并签到入场。</div>
+                        <div className="font-bold text-gray-900 text-xs">连续登录 30 天</div>
+                        <div className="text-[11px] text-gray-500">连续登录 30 天 +200 积分</div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleLoyaltyAction('event-join', 50, '报名并参加活动')}
-                        disabled={completedTasks.includes('event-join')}
+                        onClick={() => handleLoyaltyAction('login-30', 200, '连续登录 30 天')}
+                        disabled={completedTasks.includes('login-30')}
                         className={`px-3 py-1.5 rounded-full text-[11px] font-bold ${
-                          completedTasks.includes('event-join')
+                          completedTasks.includes('login-30')
                             ? 'bg-gray-200 text-gray-400 cursor-default'
                             : 'bg-orange-500 text-white hover:bg-orange-600'
                         }`}
                       >
-                        {completedTasks.includes('event-join') ? '本次活动已记分' : '模拟活动签到 +50 分'}
+                        {completedTasks.includes('login-30') ? '已领取' : '模拟领取 +200 分'}
                       </button>
+                    </div>
+                    <div className="text-[11px] text-gray-500 leading-6 border-t border-gray-200 pt-2">
+                      新用户注册 +100；首次下单 +200；消费积分 1 元=1 积分；订单评价 +10；推荐好友 +50/人；各类表单提交 +15；活动报名 +20。
                     </div>
                   </div>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
                   <div className="font-bold text-gray-500 mb-2">等级与特效</div>
                   <ul className="space-y-1">
-                    <li>· 银牌：累计 ≥ 500 分，银色头像环</li>
-                    <li>· 金牌：累计 ≥ 2,000 分，金色头像环 + Badge</li>
-                    <li>· 钻石：累计 ≥ 5,000 分，专属页面动效</li>
+                    <li>· 青铜：默认等级</li>
+                    <li>· 白银：累计 ≥ 500 分</li>
+                    <li>· 黄金：累计 ≥ 1000 分</li>
+                    <li>· 钻石：累计 ≥ 2000 分</li>
                   </ul>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 md:col-span-2">

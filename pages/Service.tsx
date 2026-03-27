@@ -388,7 +388,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 className="flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors bg-white/10 hover:bg-white text-white hover:text-gray-900"
               >
                 <Wrench size={16} className="text-ricoh-red" />
-                <span>状态查询</span>
+                <span>设备状态查询</span>
               </button>
               <Link
                 to="/service#warranty"
@@ -402,7 +402,9 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <span>报修申请表</span>
               </Link>
               <Link
-                to="/service#recycle"
+                to="https://www.ricoh.com.cn/about/esg/"
+                target="_blank"
+                rel="noreferrer"
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs md:text-sm font-semibold transition-colors ${
                   section === 'recycle'
                     ? 'bg-white text-gray-900'
@@ -410,7 +412,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 }`}
               >
                 <Recycle size={16} className="text-ricoh-red" />
-                <span>回收与ESG</span>
+                <span>ESG</span>
               </Link>
             </div>
           </div>
@@ -1102,164 +1104,62 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                 <div className="space-y-3">
                     <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
                         <Recycle className="text-ricoh-red" />
-                        回收申请表
+                        ESG
                     </h2>
                     <p className="text-sm text-gray-500">
-                    用于示意企业将存量老旧设备或耗材交由理光统一回收。正式环境中可与绿色办公与 ESG 模块联动，形成回收记录。
+                      理光集团坚持“悦享工作”企业愿景，持续推进绿色转型和脱碳进程，积极构建低碳、高效、环保的企业发展模式。
                     </p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <form
-                    onSubmit={handleRecycleSubmit}
-                    className="lg:col-span-2 bg-gray-50/50 rounded-2xl border border-gray-100 p-6 space-y-6"
-                    >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="md:col-span-2">
-                        <div className="text-xs font-bold text-gray-500 mb-1">公司名称</div>
-                        <input
-                            value={recycleForm.companyName}
-                            onChange={(e) => handleRecycleChange('companyName', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：XX 制造有限公司"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">联系人姓名</div>
-                        <input
-                            value={recycleForm.contactName}
-                            onChange={(e) => handleRecycleChange('contactName', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：行政负责人"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">联系电话</div>
-                        <input
-                            value={recycleForm.contactPhone}
-                            onChange={(e) => handleRecycleChange('contactPhone', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="手机或座机号码"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">联系邮箱（选填）</div>
-                        <input
-                            value={recycleForm.contactEmail}
-                            onChange={(e) => handleRecycleChange('contactEmail', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="用于接收回收方案与凭证的邮箱"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">所在城市</div>
-                        <input
-                            value={recycleForm.city}
-                            onChange={(e) => handleRecycleChange('city', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：南京 / 重庆"
-                        />
-                        </div>
-                    </div>
+                    <div className="lg:col-span-2 space-y-6">
+                      <div className="rounded-2xl border border-gray-100 bg-gray-50 p-6 space-y-4">
+                        <h3 className="text-lg font-bold text-gray-900">理光脱碳发展愿景</h3>
+                        <p className="text-sm text-gray-600 leading-relaxed">
+                          2050 年世界环境愿景描绘了人与自然和谐共生的地球。理光以全球升温控制在 1.5℃以内、可再生能源成为主要来源为方向，
+                          持续推进企业运营与供应链减排。
+                        </p>
+                        <p className="text-sm text-gray-600 leading-relaxed">
+                          面对全球加速向净零排放过渡的趋势，理光正在重新审视并调整原有碳减排计划，
+                          并响应 RE100 目标提前的要求，强化达成路径与执行节奏。
+                        </p>
+                      </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="md:col-span-2">
-                        <div className="text-xs font-bold text-gray-500 mb-1">拟回收设备或耗材类型</div>
-                        <textarea
-                            value={recycleForm.deviceTypes}
-                            onChange={(e) => handleRecycleChange('deviceTypes', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600 min-h-[72px]"
-                            placeholder="例如：旧复合机若干台、空墨粉瓶若干箱等"
-                        />
-                        </div>
-                        <div className="md:col-span-2">
-                        <div className="text-xs font-bold text-gray-500 mb-1">拟回收设备具体型号</div>
-                        <textarea
-                            value={recycleForm.modelList}
-                            onChange={(e) => handleRecycleChange('modelList', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600 min-h-[72px]"
-                            placeholder="例如：IM C2000 ×2 台、IM 350 ×3 台等"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">大致数量</div>
-                        <input
-                            value={recycleForm.quantity}
-                            onChange={(e) => handleRecycleChange('quantity', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：设备 5 台，墨粉瓶 20 个"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">是否涉及数据清除</div>
-                        <input
-                            value={recycleForm.hasDataClearing}
-                            onChange={(e) => handleRecycleChange('hasDataClearing', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：需要硬盘数据清除证明"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">上门回收地址</div>
-                        <input
-                            value={recycleForm.address}
-                            onChange={(e) => handleRecycleChange('address', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="详细到园区、楼层等"
-                        />
-                        </div>
-                        <div>
-                        <div className="text-xs font-bold text-gray-500 mb-1">期望回收时间（选填）</div>
-                        <input
-                            value={recycleForm.preferredTime}
-                            onChange={(e) => handleRecycleChange('preferredTime', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600"
-                            placeholder="例如：本月内工作日上门"
-                        />
-                        </div>
-                        <div className="md:col-span-2">
-                        <div className="text-xs font-bold text-gray-500 mb-1">备注（选填）</div>
-                        <textarea
-                            value={recycleForm.remark}
-                            onChange={(e) => handleRecycleChange('remark', e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-red-600 min-h-[96px]"
-                            placeholder="可补充对回收凭证、环保要求或与换新方案联动的期望"
-                        />
-                        </div>
+                      <div className="rounded-2xl border border-gray-100 bg-white p-6 space-y-4">
+                        <h3 className="text-lg font-bold text-gray-900">目标与行动</h3>
+                        <ul className="space-y-3 text-sm text-gray-700">
+                          <li>· 以科学碳目标（SBTi）方法持续校准减排路线。</li>
+                          <li>· 推进能源结构优化，加速可再生能源导入。</li>
+                          <li>· 在产品、制造、运营与服务全流程落实绿色低碳实践。</li>
+                          <li>· 结合客户数字化转型需求，提供更高效的绿色办公方案。</li>
+                        </ul>
+                      </div>
                     </div>
-
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-2">
-                        <div className="text-[11px] text-gray-400">
-                        提交后，理光或授权服务伙伴可结合您所在城市与回收量给出初步方案与时间安排（示意）。
-                        </div>
-                        <button
-                        type="submit"
-                        className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700 whitespace-nowrap"
-                        >
-                        提交回收申请
-                        </button>
-                    </div>
-                    </form>
 
                     <div className="space-y-4">
-                    <div className="bg-gray-900 text-white rounded-3xl p-6 space-y-3">
-                        <div className="text-xs font-bold text-white/70">绿色办公与回收说明</div>
+                      <div className="bg-gray-900 text-white rounded-3xl p-6 space-y-3">
+                        <div className="text-xs font-bold text-white/70">ESG 官方页面</div>
                         <div className="text-sm leading-relaxed">
-                        通过统一回收入口，可以将回收量与企业 ESG 报告中的减碳数据挂钩，后续也方便与新设备采购或活动优惠联动。
+                          查看理光中国 ESG 最新政策、目标与进展。
                         </div>
-                    </div>
-                    <div className="bg-white rounded-3xl border border-dashed border-gray-200 p-6 space-y-3">
-                        <div className="text-xs font-bold text-gray-500">示意联系方式</div>
+                        <a
+                          href="https://www.ricoh.com.cn/about/esg/"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white text-gray-900 text-xs font-bold hover:bg-gray-100"
+                        >
+                          打开 ESG 官网页面
+                        </a>
+                      </div>
+
+                      <div className="bg-white rounded-3xl border border-dashed border-gray-200 p-6 space-y-2">
+                        <div className="text-xs font-bold text-gray-500">参考信息</div>
                         <div className="text-sm text-gray-700 space-y-1">
-                        <p>回收与 ESG 支持热线：400-333-3333（示意）</p>
-                        <p>回收邮箱：recycle@ricoh-china.com（示意）</p>
+                          <p>全国售后技术服务热线：400 - 888 - 0022</p>
+                          <p>公司电话：(021) 52380222</p>
+                          <p>联系邮箱：zcnc_CS-Center@cn.ricoh.com</p>
                         </div>
-                    </div>
-                    {recycleSubmitted && (
-                        <div className="bg-green-50 border border-green-200 text-green-800 text-xs rounded-2xl px-4 py-3 animate-fade-in">
-                        已模拟提交回收申请，实际环境中可与“绿色办公行动”活动页面联动展示回收进展。
-                        </div>
-                    )}
+                      </div>
                     </div>
                 </div>
              </div>
@@ -1417,7 +1317,7 @@ const Service: React.FC<ServiceProps> = ({ userRole }) => {
                         ✕
                     </button>
                     <div className="text-center mb-6">
-                        <h3 className="text-xl font-bold text-gray-900">RiNet 维修查询登录</h3>
+                        <h3 className="text-xl font-bold text-gray-900">设备状态查询登录</h3>
                         <p className="text-xs text-gray-500 mt-2">请输入您的维修账号以查询记录</p>
                     </div>
                     <div className="space-y-4">

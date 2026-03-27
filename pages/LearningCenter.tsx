@@ -2,8 +2,66 @@ import React, { useMemo, useState } from 'react';
 import { COURSES_DATA } from '../constants';
 import { PlayCircle, Clock, BarChart3, Award, CheckCircle2 } from 'lucide-react';
 
+type LevelName = '初级' | '中级' | '高级';
+
+const LEVEL_SEQUENCE: LevelName[] = ['初级', '中级', '高级'];
+
+const LEVEL_REQUIREMENTS: Record<LevelName, { requiredMinutes: number; requiredCredits: number }> = {
+  初级: { requiredMinutes: 30, requiredCredits: 40 },
+  中级: { requiredMinutes: 40, requiredCredits: 60 },
+  高级: { requiredMinutes: 60, requiredCredits: 100 }
+};
+
+const COURSE_CREDITS: Record<string, number> = {
+  C001: 40,
+  C002: 60,
+  C003: 100
+};
+
 const LearningCenter: React.FC = () => {
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
+  const [studyMinutes, setStudyMinutes] = useState<Record<string, number>>({
+    C001: 30,
+    C002: 20,
+    C003: 0
+  });
+  const [quizPassed, setQuizPassed] = useState<Record<string, boolean>>({});
+  const [earnedCredits, setEarnedCredits] = useState(0);
+
+  const parseMinutes = (duration: string) => {
+    const matched = duration.match(/\d+/);
+    return matched ? Number(matched[0]) : 0;
+  };
+
+  const coursesByLevel = useMemo(() => {
+    const grouped: Record<LevelName, typeof COURSES_DATA> = {
+      初级: [],
+      中级: [],
+      高级: []
+    };
+    COURSES_DATA.forEach((course) => {
+      const level = (course.level as LevelName) || '初级';
+      if (grouped[level]) grouped[level].push(course);
+    });
+    return grouped;
+  }, []);
+
+  const levelDone = useMemo(() => {
+    const result: Record<LevelName, boolean> = { 初级: false, 中级: false, 高级: false };
+    LEVEL_SEQUENCE.forEach((level) => {
+      const courses = coursesByLevel[level];
+      const allPassed = courses.length > 0 && courses.every((course) => quizPassed[course.id]);
+      const levelCredits = courses.reduce((sum, course) => (quizPassed[course.id] ? sum + (COURSE_CREDITS[course.id] || 0) : sum), 0);
+      result[level] = allPassed && levelCredits >= LEVEL_REQUIREMENTS[level].requiredCredits;
+    });
+    return result;
+  }, [coursesByLevel, quizPassed]);
+
+  const isLevelUnlocked = (level: LevelName) => {
+    if (level === '初级') return true;
+    if (level === '中级') return levelDone['初级'];
+    return levelDone['中级'];
+  };
 
   const activeCourse = useMemo(() => {
     if (!activeCourseId) return null;
@@ -14,31 +72,35 @@ const LearningCenter: React.FC = () => {
     const videoUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
     return {
       C001: {
-        overview: '从设备上电、联网到基础驱动安装，覆盖 IM C 系列首装必备流程，帮助新工程师快速完成交付。',
-        objectives: ['掌握基础网络配置与连通性验证', '完成驱动安装与打印测试', '完成扫描到邮箱/文件夹的基础配置'],
-        chapters: ['开箱检查与安装环境确认', '联网与地址规划', '驱动安装与打印测试', '扫描工作流与权限配置'],
-        videoUrl,
+        overview: '覆盖设备基础安装与配置流程，完成新手上手所需核心技能。',
+        objectives: ['完成基础网络配置', '完成打印与扫描联调', '掌握安装验收要点'],
+        chapters: ['安装环境检查', '网络配置', '打印联调', '扫描联调'],
+        videoUrl
       },
       C002: {
-        overview: '以常见的“扫描归档/分发”场景为例，讲解如何搭建稳定可复用的扫描工作流，提升团队协作效率。',
-        objectives: ['理解扫描模板与工作流的关系', '掌握常见失败原因排查', '完成多目的地分发设置'],
-        chapters: ['工作流概览', '模板与地址簿配置', '常见错误与排障', '最佳实践与权限'],
-        videoUrl,
+        overview: '围绕扫描归档与分发流程，建立标准化中级实施能力。',
+        objectives: ['掌握模板策略', '完成多目标分发配置', '掌握故障排查路径'],
+        chapters: ['模板设计', '地址簿与权限', '异常排查', '上线最佳实践'],
+        videoUrl
       },
       C003: {
-        overview: '面向维护与运维人员，讲解 Streamline NX 的核心架构、常见维护项与升级注意事项。',
-        objectives: ['理解组件关系与部署模式', '掌握日志定位与问题归因', '了解升级前后检查清单'],
-        chapters: ['架构与组件', '日常维护项', '日志与告警', '升级与回滚策略'],
-        videoUrl,
-      },
-    } as Record<
-      string,
-      { overview: string; objectives: string[]; chapters: string[]; videoUrl: string }
-    >;
+        overview: '聚焦高级维护与平台治理，满足复杂项目交付与运维需求。',
+        objectives: ['掌握平台维护策略', '掌握日志分析', '掌握升级与回滚流程'],
+        chapters: ['架构治理', '维护基线', '日志与告警', '升级与回滚'],
+        videoUrl
+      }
+    } as Record<string, { overview: string; objectives: string[]; chapters: string[]; videoUrl: string }>;
   }, []);
 
   if (activeCourse) {
     const detail = courseDetails[activeCourse.id];
+    const courseLevel = (activeCourse.level as LevelName) || '初级';
+    const totalMinutes = parseMinutes(activeCourse.duration);
+    const learned = studyMinutes[activeCourse.id] || 0;
+    const requiredMinutes = Math.min(totalMinutes, LEVEL_REQUIREMENTS[courseLevel].requiredMinutes);
+    const canTakeQuiz = isLevelUnlocked(courseLevel) && learned >= requiredMinutes;
+    const passed = !!quizPassed[activeCourse.id];
+
     return (
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -51,22 +113,19 @@ const LearningCenter: React.FC = () => {
                 返回课程列表
               </button>
               <span className="px-3 py-1 rounded-full bg-red-50 text-red-600 text-[10px] font-black">
-                视频学习
+                {courseLevel}课程
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-black text-gray-900 mt-4">{activeCourse.title}</h1>
             <div className="flex items-center gap-4 text-xs text-gray-400 mt-2">
               <span className="flex items-center gap-1"><Clock size={14} /> {activeCourse.duration}</span>
               <span className="flex items-center gap-1"><BarChart3 size={14} /> {activeCourse.level}</span>
-              <span className="text-gray-500 font-bold">当前进度 {activeCourse.progress}%</span>
+              <span className="text-gray-500 font-bold">已学习 {learned}/{totalMinutes} 分钟</span>
             </div>
           </div>
-          <button
-            onClick={() => alert('学习记录/考试入口演示：真实环境会对接 LMS 平台。')}
-            className="px-5 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-black hover:bg-black transition-colors"
-          >
-            查看学习记录
-          </button>
+          <div className="text-xs font-bold text-gray-500">
+            章节测验门槛：学习满 {requiredMinutes} 分钟
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -76,10 +135,7 @@ const LearningCenter: React.FC = () => {
                 <video src={detail?.videoUrl} controls className="w-full h-full object-cover" />
               </div>
               <div className="p-6 space-y-4">
-                <div>
-                  <div className="text-xs font-black text-gray-400 uppercase tracking-widest">课程简介</div>
-                  <div className="text-sm text-gray-700 mt-2 leading-relaxed">{detail?.overview}</div>
-                </div>
+                <div className="text-sm text-gray-700 leading-relaxed">{detail?.overview}</div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                     <div className="text-xs font-black text-gray-500 mb-3">学习目标</div>
@@ -112,21 +168,35 @@ const LearningCenter: React.FC = () => {
 
           <div className="space-y-6">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
-              <div className="text-xs font-black text-gray-400 uppercase tracking-widest">学习操作</div>
+              <div className="text-xs font-black text-gray-400 uppercase tracking-widest">学习与测验</div>
               <button
-                onClick={() => alert('已记录学习进度（演示）。')}
+                onClick={() =>
+                  setStudyMinutes((prev) => ({
+                    ...prev,
+                    [activeCourse.id]: Math.min(totalMinutes, (prev[activeCourse.id] || 0) + 15)
+                  }))
+                }
                 className="w-full py-3 rounded-2xl bg-red-600 text-white text-xs font-black hover:bg-red-700 transition-colors"
               >
-                记录本次学习进度
+                记录学习 +15 分钟
               </button>
               <button
-                onClick={() => alert('章节测验入口演示：真实环境会展示题库与得分。')}
-                className="w-full py-3 rounded-2xl bg-white border border-gray-200 text-gray-700 text-xs font-black hover:border-red-200 hover:text-red-600 transition-colors"
+                onClick={() => {
+                  if (!canTakeQuiz || passed) return;
+                  setQuizPassed((prev) => ({ ...prev, [activeCourse.id]: true }));
+                  setEarnedCredits((prev) => prev + (COURSE_CREDITS[activeCourse.id] || 0));
+                }}
+                disabled={!canTakeQuiz || passed}
+                className={`w-full py-3 rounded-2xl text-xs font-black transition-colors ${
+                  !canTakeQuiz || passed
+                    ? 'bg-gray-200 text-gray-400 cursor-default'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:border-red-200 hover:text-red-600'
+                }`}
               >
-                进入章节测验
+                {passed ? '章节测验已通过' : '通过章节测验（模拟）'}
               </button>
               <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 text-xs text-gray-600 leading-relaxed">
-                本页用于演示“去学习/视频学习”跳转交互。真实项目可对接 LMS，接入课程目录、进度回传与证书发放。
+                规则：必须先完成本等级学习并通过测验，才能继续下一级课程与考试。每门课程测验通过后发放对应学分。
               </div>
             </div>
           </div>
@@ -140,80 +210,110 @@ const LearningCenter: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div id="dealer-academy">
           <h1 className="text-3xl font-bold mb-2">学习中心</h1>
-          <p className="text-gray-500">提升专业技能，获取理光认证资质</p>
+          <p className="text-gray-500">初级→中级→高级顺序学习，达标后可获得对应等级证书</p>
         </div>
         <div id="technical-cert" className="flex gap-4">
           <div className="bg-red-50 p-4 rounded-xl flex items-center gap-3">
             <Award className="text-red-600" size={32} />
             <div>
-              <div className="text-xs text-red-600 font-bold uppercase">当前认证</div>
-              <div className="font-bold">中级维修工程师</div>
+              <div className="text-xs text-red-600 font-bold uppercase">当前证书进度</div>
+              <div className="font-bold">
+                {levelDone['高级'] ? '高级证书已获得' : levelDone['中级'] ? '中级证书已获得' : levelDone['初级'] ? '初级证书已获得' : '待获取初级证书'}
+              </div>
             </div>
           </div>
           <div className="bg-blue-50 p-4 rounded-xl flex items-center gap-3">
             <CheckCircle2 className="text-blue-600" size={32} />
             <div>
-              <div className="text-xs text-blue-600 font-bold uppercase">已获学分</div>
-              <div className="font-bold">128 / 200</div>
+              <div className="text-xs text-blue-600 font-bold uppercase">累计学分</div>
+              <div className="font-bold">{earnedCredits}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {COURSES_DATA.map(course => (
-          <div
-            key={course.id}
-            className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all group cursor-pointer"
-            onClick={() => setActiveCourseId(course.id)}
-          >
-            <div className="relative aspect-video">
-              <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <PlayCircle className="text-white" size={48} />
-              </div>
+      <div className="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {LEVEL_SEQUENCE.map((level) => (
+          <div key={level} className="rounded-2xl border border-gray-200 bg-white p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-gray-900">{level}等级</div>
+              <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${levelDone[level] ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                {levelDone[level] ? '证书已达标' : isLevelUnlocked(level) ? '学习中' : '未解锁'}
+              </span>
             </div>
-            <div className="p-6">
-              <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
-                <span className="flex items-center gap-1"><Clock size={14} /> {course.duration}</span>
-                <span className="flex items-center gap-1"><BarChart3 size={14} /> {course.level}</span>
-              </div>
-              <h3 className="font-bold text-lg mb-4 group-hover:text-red-600 transition-colors line-clamp-1">{course.title}</h3>
-              
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 font-medium">学习进度</span>
-                  <span className="text-red-600 font-bold">{course.progress}%</span>
-                </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-red-600 transition-all duration-1000" 
-                    style={{ width: `${course.progress}%` }}
-                  />
-                </div>
-              </div>
-              
-              <button
-                className="w-full mt-6 py-2.5 border border-red-600 text-red-600 rounded-xl font-bold hover:bg-red-600 hover:text-white transition-all"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveCourseId(course.id);
-                }}
-              >
-                {course.progress > 0 ? '继续学习' : '去学习'}
-              </button>
+            <div className="text-xs text-gray-500 mt-2">
+              学习时长≥{LEVEL_REQUIREMENTS[level].requiredMinutes}分钟，学分≥{LEVEL_REQUIREMENTS[level].requiredCredits}
             </div>
           </div>
         ))}
-        
-        {/* Mocking a locked course */}
-        <div className="bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 p-8 flex flex-col items-center justify-center text-center opacity-60">
-          <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4">
-            <Award className="text-gray-400" size={32} />
-          </div>
-          <h3 className="font-bold text-gray-500 mb-2">高级系统架构师认证</h3>
-          <p className="text-xs text-gray-400 max-w-[200px]">完成中级课程后解锁此系列进阶内容</p>
-        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {COURSES_DATA.map((course) => {
+          const level = (course.level as LevelName) || '初级';
+          const unlocked = isLevelUnlocked(level);
+          const total = parseMinutes(course.duration);
+          const learned = studyMinutes[course.id] || 0;
+          const progress = total > 0 ? Math.round((learned / total) * 100) : 0;
+
+          return (
+            <div
+              key={course.id}
+              className={`bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm transition-all ${
+                unlocked ? 'hover:shadow-xl group cursor-pointer' : 'opacity-60 cursor-not-allowed'
+              }`}
+              onClick={() => {
+                if (!unlocked) return;
+                setActiveCourseId(course.id);
+              }}
+            >
+              <div className="relative aspect-video">
+                <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
+                {unlocked ? (
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <PlayCircle className="text-white" size={48} />
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-xs font-bold">
+                    需先通过上一级证书
+                  </div>
+                )}
+              </div>
+              <div className="p-6">
+                <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
+                  <span className="flex items-center gap-1"><Clock size={14} /> {course.duration}</span>
+                  <span className="flex items-center gap-1"><BarChart3 size={14} /> {course.level}</span>
+                </div>
+                <h3 className="font-bold text-lg mb-4 line-clamp-1">{course.title}</h3>
+
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500 font-medium">学习进度</span>
+                    <span className="text-red-600 font-bold">{progress}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-red-600 transition-all duration-500" style={{ width: `${progress}%` }} />
+                  </div>
+                </div>
+
+                <button
+                  className={`w-full mt-6 py-2.5 rounded-xl font-bold transition-all ${
+                    unlocked
+                      ? 'border border-red-600 text-red-600 hover:bg-red-600 hover:text-white'
+                      : 'border border-gray-200 text-gray-400 cursor-not-allowed'
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!unlocked) return;
+                    setActiveCourseId(course.id);
+                  }}
+                >
+                  {unlocked ? '去学习' : '未解锁'}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

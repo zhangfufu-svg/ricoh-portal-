@@ -19,7 +19,7 @@ const O2OActivitySupport: React.FC = () => {
             <CheckCircle size={20} />
           </div>
           <div className="space-y-1">
-            <div className="text-sm font-bold text-green-800">已提交 O2O 活动支持申请</div>
+            <div className="text-sm font-bold text-green-800">已提交开启线下展厅申请</div>
             <div className="text-xs text-green-700">
               演示环境中不会真实创建工单，正式环境可对接市场系统审批与物料下发流程。
             </div>
@@ -38,12 +38,12 @@ const O2OActivitySupport: React.FC = () => {
               <Package size={20} />
             </div>
             <div>
-              <div className="text-xs font-bold text-gray-500 uppercase tracking-[0.18em]">O2O Campaign</div>
-              <h3 className="text-lg font-bold text-gray-900 mt-1">经销商 O2O 活动支持申请</h3>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-[0.18em]">Showroom Campaign</div>
+              <h3 className="text-lg font-bold text-gray-900 mt-1">经销商开启线下展厅申请</h3>
             </div>
           </div>
           <p className="text-xs text-gray-600">
-            适用于一级/二级经销商与系统集成商发起线下路演、沙龙、门店活动等场景，前端演示经销商 LOGO 物料生成与活动支持申请流程。
+            适用于一级/二级经销商与系统集成商发起线下路演、沙龙、门店活动等场景，前端演示经销商 LOGO 物料生成与开启线下展厅申请流程。
           </p>
         </div>
 
@@ -131,7 +131,7 @@ const O2OActivitySupport: React.FC = () => {
               type="submit"
               className="px-6 py-3 rounded-2xl bg-ricoh-red text-white text-sm font-black hover:bg-red-700 transition-colors"
             >
-              提交 O2O 活动支持申请
+              提交开启线下展厅申请
             </button>
           </div>
         </form>
@@ -140,7 +140,7 @@ const O2OActivitySupport: React.FC = () => {
       <div className="space-y-4">
         <div className="border border-dashed border-gray-200 rounded-2xl p-4 bg-gray-50/60 text-xs text-gray-600 space-y-2">
           <div className="font-bold text-gray-800 text-sm">适用角色</div>
-          <p>· 一级/二级经销商，可发起门店促销、行业沙龙、客户交流会等活动支持申请。</p>
+          <p>· 一级/二级经销商，可发起门店促销、行业沙龙、客户交流会等开启线下展厅申请。</p>
           <p>· 系统集成商，可在解决方案路演、联合发布会中申请品牌物料与市场共建支持。</p>
         </div>
         <div className="border border-gray-100 rounded-2xl p-4 text-xs text-gray-600 space-y-1">
@@ -156,7 +156,12 @@ const O2OActivitySupport: React.FC = () => {
 const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const zoneName = userRole === UserRole.PARTNER_SI ? '合作伙伴专区' : '经销商专区';
+  const zoneName =
+    userRole === UserRole.SALES
+      ? '销售专区'
+      : userRole === UserRole.PARTNER_SI
+        ? '合作伙伴专区'
+        : '经销商专区';
   const zoneBadgeLabel = userRole === UserRole.PARTNER_SI ? '合作伙伴标识' : '经销商标识';
   const zoneBadgeValue = userRole === UserRole.PARTNER_SI ? '金牌合作伙伴' : '金牌经销商';
   const [activeTab, setActiveTab] = useState<'leads' | 'materials' | 'o2o'>(() => {
@@ -281,13 +286,13 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
           <div>
             <h1 className="text-3xl font-bold mb-2">{zoneName}</h1>
             <p className="text-red-100 max-w-2xl">
-              欢迎回来！在这里您可以管理项目商机、获取竞标物料、使用销售工具并发起 O2O 活动支持。正式环境中，第三方经销商 / 合作伙伴账号需由理光内部审核开通后，才能访问此处的竞标物料、渠道政策和销售工具，本演示环境默认视为已通过审核。
+              欢迎回来！在这里您可以管理项目商机、获取竞标物料、使用销售工具并发起开启线下展厅。正式环境中，第三方经销商 / 合作伙伴账号需由理光内部审核开通后，才能访问此处的竞标物料、渠道政策和销售工具，本演示环境默认视为已通过审核。
             </p>
             <div className="mt-4 inline-flex flex-wrap gap-2 text-[10px] font-bold text-red-100/80">
               <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">商机报备</span>
               <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">竞标物料</span>
               <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">销售工具</span>
-              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">O2O 活动支持</span>
+              <span className="px-2 py-1 rounded-full bg-white/10 border border-white/10">开启线下展厅</span>
             </div>
           </div>
           <div className="flex gap-4">
@@ -305,7 +310,7 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
         {[
           { id: 'leads', name: '商机报备', icon: <Plus size={18} /> },
           { id: 'materials', name: '竞标物料', icon: <Download size={18} /> },
-          { id: 'o2o', name: 'O2O 活动支持', icon: <Package size={18} /> },
+          { id: 'o2o', name: '开启线下展厅', icon: <Package size={18} /> },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -423,9 +428,9 @@ const PartnerZone: React.FC<PartnerZoneProps> = ({ userRole }) => {
           >
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <h3 className="text-xl font-bold text-gray-900 mb-1">O2O 活动支持</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-1">开启线下展厅</h3>
                 <p className="text-xs text-gray-500">
-                  为经销商与系统集成商提供经销商 LOGO 物料生成与市场活动支持申请的演示入口。
+                  为经销商与系统集成商提供经销商 LOGO 物料生成与线下展厅支持申请的演示入口。
                 </p>
               </div>
             </div>

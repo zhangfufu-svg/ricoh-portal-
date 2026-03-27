@@ -97,79 +97,191 @@ const SCENARIO_BUNDLES: ScenarioBundle[] = SCENARIO_BUNDLE_CONFIGS.map((cfg) => 
 
 const SCENARIO_RECOMMENDATIONS: ScenarioRecommendation[] = [
   {
-    id: 'bank-compliance-archive',
-    badge: '高合规影像归档场景推荐',
-    title: '大型银行合规影像归档与电子凭证中心',
+    id: 'important-document-print',
+    badge: '📄 准备重要业务文件',
+    title: '高效文档打印：投标文件、合同与政府申报材料',
     description:
-      '面向总行及分行海量票据、合同与业务影像资料，打通采集、审核、归档与调阅流程，实现电子凭证集中管理与合规留痕。',
-    tags: ['合规', '影像管理'],
-    industry: '金融业',
+      '聚焦“准备重要业务文件”高频场景，支持集中高速打印和批量任务稳定输出，适用于总部文控、行政与投标团队。',
+    tags: ['大批量高速文印（月印≥20K）', '低碳合规与成本优化'],
+    industry: '混合办公',
     devices: [
       {
-        id: 'bank-archive-devices',
-        name: '理光合规影像归档设备组合',
+        id: 'important-doc-devices',
+        name: '理光中高速复合机组合',
         description:
-          '在柜面和后台部署多台具备高速双面扫描能力的智能复合机，支持身份证、票据等多种原件高效采集。'
+          '支持批量连续输出、双面打印与装订，满足重要文档在时效与成品质量上的双重要求。'
       }
     ],
     services: [
       {
-        id: 'streamline-nx-management-bank',
+        id: 'important-doc-management',
         name: 'RICOH Streamline NX 设备管理方案',
         description:
-          '集中管理网点设备的打印与扫描策略，提供细粒度审计报表，满足金融行业合规检查要求。',
+          '通过作业队列与策略下发统一管理各部门文印任务，降低峰值拥堵与重复打印。',
         link: '/solutions/industry#managed-print-solutions'
       },
       {
-        id: 'streamline-nx-secure-print',
-        name: 'RICOH Streamline NX 安全打印方案',
+        id: 'important-doc-cost',
+        name: '打印成本管理方案',
         description:
-          '通过用户认证与安全打印队列，降低敏感凭证误取、漏取风险，强化凭证输出环节安全。'
+          '按部门统计页量与输出类型，优化设备配置与耗材策略，提升整体文印性价比。'
       }
     ]
   },
   {
-    id: 'manufacturing-central-print',
-    badge: '制造业业务场景推荐',
-    title: '华东制造集团智慧工厂文印集中管控',
+    id: 'training-and-exam',
+    badge: '🧪 培训和考试',
+    title: '批量印刷：培训教材与试卷打印',
     description:
-      '针对多工厂、多产线的现场文印需求，将分散设备纳入统一平台，实现集中计费、策略管控与成本优化。',
-    tags: ['集中管控', '成本优化'],
-    industry: '制造业',
+      '面向培训中心、院校与企业内训，支持多版面教材与考试资料批量输出，兼顾速度、稳定性和错印控制。',
+    tags: ['专业印后与打样输出', '文档数字化与 OCR 应用'],
+    industry: '教育行业',
     devices: [
       {
-        id: 'im-c3000-office-bundle',
-        name: '理光 IM C3000 智慧办公出图组合',
+        id: 'training-print-devices',
+        name: '理光教学资料批量输出组合',
         description:
-          '部署于厂区办公室与管理中心的彩色多功能设备，适合日常报告、流程文件与图纸输出。'
-      },
-      {
-        id: 'im-c3000-high-volume',
-        name: '理光 IM C3000 高速彩色多功能机',
-        description:
-          '面向高印量生产文档和工艺说明，兼顾输出速度、耐久性与彩色表现。'
-      },
-      {
-        id: 'im-c2000-branches',
-        name: '理光 IM C2000/C2500 机型组合',
-        description:
-          '适合车间与分厂的基础文印点位，覆盖日常打印与复印需求，同时便于集中管理。'
+          '适配单双面教材与试卷批量任务，支持长时间连续打印，减少停机等待。'
       }
     ],
     services: [
       {
-        id: 'streamline-nx-mps',
+        id: 'training-print-management',
         name: 'RICOH Streamline NX 设备管理方案',
         description:
-          '集中监控设备状态与使用量，帮助工厂优化设备布局、运维计划与耗材补给。',
+          '统一排队打印任务，支持按优先级分配作业，提升考试季和培训季输出效率。',
         link: '/solutions/industry#managed-print-solutions'
       },
       {
-        id: 'doctraker-is-v3-manufacturing',
-        name: 'DocTraker IS V3 作业影像追溯安全方案',
+        id: 'training-secure-print',
+        name: '安全打印与权限控制',
         description:
-          '对关键工艺文档输出进行影像留痕，支持审计追踪，减少图纸与工艺信息泄露风险。',
+          '对敏感试卷启用用户认证与取件控制，降低泄题和误取风险。',
         link: '/solutions/industry#managed-print-solutions'
+      }
+    ]
+  },
+  {
+    id: 'meeting-and-communication',
+    badge: '🗂️ 组织会议与沟通',
+    title: '会议资料准备与临时材料输出',
+    description:
+      '覆盖会前资料、会议签到表、会中临时补打与会场名牌打印等场景，提升会议协作效率。',
+    tags: ['移动远程智能打印', '系统集成与设备管理'],
+    industry: '混合办公',
+    devices: [
+      {
+        id: 'meeting-devices',
+        name: '理光会议文印协作设备',
+        description:
+          '支持会前批量准备与会中即时输出，兼顾多部门协作与高峰期稳定运行。'
+      }
+    ],
+    services: [
+      {
+        id: 'meeting-mobile-print',
+        name: '移动打印与云打印方案',
+        description:
+          '支持手机、平板与笔记本快速发起打印，满足会场内临时任务需求。'
+      },
+      {
+        id: 'meeting-cost-control',
+        name: '打印权限与配额管理',
+        description:
+          '可按会议室或部门配置权限，避免无关输出，降低会议期间文印浪费。'
+      }
+    ]
+  },
+  {
+    id: 'business-invoice',
+    badge: '🧾 处理业务单据',
+    title: '票据打印：财务发票、订单小票与物流运单',
+    description:
+      '针对各类业务单据输出需求，强调纸张适配、尺寸兼容与连续打印稳定性。',
+    tags: ['安全权限与审计管控', '系统集成与设备管理'],
+    industry: '金融业',
+    devices: [
+      {
+        id: 'invoice-devices',
+        name: '理光票据与单据输出组合',
+        description:
+          '适配 A4 票据、热敏小票及常见运单打印，支持财务与业务系统协同。'
+      }
+    ],
+    services: [
+      {
+        id: 'invoice-flow',
+        name: '文档流程与归档方案',
+        description:
+          '将票据打印与扫描归档串联，便于后续审计、对账与流程追踪。'
+      },
+      {
+        id: 'invoice-security',
+        name: '安全打印与日志审计',
+        description:
+          '记录敏感票据输出行为，强化可追溯管理能力。'
+      }
+    ]
+  },
+  {
+    id: 'technical-large-format',
+    badge: '📐 输出专业技术文档',
+    title: '大幅面输出：CAD 工程图与建筑设计图',
+    description:
+      '面向设计院、工程与制造团队的大幅面技术图纸输出，提升出图精度与协作效率。',
+    tags: ['大幅面工程图纸处理', '安全权限与审计管控'],
+    industry: '制造业',
+    devices: [
+      {
+        id: 'cad-devices',
+        name: '理光工程图输出设备',
+        description:
+          '支持 A3 到大幅面图纸输出，满足多版本图纸快速迭代与现场打印。'
+      }
+    ],
+    services: [
+      {
+        id: 'cad-audit',
+        name: '图纸输出审计与权限管理',
+        description:
+          '对关键图纸输出进行权限控制与日志审计，降低泄露风险。'
+      },
+      {
+        id: 'cad-team-collab',
+        name: '文档协作与版本管理',
+        description:
+          '支持跨部门共享与版本同步，减少图纸误用和沟通成本。'
+      }
+    ]
+  },
+  {
+    id: 'document-digitalization',
+    badge: '📚 实现纸质文档数字化',
+    title: '扫描归档与 OCR：纸质档案电子化',
+    description:
+      '围绕纸质文档扫描、OCR 识别、可搜索 PDF 与电子归档，提升资料检索效率与长期保存能力。',
+    tags: ['文档数字化与 OCR 应用', '低碳合规与成本优化'],
+    industry: '教育行业',
+    devices: [
+      {
+        id: 'scan-ocr-devices',
+        name: '理光高速扫描与归档设备',
+        description:
+          '支持批量双面扫描、自动纠偏与多格式导出，适配档案电子化项目。'
+      }
+    ],
+    services: [
+      {
+        id: 'scan-ocr-service',
+        name: 'OCR 识别与电子档案方案',
+        description:
+          '将扫描件转化为可检索文本，支持按关键词快速调阅与二次利用。'
+      },
+      {
+        id: 'scan-security',
+        name: '文档安全与合规管理',
+        description:
+          '对扫描与归档过程进行访问控制，满足信息安全与合规管理要求。'
       }
     ]
   }
@@ -455,6 +567,10 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
       return;
     }
     setSelection((prev: any) => ({ ...prev, [field]: value }));
+    // Auto advance on single select
+    setTimeout(() => {
+      handleConfirmStep();
+    }, 150);
   };
 
   const stepsConfig = OP_WIZARD_STEPS;
@@ -468,17 +584,69 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
     }
   };
 
+  const handlePrevStep = () => {
+    if (step > 0) {
+      setStep(step - 1);
+    }
+  };
+
   const wizardBundles = React.useMemo(
     () => (showResult ? buildWizardBundles(selection) : []),
     [selection, showResult]
   );
 
-  const printerProducts = PRODUCTS.filter((p) => p.category === 'PRINTER');
-  const recommendedProduct = printerProducts[0] ?? PRODUCTS[0];
-  const allAlternativeProducts = printerProducts.slice(1);
+  const { recommendedProduct, allAlternativeProducts } = React.useMemo(() => {
+    const printerProducts = PRODUCTS.filter((p) => p.category === 'PRINTER');
+    if (Object.keys(selection).length === 0) {
+      return { recommendedProduct: printerProducts[0] ?? PRODUCTS[0], allAlternativeProducts: printerProducts.slice(1) };
+    }
+
+    const scoredProducts = printerProducts.map(product => {
+      let score = 0;
+      const tags = product.tags || [];
+      const desc = product.description || '';
+      const name = product.name || '';
+      if (selection.budget) {
+        if (selection.budget === '10,000元以下' && tags.includes('高性价比/低TCO')) score += 2;
+        if (selection.budget === '10,000-20,000元' && tags.includes('办公型')) score += 1;
+        if (selection.budget === '20,000元以上' && tags.includes('生产型')) score += 2;
+      }
+      if (selection.volume) {
+        if (selection.volume.includes('20K张以上') && tags.includes('高速打印')) score += 2;
+        if (selection.volume.includes('2K张以下') && tags.includes('高性价比/低TCO')) score += 1;
+      }
+      if (selection.baseFunction && Array.isArray(selection.baseFunction)) {
+        if (selection.baseFunction.includes('需要彩色打印') && name.includes('C')) score += 2;
+        if (selection.baseFunction.includes('仅需黑白打印') && !name.includes('C')) score += 2;
+        if (selection.baseFunction.includes('需要支持无线网络') && desc.includes('无线')) score += 1;
+        if (selection.baseFunction.includes('需要支持文印管控软件') && tags.includes('智能运维')) score += 1;
+      }
+      if (selection.scanSpecial && Array.isArray(selection.scanSpecial)) {
+        if (selection.scanSpecial.includes('连续高速扫描（100页/分钟以上）') && tags.includes('高速打印')) score += 2;
+      }
+      if (selection.extra && Array.isArray(selection.extra)) {
+        if (selection.extra.includes('需要满足节能的能效产品') && tags.includes('低能耗')) score += 2;
+        if (selection.extra.includes('需要有身份验证、满足高度信息安全的产品') && tags.includes('信息隐私')) score += 2;
+      }
+
+      return { product, score };
+    });
+
+    scoredProducts.sort((a, b) => b.score - a.score);
+
+    return {
+      recommendedProduct: scoredProducts[0]?.product ?? printerProducts[0],
+      allAlternativeProducts: scoredProducts.slice(1).map(sp => sp.product)
+    };
+  }, [selection]);
+
   const visibleAlternativeProducts = showAllRecommendations
     ? allAlternativeProducts
     : allAlternativeProducts.slice(0, 3);
+
+  const getVisibleOptions = (stepConfig: any) => {
+    return stepConfig.options;
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
@@ -506,31 +674,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                 </div>
                 <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">智能选型引擎</span>
               </div>
-              {!showResult && (
-                <div className="px-10 pt-6 pb-4 bg-white border-b border-gray-100">
-                  <div className="flex items-center justify-between gap-4">
-                    {stepsConfig.map((s, index) => (
-                      <div key={s.key} className="flex-1 flex items-center">
-                        <div
-                          className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
-                            index === step ? 'bg-ricoh-red text-white' : 'bg-gray-200 text-gray-500'
-                          }`}
-                        >
-                          {index + 1}
-                        </div>
-                        <span
-                          className={`ml-2 text-xs font-semibold ${
-                            index === step ? 'text-ricoh-red' : 'text-gray-500'
-                          }`}
-                        >
-                          {s.title}
-                        </span>
-                        {index < stepsConfig.length - 1 && <div className="flex-1 h-px mx-2 bg-gray-200" />}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <div className="p-8">
                 {!showResult ? (
@@ -544,7 +687,7 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                             stepsConfig[step].columns || 3
                           } gap-4`}
                         >
-                          {stepsConfig[step].options.map((opt: any) => {
+                          {getVisibleOptions(stepsConfig[step]).map((opt: any) => {
                             const optionValue = typeof opt === 'string' ? opt : opt.value;
                             const optionLabel = typeof opt === 'string' ? opt : opt.label;
                             const currentValue = selection[stepsConfig[step].key];
@@ -571,6 +714,27 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                               </button>
                             );
                           })}
+                        </div>
+                        <div className="mt-6 rounded-2xl border border-red-100 bg-red-50/40 p-4">
+                          <div className="text-[11px] font-bold text-ricoh-red mb-3">当前推荐</div>
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="w-full sm:w-24 h-20 rounded-lg overflow-hidden border border-red-100 bg-white shrink-0">
+                              <img
+                                src={recommendedProduct?.image}
+                                alt={recommendedProduct?.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="text-sm font-bold text-gray-900 truncate">{recommendedProduct?.name}</div>
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white text-ricoh-red border border-red-200 whitespace-nowrap">
+                                  最佳推荐
+                                </span>
+                              </div>
+                              <div className="text-xs text-gray-600 mt-1 line-clamp-2">{recommendedProduct?.description}</div>
+                            </div>
+                          </div>
                         </div>
                       </>
                     )}
@@ -683,157 +847,29 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
 
               {!showResult && (
                 <div className="px-8 py-4 bg-gray-50 border-t border-gray-200 flex justify-end gap-4">
-                  <button
-                    type="button"
-                    onClick={resetSelection}
-                    className="px-8 py-2 rounded-full bg-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-300 transition-colors"
-                  >
-                    取消
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConfirmStep}
-                    className="px-8 py-2 rounded-full bg-ricoh-red text-white text-sm font-semibold hover:bg-red-700 transition-colors"
-                  >
-                    确认
-                  </button>
+                  {step > 0 && (
+                    <button
+                      type="button"
+                      onClick={handlePrevStep}
+                      className="px-8 py-2 rounded-full bg-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-300 transition-colors"
+                    >
+                      上一步
+                    </button>
+                  )}
+                  {stepsConfig[step]?.multi && (
+                    <button
+                      type="button"
+                      onClick={handleConfirmStep}
+                      className="px-8 py-2 rounded-full bg-ricoh-red text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+                    >
+                      下一步
+                    </button>
+                  )}
                 </div>
               )}
 
             </div>
           </div>
-
-          {!showResult && (
-            <div className="space-y-4 mt-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold text-gray-900">还没开始选？先看看这些典型业务场景套餐</h2>
-                <Link
-                  to="/eshop#products-grid"
-                  className="hidden md:inline-flex items-center text-[12px] font-bold text-ricoh-red hover:underline"
-                >
-                  在商城查看更多套餐
-                </Link>
-              </div>
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-2 text-[11px]">
-                  {['高速打印', '低能耗', '高性价比/低TCO', '高稳定性', '信息隐私', '智能运维', '异形打印'].map((tag) => (
-                    <button
-                      key={tag}
-                      onClick={() => {
-                        setSelectedFeatureTags((prev) =>
-                          prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-                        );
-                      }}
-                      className={`px-3 py-1 rounded-full border font-semibold transition-all ${
-                        selectedFeatureTags.includes(tag)
-                          ? 'bg-ricoh-red text-white border-ricoh-red'
-                          : 'bg-white text-gray-600 border-gray-200 hover:border-ricoh-red hover:text-ricoh-red'
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                  {selectedFeatureTags.length > 0 && (
-                    <button
-                      onClick={() => setSelectedFeatureTags([])}
-                      className="px-3 py-1 rounded-full border bg-gray-50 text-gray-600 border-gray-200 font-semibold"
-                    >
-                      清除筛选
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div id="scenario-bundles" className="space-y-6">
-                {SCENARIO_BUNDLES.filter((bundle) =>
-                  selectedFeatureTags.length === 0
-                    ? true
-                    : bundle.featureTags?.some((tag) => selectedFeatureTags.includes(tag))
-                ).map((bundle, index) => {
-                  const solution = MANAGED_PRINT_SOLUTIONS[index % MANAGED_PRINT_SOLUTIONS.length];
-                  const solutionLink = solution?.id
-                    ? `/solutions/managed-print/${solution.id}`
-                    : '/solutions/industry#managed-print-solutions';
-                  return (
-                  <div
-                    key={bundle.id}
-                    className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 md:p-8 flex flex-col md:flex-row gap-6 md:items-stretch"
-                  >
-                    <div className="md:w-1/2">
-                      <div className="h-full rounded-2xl border border-gray-100 bg-gray-50 p-5 flex flex-col gap-3">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-[11px] font-semibold text-red-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                          <span>{bundle.scenario}</span>
-                        </div>
-                        <h2 className="text-lg md:text-xl font-bold text-gray-900">{bundle.title}</h2>
-                        <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{bundle.desc}</p>
-                        <p className="text-[11px] font-semibold text-ricoh-red">{bundle.highlight}</p>
-                        <div className="grid grid-cols-1 gap-4 pt-1">
-                          <div className="border border-gray-100 rounded-2xl p-4 bg-white flex flex-col gap-3">
-                            <div className="text-[10px] text-gray-500">
-                              {bundle.product.category === 'PRINTER'
-                                ? '主力设备'
-                                : bundle.product.category === 'RENTAL'
-                                ? '租赁套餐'
-                                : bundle.product.category === 'SOFTWARE'
-                                ? '软件/云服务'
-                                : '耗材/其他'}
-                            </div>
-                            <div className="text-sm font-bold text-gray-900 line-clamp-2">{bundle.product.name}</div>
-                            <div className="text-xs text-gray-600 line-clamp-3">{bundle.product.description}</div>
-                            {bundle.product.tags &&
-                              bundle.product.tags.length > 0 &&
-                              bundle.product.tags[0] !== 'OS' && (
-                              <div className="inline-flex px-2 py-1 rounded-full bg-white text-[10px] font-semibold text-gray-700">
-                                {bundle.product.tags[0]}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <div className="pt-1 flex flex-wrap items-center gap-2">
-                          <Link
-                            to="/contact/product"
-                            className="inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-gray-200 text-[11px] font-semibold text-gray-700 hover:border-ricoh-red hover:text-ricoh-red transition-colors"
-                          >
-                            联系理光
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="md:w-1/2">
-                      <div className="border border-gray-100 rounded-2xl p-4 bg-gray-50 flex flex-col gap-3 h-full">
-                        <div className="w-full h-28 rounded-xl overflow-hidden border border-gray-100 bg-white">
-                          <img
-                            src={solution?.image ?? bundle.product.image}
-                            alt={solution?.name ?? '理光解决方案'}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="text-[10px] text-gray-500">软件/云服务</div>
-                        <div className="text-sm font-bold text-gray-900 line-clamp-2">
-                          {solution?.name ?? '理光解决方案'}
-                        </div>
-                        <div className="text-xs text-gray-600 line-clamp-3">
-                          {solution?.description ?? '提供稳定的打印管理与安全输出能力。'}
-                        </div>
-                        {solution?.type && (
-                          <div className="inline-flex px-2 py-1 rounded-full bg-white text-[10px] font-semibold text-gray-700">
-                            {solution.type}
-                          </div>
-                        )}
-                        <Link
-                          to={solutionLink}
-                          className="inline-flex items-center text-xs font-semibold text-ricoh-red hover:text-red-700"
-                        >
-                          查看解决方案 <ChevronRight size={14} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-                })}
-              </div>
-            </div>
-          )}
         </section>
       )}
 
@@ -850,7 +886,17 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
           </div>
 
           <div className="flex flex-wrap gap-2 text-[11px] md:text-xs">
-            {['全部', '制造业', '金融业', '教育行业', '混合办公', '集中管控', '成本优化'].map((tag) => (
+            {[
+              '全部',
+              '大批量高速文印（月印≥20K）',
+              '专业印后与打样输出',
+              '大幅面工程图纸处理',
+              '文档数字化与 OCR 应用',
+              '移动远程智能打印',
+              '安全权限与审计管控',
+              '系统集成与设备管理',
+              '低碳合规与成本优化'
+            ].map((tag) => (
               <button
                 key={tag}
                 onClick={() => setScenarioFilter(tag)}
@@ -868,7 +914,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
           <div className="space-y-8">
             {SCENARIO_RECOMMENDATIONS.filter((scenario) => {
               if (scenarioFilter === '全部') return true;
-              if (scenario.industry.includes(scenarioFilter)) return true;
               return scenario.tags.includes(scenarioFilter);
             }).map((scenario) => (
               <article
@@ -896,12 +941,6 @@ const CustomerWiki: React.FC<CustomerWikiProps> = ({ initialView }) => {
                           {tag}
                         </span>
                       ))}
-                    </div>
-                  </div>
-                  <div className="text-right text-xs md:text-sm text-gray-500">
-                    <div>所属行业</div>
-                    <div className="mt-1 inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-800 font-semibold">
-                      {scenario.industry}
                     </div>
                   </div>
                 </header>

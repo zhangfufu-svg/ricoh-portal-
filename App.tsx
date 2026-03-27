@@ -1222,7 +1222,7 @@ const App: React.FC = () => {
               <Route
                 path="/partner"
                 element={
-                  frontendRole === 'DEALER_SI'
+                  frontendRole === 'DEALER_SI' || frontendRole === 'INTERNAL_SALES'
                     ? <PartnerZone userRole={currentUser.role} />
                     : <Navigate to="/" replace />
                 }
@@ -1230,7 +1230,7 @@ const App: React.FC = () => {
               <Route
                 path="/partner/learning"
                 element={
-                  frontendRole === 'DEALER_SI'
+                  frontendRole === 'DEALER_SI' || frontendRole === 'INTERNAL_SALES'
                     ? <LearningCenter />
                     : <Navigate to="/" replace />
                 }
@@ -1243,11 +1243,7 @@ const App: React.FC = () => {
                     ? (
                       <RequireLogin message="登录后可访问个人中心，管理设备、订单与消息等信息。" />
                     )
-                    : frontendRole === 'INTERNAL_SALES'
-                      ? (
-                        <RequireLogin message="内部销售视角下暂不开放个人中心入口，请切换其他角色体验。" />
-                      )
-                      : <Profile user={currentUser} />
+                    : <Profile user={currentUser} />
                 }
               />
               

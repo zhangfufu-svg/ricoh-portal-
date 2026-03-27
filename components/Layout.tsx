@@ -34,6 +34,8 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0, frontRole }) => {
+  const ESG_URL = 'https://www.ricoh.com.cn/about/esg/';
+  const SALES_CARD_URL = 'https://isupportondemand.contentour.com/questionnaire/questionnaire_view/questionnaire_id/691/invite/272';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [openMenuId, setOpenMenuId] = React.useState<string | null>(null);
   const [showInbox, setShowInbox] = React.useState(false);
@@ -97,11 +99,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
   }, [frontRole, user.role]);
 
   const showServiceSupport = effectiveFrontRole !== 'VISITOR';
-  const showPartnerZone = effectiveFrontRole === 'DEALER_SI';
+  const showPartnerZone = effectiveFrontRole === 'DEALER_SI' || effectiveFrontRole === 'INTERNAL_SALES';
   const showProfileNav =
     effectiveFrontRole === 'REGISTERED_USER' ||
     effectiveFrontRole === 'UNVERIFIED_NB' ||
-    effectiveFrontRole === 'DEALER_SI';
+    effectiveFrontRole === 'DEALER_SI' ||
+    effectiveFrontRole === 'INTERNAL_SALES';
+  const partnerZoneLabel = effectiveFrontRole === 'INTERNAL_SALES' ? '销售专区' : '伙伴专区';
 
   const navItems: NavItem[] = [
     { 
@@ -192,7 +196,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
               },
               {
                 id: 'FSV04',
-                name: '状态查询',
+                name: '设备状态查询',
                 path: '/service?action=status_query'
               },
               {
@@ -202,8 +206,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
               },
               {
                 id: 'FSV03',
-                name: '回收与ESG',
-                path: '/service#recycle'
+                name: 'ESG',
+                path: ESG_URL
               }
             ]
           }
@@ -212,7 +216,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
     ...(showPartnerZone
       ? [
           {
-            name: '伙伴专区',
+            name: partnerZoneLabel,
             path: '/partner#partner-zone',
             id: 'FDT',
             icon: <UserIcon size={18} />,
@@ -387,15 +391,27 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                         ) : (
                           <div className="bg-white/95 rounded-[26px] shadow-[0_16px_40px_rgba(15,23,42,0.16)] py-3 px-3 min-w-[200px]">
                             <div className="space-y-2">
-                              {item.children.map((child) => (
-                                <NavLink
-                                  key={child.id}
-                                  to={child.path || item.path}
-                                  className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
-                                >
-                                  {child.name}
-                                </NavLink>
-                              ))}
+                              {item.children.map((child) =>
+                                (child.path || '').startsWith('http') ? (
+                                  <a
+                                    key={child.id}
+                                    href={child.path}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                  >
+                                    {child.name}
+                                  </a>
+                                ) : (
+                                  <NavLink
+                                    key={child.id}
+                                    to={child.path || item.path}
+                                    className="block w-full rounded-2xl px-5 py-2 text-[13px] font-medium transition-colors bg-red-50/70 text-gray-800 hover:bg-red-100 hover:text-ricoh-red"
+                                  >
+                                    {child.name}
+                                  </NavLink>
+                                )
+                              )}
                             </div>
                           </div>
                         )}
@@ -444,9 +460,22 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
               </button>
               <div className="flex items-center gap-4 border-l pl-6 border-gray-200 h-8">
                 <NavLink to="/profile" className="flex items-center gap-3 group">
-                  <div className="text-right hidden lg:block">
-                    <div className="text-sm font-bold text-gray-800 group-hover:text-ricoh-red transition-colors">
-                      {user?.name || '访客'}
+                  <div className="text-right hidden lg:block space-y-1">
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="text-sm font-bold text-gray-800 group-hover:text-ricoh-red transition-colors">
+                        {user?.name || '访客'}
+                      </div>
+                      {effectiveFrontRole === 'INTERNAL_SALES' && (
+                        <a
+                          href={SALES_CARD_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-ricoh-red border border-red-200 hover:bg-red-100"
+                        >
+                          个人名片
+                        </a>
+                      )}
                     </div>
                     <div className="text-[10px] text-gray-500 uppercase tracking-wide">
                       {getRoleName(effectiveFrontRole)}
@@ -736,9 +765,9 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                </h4>
                <ul className="space-y-2 text-sm text-gray-500">
                  <li><NavLink to="/service#device-warranty" className="hover:text-ricoh-red transition-colors">防伪验证</NavLink></li>
-                 <li><NavLink to="/service?action=status_query" className="hover:text-ricoh-red transition-colors">状态查询</NavLink></li>
+                 <li><NavLink to="/service?action=status_query" className="hover:text-ricoh-red transition-colors">设备状态查询</NavLink></li>
                  <li><NavLink to="/service#warranty" className="hover:text-ricoh-red transition-colors">报修申请表</NavLink></li>
-                 <li><NavLink to="/service#recycle" className="hover:text-ricoh-red transition-colors">回收与ESG</NavLink></li>
+                 <li><a href={ESG_URL} target="_blank" rel="noreferrer" className="hover:text-ricoh-red transition-colors">ESG</a></li>
                </ul>
              </div>
              <div>
@@ -749,7 +778,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout, cartCount = 0
                  <li><NavLink to="/sitemap" className="hover:text-ricoh-red transition-colors">门户概况</NavLink></li>
                  <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">新闻与市场活动</NavLink></li>
                  <li><NavLink to="/home/news" className="hover:text-ricoh-red transition-colors">线下展厅预约</NavLink></li>
-                 <li><NavLink to="/about" className="hover:text-ricoh-red transition-colors">关于我们</NavLink></li>
+                 <li><NavLink to="/contact/product" className="hover:text-ricoh-red transition-colors">联系理光</NavLink></li>
                </ul>
              </div>
           </div>
